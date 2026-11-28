@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cj52f53TyuvXffZ+RyB5OF0JvE7H5YzucsVmCC6jFS0='; style-src 'sha256-CVcfCo4YlpOL8cb40dhn+Naf0rASR5v4GCnkTMsx4hQ='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bArecRKp4kIl31XDY487tB/ivYbmzTcadFIdl7wmGMM='; style-src 'sha256-ZbdkiYAcfH+Vmt8qXlmpXGlhZE+TVSmF6Opt0MVweh0='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#08090b">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
@@ -95,13 +95,6 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo { width: 20px; height: 20px; flex: 0 0 auto; color: var(--accent); }
     .brand-name { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.18; }
-    .brand-sub {
-      max-width: 680px;
-      margin: 10px 0 0;
-      color: var(--text-dim);
-      font-size: 14px;
-      line-height: 1.65;
-    }
 
     .input-panel {
       padding: 18px;
@@ -233,7 +226,7 @@
     .metric-card {
       display: flex;
       min-width: 0;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 16px;
       padding: 14px 16px;
@@ -330,6 +323,35 @@
       font-size: 11.5px;
     }
     .toolbar-actions { align-items: flex-start; }
+    .details-layout {
+      display: inline-flex;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+    }
+    .layout-choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 5px 10px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: var(--surface-2);
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .layout-choice + .layout-choice { border-left: 1px solid var(--border); }
+    .layout-choice:hover { background: var(--surface-3); color: var(--text); }
+    .layout-choice[aria-pressed="true"] {
+      border-bottom-color: var(--accent);
+      background: var(--bg);
+      color: var(--accent);
+    }
+    .layout-choice svg { width: 14px; height: 14px; }
 
     .results-grid {
       display: grid;
@@ -337,6 +359,42 @@
       gap: 18px;
       align-items: start;
     }
+    #paneDetails.is-compact .results-grid { grid-template-columns: minmax(0, 1fr); }
+    .parameter-table-wrap { border: 0; }
+    .parameter-table { min-width: 540px; table-layout: fixed; }
+    .parameter-table thead th:nth-child(1) { width: 27%; }
+    .parameter-table thead th:nth-child(2) { width: 14%; }
+    .parameter-table thead th:nth-child(4) { width: 18%; }
+    .parameter-table tbody tr + tr { border-top: 1px solid var(--border-soft); }
+    .parameter-table tbody tr:hover { background: var(--surface-2); }
+    .parameter-table tbody th {
+      border-bottom: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: normal;
+      text-transform: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .parameter-table td { max-width: none; }
+    .parameter-table .parameter-type,
+    .parameter-table .parameter-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .parameter-table .usage-tags { margin: 0 0 0 8px; vertical-align: middle; }
+    .parameter-table .usage-tags.has-task-labels { margin: 5px 0 0; }
+    .parameter-table .copy-value {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-size: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .parameter-table .copy-value:focus-visible { outline-offset: -2px; }
+    .parameter-table .parameter-editor { padding: 0; margin: 0; }
     .panel { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
     .panel-scripts { grid-column: 1 / -1; }
     .panel-head { justify-content: space-between; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--border); }
@@ -474,7 +532,7 @@
       align-self: stretch;
       border-left: 1px solid var(--border);
     }
-    .task-tab {
+    .task-tab, .view-tab, .task-design-link {
       min-width: 84px;
       padding: 8px 13px;
       border: 0;
@@ -488,13 +546,23 @@
       letter-spacing: .08em;
       text-transform: uppercase;
     }
-    .task-tab:last-child { border-right: 0; }
-    .task-tab:hover { color: var(--text); background: var(--surface-3); }
-    .task-tab[aria-selected="true"] {
+    .task-tab:last-child, .view-tab:last-child { border-right: 0; }
+    :is(.task-tab, .view-tab, .task-design-link):hover { color: var(--text); background: var(--surface-3); }
+    :is(.task-tab, .view-tab)[aria-selected="true"] {
       border-bottom-color: var(--accent);
       background: var(--bg);
       color: var(--accent);
     }
+    .task-view-controls { display: flex; align-items: stretch; }
+    .task-design-link {
+      display: grid;
+      min-width: 38px;
+      padding: 7px 9px;
+      place-items: center;
+      border-left: 1px solid var(--border);
+      border-right: 0;
+    }
+    #otherTaskDetails .task-design-link { border-right: 1px solid var(--border); }
     .task-tab-panel { padding: 11px 14px 14px; border-top: 1px solid var(--border-soft); }
     .task-config-grid {
       display: grid;
@@ -654,11 +722,12 @@
       #xmlInput { min-height: 190px; }
       .input-notes { align-items: flex-start; text-align: left; }
       .toolbar-actions { width: 100%; }
-      .toolbar-actions .btn { flex: 1; }
       .package-facts { grid-template-columns: 1fr; }
       .task-config-grid { grid-template-columns: 1fr; }
       .task-card-head { align-items: stretch; }
+      .task-view-controls { width: 100%; }
       .task-tabs { width: 100%; border-top: 1px solid var(--border); border-left: 0; }
+      .task-view-controls .task-design-link { border-top: 1px solid var(--border); border-right: 1px solid var(--border); }
       .task-tab { flex: 1; }
       .script-label { width: auto; }
       .panel-head { align-items: flex-start; }
@@ -666,6 +735,179 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+    .results-view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .design-stats {
+      min-width: 0;
+      color: var(--text-dim);
+      font: 11px var(--font-mono);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .view-tabs {
+      display: flex;
+      width: max-content;
+      flex: 0 0 auto;
+      border-left: 1px solid var(--border);
+    }
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 34px;
+      padding-inline: 15px;
+      font-size: 11.5px;
+    }
+    .view-tab svg, .task-design-link svg { display: block; width: 15px; height: 15px; }
+    #paneDesign { border: 1px solid var(--border); background: var(--surface); }
+    .design-bar, .design-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 9px 12px;
+      min-width: 0;
+    }
+    .design-bar { border-bottom: 1px solid var(--border); }
+    .design-footer { border-top: 1px solid var(--border); overflow-x: auto; }
+    .design-crumbs, .design-legend, .design-zoom { display: flex; align-items: center; flex: 0 0 auto; }
+    .design-crumbs {
+      flex: 0 1 auto;
+      min-width: 0;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+    .design-legend { gap: 9px; white-space: nowrap; color: var(--text-dim); font-size: 11px; }
+    .design-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .design-legend i { width: 16px; border-top: 2px solid currentColor; }
+    .design-legend .edge-or { border-top: 2px dashed var(--text-dim); }
+    .edge-success { color: var(--green); }
+    .edge-failure { color: var(--red); }
+    .edge-completion { color: var(--blue); }
+    .edge-expression { color: var(--accent); }
+    .edge-other { color: var(--text-dim); }
+    .design-zoom .btn + .btn { border-left: 0; }
+    .design-zoom .btn { min-height: 30px; padding: 3px 9px; }
+    #designZoomReset { min-width: 52px; font-variant-numeric: tabular-nums; }
+    .design-pan-help { flex: 0 0 auto; color: var(--text-faint); font-size: 11px; white-space: nowrap; }
+    .design-wheel-help kbd {
+      padding: 1px 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font: 10px var(--font-mono);
+    }
+    .design-main { --diagram-height: clamp(360px, 64vh, 760px); display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+    .design-canvas, .design-side {
+      height: var(--diagram-height);
+      overflow: auto;
+    }
+    .design-canvas {
+      background: radial-gradient(circle, var(--border-soft) 1px, transparent 1px) 0 0 / 16px 16px var(--bg);
+    }
+    .design-canvas.is-pannable { cursor: grab; touch-action: none; user-select: none; }
+    .design-canvas.is-panning, .design-canvas.is-panning .flow-node { cursor: grabbing; }
+    #designSvg { display: block; }
+    .design-side { border-left: 1px solid var(--border); background: var(--surface); }
+    .design-message, .side-section { padding: 13px 14px; color: var(--text-dim); font-size: 12px; }
+    .design-message p { margin: 0 0 8px; }
+    .side-section + .side-section { border-top: 1px solid var(--border-soft); }
+    .side-title { margin: 0; color: var(--text); font: 600 12px var(--font-mono); overflow-wrap: anywhere; }
+    .side-kind { display: block; margin-top: 5px; color: var(--text-dim); }
+    .side-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .side-close { min-height: 28px; padding: 2px 8px; }
+    .choice-btn { display: block; text-align: left; width: 100%; margin-top: 8px; border-left: 3px solid var(--accent); }
+    .choice-btn:first-child { margin-top: 0; }
+    .choice-btn span { display: block; color: var(--text-dim); font-size: 11px; font-weight: 500; white-space: normal; }
+    .flow-links { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+    .constraint-link {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .constraint-link:hover { border-color: var(--accent); }
+    .constraint-arrow {
+      display: grid;
+      place-items: center;
+      border-right: 1px solid var(--border);
+      font-size: 19px;
+      line-height: 1;
+    }
+    .constraint-info { display: grid; gap: 2px; padding: 6px 8px; min-width: 0; }
+    .constraint-name { font: 11px var(--font-mono); overflow-wrap: anywhere; }
+    .constraint-outcome { font-size: 10px; }
+    .constraint-groups { padding-block: 10px; }
+    .constraint-groups + .constraint-groups { border-top: 0; padding-top: 0; }
+    .flow-node { cursor: pointer; }
+    .flow-node:focus { outline: none; }
+    .flow-node.is-disabled .node-name, .flow-node.is-disabled .node-kind { opacity: .65; }
+    .node-box { fill: var(--surface); stroke: var(--control-border); }
+    .node-arrow { fill: var(--surface-3); }
+    .node-arrow-divider { fill: none; stroke: var(--control-border); }
+    .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-box,
+    .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-arrow-divider { stroke: var(--accent); }
+    .node-name, .node-kind, .node-icon { font-family: var(--font-mono); }
+    .node-name { fill: var(--text); font-size: 12px; }
+    .node-kind { fill: var(--text-dim); font-size: 10px; }
+    .node-icon { fill: var(--accent); font-size: 10px; font-weight: 700; }
+    .node-icon-script { font-size: 12px; }
+    .flow-edge { fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .flow-edge.edge-or { stroke-dasharray: 5 4; }
+    .edge-label { fill: currentColor; stroke: var(--bg); stroke-width: 3px; paint-order: stroke; font: 10px var(--font-ui); }
+    .filter-field { position: relative; }
+    .filter-suggest {
+      position: absolute;
+      z-index: 2;
+      top: 100%;
+      left: 0;
+      width: min(100%, 460px);
+      max-height: 250px;
+      overflow: auto;
+      border: 1px solid var(--control-border);
+      background: var(--surface-2);
+    }
+    .suggest-item { padding: 7px 10px; color: var(--text-dim); font: 12px var(--font-mono); overflow-wrap: anywhere; cursor: pointer; }
+    .suggest-item:is(:hover, [aria-selected="true"]) { background: var(--surface-3); color: var(--accent); }
+    .badge-read { border-color: var(--green); color: var(--green); }
+    .badge-write { border-color: var(--blue); color: var(--blue); }
+    .usage-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .usage-tags.has-task-labels { display: grid; justify-items: start; }
+    .usage-entry { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+    .meta-link { padding: 0; border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; text-align: left; overflow-wrap: anywhere; }
+    .meta-link:hover { text-decoration: underline; }
+    .script-card.is-jump :is(.script-name, .side-title) { color: var(--accent); font-weight: 700; }
+    .toolbar-actions .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      min-width: 40px;
+      height: 40px;
+      min-height: 0;
+      padding: 0;
+    }
+    .toolbar-actions .icon-btn svg { width: 17px; height: 17px; }
+    #otherTaskDetails { margin-top: 16px; }
+    #reopenFileBtn { margin-top: 8px; }
+    @media (max-width: 899px) {
+      .design-main { --diagram-height: clamp(280px, 56vh, 560px); grid-template-columns: minmax(0, 1fr); }
+      .design-side { height: auto; border-left: 0; border-top: 1px solid var(--border); }
     }
   </style>
 </head>
@@ -681,14 +923,13 @@
         </svg>
         <h1 class="brand-name">DTSX Inspector</h1>
       </div>
-      <p class="brand-sub">Inspect SSIS parameters, variables, Script Tasks, and SQL statements locally.</p>
     </header>
 
     <section class="input-panel" id="inputPanel" aria-label="Package input">
       <div class="input-panel-head">
         <label class="input-label" id="inputHeading" for="xmlInput">Package XML</label>
         <div class="input-actions">
-          <input type="file" id="fileInput" accept=".dtsx,.xml,application/xml,text/xml" hidden>
+          <input type="file" id="fileInput" accept=".dtsx,.xml,.txt,application/xml,text/xml,text/plain" hidden>
           <button type="button" id="loadFileBtn" class="btn">Load file</button>
           <button type="button" id="clearBtn" class="btn">Clear</button>
           <button type="button" id="parseBtn" class="btn btn-primary">Parse ▸</button>
@@ -718,6 +959,49 @@
     <section class="results" id="results" aria-labelledby="resultsHeading" hidden>
       <h2 class="sr-only" id="resultsHeading">Inspection results</h2>
 
+      <div class="results-view-bar">
+        <div class="view-tabs" role="tablist" aria-label="Package views">
+          <button type="button" class="view-tab" id="tabDesign" role="tab" aria-selected="true" aria-controls="paneDesign" data-view-tab="design">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5h4v4H6zM1 10.5h4v4H1zM11 10.5h4v4h-4zM8 5.5v2.5M3 10.5V8h10v2.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            Design
+          </button>
+          <button type="button" class="view-tab" id="tabDetails" role="tab" aria-selected="false" aria-controls="paneDetails" data-view-tab="details" tabindex="-1">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+            Details
+          </button>
+        </div>
+        <span id="designStats" class="design-stats" role="status"></span>
+      </div>
+      <div id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
+        <div class="design-bar">
+          <nav id="designCrumbs" class="design-crumbs" aria-label="Control flow scope"></nav>
+          <div class="design-zoom" role="group" aria-label="Diagram zoom">
+            <button type="button" class="btn" id="designZoomOut" aria-label="Zoom out">−</button>
+            <button type="button" class="btn" id="designZoomReset" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><span id="designZoomLabel">100%</span></button>
+            <button type="button" class="btn" id="designZoomIn" aria-label="Zoom in">+</button>
+            <button type="button" class="btn" id="designZoomFit" aria-label="Fit diagram">Fit</button>
+          </div>
+        </div>
+        <div class="design-main">
+          <div class="design-canvas" id="designCanvas" tabindex="0" aria-label="Package control flow" aria-describedby="designWheelHelp">
+            <p id="designEmpty" class="design-message" hidden></p>
+            <svg id="designSvg" role="group" aria-label="Control flow diagram"></svg>
+          </div>
+          <aside class="design-side" id="designSide" aria-label="Task actions"></aside>
+        </div>
+        <div class="design-footer" tabindex="0" aria-label="Diagram legend and shortcuts">
+          <div class="design-legend" aria-label="Precedence constraint legend">
+            <span><i class="edge-success"></i>Success</span>
+            <span><i class="edge-failure"></i>Failure</span>
+            <span><i class="edge-completion"></i>Completion</span>
+            <span><i class="edge-expression"></i>Expression</span>
+            <span><i class="edge-or"></i>Logical OR</span>
+          </div>
+          <span class="design-pan-help design-wheel-help" id="designWheelHelp"><span id="designPanHelp" hidden>Drag to pan · </span><kbd>Shift</kbd> + scroll sideways · <kbd>Alt</kbd> + scroll to zoom</span>
+        </div>
+      </div>
+
+      <div id="paneDetails" role="tabpanel" aria-labelledby="tabDetails" hidden>
       <section class="overview" aria-label="Package overview">
         <div class="metrics-grid">
           <article class="metric-card">
@@ -765,15 +1049,32 @@
       <div class="toolbar">
         <div class="filter-wrap">
           <label class="sr-only" for="filterInput">Filter results</label>
-          <input type="search" id="filterInput" placeholder="Filter parameters, variables, task bindings, or code…" autocomplete="off">
-          <span class="summary" id="summary"></span>
+          <div class="filter-field">
+            <input type="search" id="filterInput" placeholder="Filter details or type @task name…" autocomplete="off"
+              aria-label="Filter details or enter @task name" role="combobox" aria-autocomplete="list"
+              aria-controls="filterSuggest" aria-expanded="false">
+            <div class="filter-suggest" id="filterSuggest" role="listbox" aria-label="Matching tasks" hidden></div>
+          </div>
+          <span class="summary" id="summary" role="status"></span>
         </div>
         <div class="toolbar-actions">
-          <button type="button" id="toggleAllBtn" class="btn" aria-controls="bodyParams bodyVars bodyScripts" aria-expanded="false">▸ Expand all</button>
-          <button type="button" id="copyAllBtn" class="btn">Copy visible</button>
-          <button type="button" id="editParamsBtn" class="btn" aria-pressed="false" disabled>Edit parameters</button>
-          <button type="button" id="saveDtsxBtn" class="btn btn-save" disabled>Download DTSX</button>
-          <button type="button" id="exportBtn" class="btn">Export JSON</button>
+          <div class="details-layout" role="group" aria-label="Details layout">
+            <button type="button" id="compactDetailsBtn" class="layout-choice" aria-pressed="false"
+              title="Show parameters as a table and collapse Variables">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2h13v12h-13zM2 6h12M2 10h12M6 6v8"/></svg>
+              Compact
+            </button>
+            <button type="button" id="standardDetailsBtn" class="layout-choice" aria-pressed="true"
+              title="Show Parameters and Variables as cards">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2h5v12h-5zM9.5 2h5v12h-5zM3 6h2M11 6h2M3 9h2M11 9h2"/></svg>
+              Standard
+            </button>
+          </div>
+          <button type="button" id="toggleAllBtn" class="btn icon-btn" aria-label="Expand all" title="Expand all" aria-controls="bodyParams bodyVars bodyScripts" aria-expanded="false"></button>
+          <button type="button" id="copyAllBtn" class="btn icon-btn" aria-label="Copy visible" title="Copy visible"></button>
+          <button type="button" id="editParamsBtn" class="btn icon-btn" aria-label="Edit parameters" title="Edit parameters" aria-pressed="false" disabled></button>
+          <button type="button" id="saveDtsxBtn" class="btn btn-save icon-btn" aria-label="Download DTSX" title="Download DTSX" disabled></button>
+          <button type="button" id="exportBtn" class="btn icon-btn" aria-label="Export JSON" title="Export JSON"></button>
         </div>
       </div>
 
@@ -787,6 +1088,20 @@
             </div>
           </div>
           <div id="bodyParams"></div>
+          <template id="parameterTableTemplate">
+            <div class="package-table-wrap parameter-table-wrap" tabindex="0" aria-label="Scrollable package parameters table">
+              <table class="package-table parameter-table">
+                <caption class="sr-only">Package parameters</caption>
+                <thead><tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Value</th>
+                  <th scope="col">Flags</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </template>
         </section>
 
         <section class="panel" id="panelVars" aria-labelledby="varsHeading">
@@ -811,20 +1126,24 @@
           <div id="bodyScripts"></div>
         </section>
       </div>
+      <section id="otherTaskDetails" aria-label="Selected task configuration" hidden></section>
+      </div>
     </section>
 
     <div class="empty-state" id="emptyState">
       <p id="emptyMessage">Nothing parsed yet. Paste package XML above or load a .dtsx file.</p>
+      <button type="button" class="btn" id="reopenFileBtn" hidden>Reopen last package</button>
     </div>
 
     <footer class="security-footer" aria-label="Security and privacy">
       <span>Local processing</span>
       <span>No uploads</span>
       <span>No cookies</span>
-      <span>No browser storage</span>
+      <span>Only the last file reference is remembered</span>
     </footer>
   </main>
 
+  <div id="jumpScrollSpace" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -886,7 +1205,23 @@
     let state = emptyState();
     let toastTimer = 0;
     let filterFrame = 0;
+    let inputVersion = 0;
+    let lastFileHandle = null;
+    let fileStorageQueue = Promise.resolve();
+    const LAST_FILE_KEY = 'dtsx-inspector.last-file';
     const copyValues = new WeakMap();
+    const sourceElements = new WeakMap();
+    const scriptReferences = new WeakMap();
+    const usageRows = new WeakMap();
+    for (const id of [
+      'tabDesign', 'tabDetails', 'paneDesign', 'paneDetails', 'designCrumbs', 'designCanvas', 'designSvg',
+      'designEmpty', 'designSide', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
+      'filterSuggest', 'reopenFileBtn', 'otherTaskDetails', 'jumpScrollSpace',
+      'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate'
+    ]) refs[id] = document.getElementById(id);
+    refs.paramsToggle = refs.results.querySelector('[data-panel-toggle="bodyParams"]');
+    refs.varsToggle = refs.results.querySelector('[data-panel-toggle="bodyVars"]');
+    let compactDetails = false;
 
     function emptyState() {
       return {
@@ -916,14 +1251,14 @@
     }
 
     function attribute(element, name) {
-      for (const attr of element.attributes || []) {
+      for (const attr of element?.attributes || []) {
         if (localName(attr) === name) return attr.value;
       }
       return null;
     }
 
     function directChildren(element, name) {
-      return Array.from(element.children || []).filter(child => localName(child) === name);
+      return Array.from(element?.children || []).filter(child => localName(child) === name);
     }
 
     function directChild(element, name) {
@@ -977,7 +1312,7 @@
         const name = localName(current);
         if (name === 'Executable' || name === 'EventHandler') {
           const fallback = name === 'EventHandler' ? 'Event handler' : 'Executable';
-          parts.push(displayName(current, fallback));
+          parts.push(name === 'EventHandler' ? (field(current, 'EventName') || displayName(current, fallback)) : displayName(current, fallback));
         }
         current = current.parentElement;
       }
@@ -1033,8 +1368,11 @@
 
     function topLevelPackage(documentNode) {
       const wrapper = documentNode.documentElement;
-      return Array.from(wrapper.children).find(element => localName(element) === 'Executable') ||
-        elementsByLocalName(documentNode, 'Executable').find(element => /package/i.test(field(element, 'ExecutableType') || '')) || null;
+      return directChildren(wrapper, 'Executable').find(element =>
+        attribute(element, 'refId') === 'Package' ||
+        /(?:^|[.:])Package(?:,|$)/i.test(field(element, 'ExecutableType') || field(element, 'CreationName') || '') ||
+        field(element, 'PackageFormatVersion') !== null
+      ) || null;
     }
 
     function packageMetadata(documentNode, filename) {
@@ -1078,6 +1416,7 @@
           required: isTrue(field(element, 'Required'))
         };
         item.searchText = parameterSearchText(item);
+        sourceElements.set(item, element);
         results.push(item);
       }
       return results;
@@ -1085,7 +1424,7 @@
 
     function extractVariables(documentNode) {
       const results = [];
-      const seen = new Set();
+      const seen = new Map();
       for (const element of elementsByLocalName(documentNode, 'Variable')) {
         if (!element.parentElement || localName(element.parentElement) !== 'Variables') continue;
         const valueElement = directChild(element, 'VariableValue');
@@ -1097,9 +1436,11 @@
         const evaluateAsExpression = isTrue(field(element, 'EvaluateAsExpression')) || Boolean(expression);
         const value = valueElement ? valueElement.textContent : '';
         const dataType = valueElement ? (attribute(valueElement, 'DataType') || field(element, 'DataType')) : field(element, 'DataType');
-        const key = dtsid || `${scope}\u0000${namespace}\u0000${name}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
+        const owner = bindingOwner(element);
+        const key = dtsid || `${namespace}\u0000${name}`;
+        if (!seen.has(owner)) seen.set(owner, new Set());
+        if (seen.get(owner).has(key)) continue;
+        seen.get(owner).add(key);
         const item = {
           name,
           namespace,
@@ -1114,6 +1455,7 @@
           dtsid
         };
         item.searchText = [item.name, item.qualifiedName, item.namespace, item.scope, item.value, item.expression, typeLabel(item.dataType), item.dtsid, item.readOnly ? 'read only' : ''].join(' ').toLocaleLowerCase();
+        sourceElements.set(item, element);
         results.push(item);
       }
       return results;
@@ -1124,7 +1466,7 @@
     }
 
     function closestAncestor(element, name) {
-      let current = element.parentElement;
+      let current = element?.parentElement;
       while (current) {
         if (localName(current) === name) return current;
         current = current.parentElement;
@@ -1202,35 +1544,77 @@
       return { code: '', status: 'No plain-text source code is stored in this Script Task.', fileName: '' };
     }
 
+    function staticScriptReferences(sources, language) {
+      const references = new Map();
+      const directAccess = /\bDts\s*\.\s*(?:Variables\s*(?:\[\s*"([^"\r\n]+)"\s*\]|\(\s*"([^"\r\n]+)"\s*\))|VariableDispenser\s*\.\s*LockFor(Read|Write)\s*\(\s*"([^"\r\n]+)"\s*\))/;
+      const ignored = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\r\n])'/;
+      for (const { name, code } of sources) {
+        const isVb = /\.vb$/i.test(name) || /visual\s*basic|^vb/i.test(language);
+        const pattern = new RegExp(directAccess.source + (isVb ? "|'[^\\r\\n]*|" : '|') + ignored.source, 'gi');
+        for (const match of code.matchAll(pattern)) {
+          const binding = match[1] || match[2] || match[4];
+          if (!binding) continue;
+          if (!references.has(binding)) references.set(binding, new Set());
+          const modes = references.get(binding);
+          if (match[3]) {
+            modes.add('Read');
+            if (match[3].toLowerCase() === 'write') modes.add('Write');
+          } else if (!isVb) {
+            const after = code.slice(match.index + match[0].length, match.index + match[0].length + 256);
+            const value = /^\s*\.\s*Value\b\s*/.exec(after);
+            if (!value) continue;
+            const operation = after.slice(value[0].length);
+            if (/^=(?!=|>)/.test(operation)) modes.add('Write');
+            else {
+              modes.add('Read');
+              if (/^(?:[+\-*/%&|^]=|\+\+|--|\?\?=|<<=|>>=)/.test(operation)) modes.add('Write');
+            }
+          }
+        }
+      }
+      return references;
+    }
+
     function makeScriptItem(executable, source, project) {
-      const readOnly = splitBindings(scriptBindingValue(source, 'ReadOnlyVariables') || scriptBindingValue(executable, 'ReadOnlyVariables'));
-      const readWrite = splitBindings(scriptBindingValue(source, 'ReadWriteVariables') || scriptBindingValue(executable, 'ReadWriteVariables'));
+      const declarations = [...new Set([source, executable, project].filter(Boolean))];
+      const bindings = name => [...new Set(declarations.flatMap(element => splitBindings(scriptBindingValue(element, name))))];
+      const readOnly = bindings('ReadOnlyVariables');
+      const readWrite = bindings('ReadWriteVariables');
+      const language = attribute(source, 'Language') || field(source, 'ScriptLanguage') || attribute(project, 'Language') || '';
       const fallbackName = attribute(source, 'Name') || '(script task)';
       const taskName = executable ? displayName(executable, fallbackName) : fallbackName;
       const taskScope = executable && source === executable ? `${scopeFor(executable)} / ${taskName}` : (executable ? scopeFor(source) : 'Package / fragment');
       const sourceCode = scriptSource(project);
+      const files = project ? elementsByLocalName(project, 'ProjectItem').filter(isUsableSourceFile) : [];
+      const sources = files.filter(file => file.textContent.trim() && attribute(file, 'Name') !== sourceCode.fileName)
+        .map(file => ({ name: attribute(file, 'Name'), code: file.textContent.trim() }));
+      if (sourceCode.code) sources.unshift({ name: sourceCode.fileName, code: sourceCode.code });
       const item = {
         name: taskName,
         kind: 'Script Task',
         taskType: 'script',
-        language: attribute(source, 'Language') || field(source, 'ScriptLanguage') || '',
+        language,
         scope: taskScope,
         readOnly: readOnly.map(name => ({ name })),
         readWrite: readWrite.map(name => ({ name })),
         code: sourceCode.code,
+        sources,
         codeStatus: sourceCode.status,
         config: {
           project: project ? (attribute(project, 'Name') || 'Embedded project') : 'Not available',
           sourceFile: sourceCode.fileName || 'Not available',
           encoding: sourceCode.encoding || 'Not specified',
           entryPoint: field(source, 'EntryPoint') || 'Main',
-          language: attribute(source, 'Language') || field(source, 'ScriptLanguage') || 'Not available'
+          language: language || 'Not available'
         }
       };
       item.bindingSearchText = [...readOnly, ...readWrite].join(' ').toLocaleLowerCase();
-      item.baseSearchText = [item.name, item.kind, item.language, item.scope, item.code, sourceCode.status, ...Object.values(item.config)].join(' ').toLocaleLowerCase();
+      item.baseSearchText = [item.name, item.kind, item.language, item.scope, sourceCode.status, ...Object.values(item.config),
+        ...sources.flatMap(file => [file.name, file.code])].join(' ').toLocaleLowerCase();
       const searchable = `${item.baseSearchText} ${item.bindingSearchText}`;
       item.searchText = `${searchable} ${searchable.replace(/[^a-z0-9]+/g, ' ')}`;
+      sourceElements.set(item, executable);
+      scriptReferences.set(item, staticScriptReferences(sources, item.language));
       return item;
     }
 
@@ -1251,6 +1635,8 @@
       const sqlData = ownedDescendantByLocalNames(executable, ['SqlTaskData']);
       const statement = sqlData ? sqlField(sqlData, ['SqlStatementSource', 'SQLStatementSource', 'SqlStatement'], true) : '';
       const sourceType = sqlData ? sqlField(sqlData, ['SqlStmtSourceType', 'SqlStatementSourceType']) : '';
+      const variableSource = /^variable$/i.test(sourceType);
+      const inline = !sourceType || /^direct\s*input$/i.test(sourceType);
       const item = {
         name: displayName(executable, '(execute SQL task)'),
         kind: 'Execute SQL Task',
@@ -1259,19 +1645,36 @@
         scope: `${scopeFor(executable)} / ${displayName(executable, '(execute SQL task)')}`,
         readOnly: [],
         readWrite: [],
-        code: statement,
-        codeStatus: statement ? '' : 'No inline SQL statement was found. The task may read SQL from a variable or file connection.',
+        code: inline ? statement : '',
+        codeStatus: inline && statement ? '' : 'No inline SQL statement was found. Check Config for the SQL source.',
         config: {
           connection: sqlData ? (sqlField(sqlData, ['Connection', 'ConnectionName']) || 'Not available') : 'Not available',
           resultType: sqlData ? (sqlField(sqlData, ['ResultType']) || 'Not specified') : 'Not specified',
           sourceType: sourceType || 'Direct input or unspecified',
+          sourceReference: inline ? '' : statement,
           timeout: sqlData ? (sqlField(sqlData, ['TimeOut', 'Timeout']) || 'Not specified') : 'Not specified'
         }
       };
-      item.bindingSearchText = '';
+      if (variableSource && statement) item.readOnly.push({ name: statement, via: 'SQL source variable' });
+      if (sqlData) {
+        for (const binding of elementsByLocalName(sqlData, 'ParameterBinding')) {
+          const name = field(binding, 'DtsVariableName') || field(binding, 'VariableName');
+          if (!name) continue;
+          const direction = (field(binding, 'ParameterDirection') || 'Input').toLowerCase();
+          const entry = { name, direction, sqlParameter: field(binding, 'ParameterName') || '', via: 'SQL parameter mapping' };
+          if (['input', 'inputoutput', 'input/output', 'inout'].includes(direction)) item.readOnly.push(entry);
+          if (direction !== 'input') item.readWrite.push(entry);
+        }
+        for (const binding of elementsByLocalName(sqlData, 'ResultBinding')) {
+          const name = field(binding, 'DtsVariableName') || field(binding, 'VariableName');
+          if (name) item.readWrite.push({ name, sqlResult: field(binding, 'ResultName') || '', via: 'SQL result mapping' });
+        }
+      }
+      item.bindingSearchText = [...item.readOnly, ...item.readWrite].map(binding => binding.name).join(' ').toLocaleLowerCase();
       item.baseSearchText = [item.name, item.kind, item.language, item.scope, item.code, item.codeStatus, ...Object.values(item.config)].join(' ').toLocaleLowerCase();
-      const searchable = item.baseSearchText;
+      const searchable = `${item.baseSearchText} ${item.bindingSearchText}`;
       item.searchText = `${searchable} ${searchable.replace(/[^a-z0-9]+/g, ' ')}`;
+      sourceElements.set(item, executable);
       return item;
     }
 
@@ -1291,6 +1694,8 @@
           orphanProjects.push(project);
           continue;
         }
+        const component = closestAncestor(project, 'component') || closestAncestor(project, 'Component');
+        if (component && closestAncestor(component, 'Executable') === executable) continue;
         const current = projectByExecutable.get(executable);
         if (!current || (!projectHasPrimarySource(current) && projectHasPrimarySource(project))) {
           projectByExecutable.set(executable, project);
@@ -1334,10 +1739,281 @@
       return results;
     }
 
+    const EDGE_LABELS = {
+      success: 'Success', failure: 'Failure', completion: 'Completion', expression: 'Expression', other: 'Constraint'
+    };
+
+    function bindingOwner(element) {
+      let owner = element?.parentElement;
+      while (owner && !['Executable', 'EventHandler'].includes(localName(owner))) owner = owner.parentElement;
+      return owner || null;
+    }
+
+    function normalizedReference(value) {
+      return (value || '').trim().replace(/^@?\[([^\]]+)\]$/, '$1').replace(/^@/, '').toLowerCase();
+    }
+
+    function expressionReferences(expression) {
+      const withoutStrings = expression.replace(/"(?:\\.|[^"\\])*"/g, '""');
+      return Array.from(withoutStrings.matchAll(/@(?:\[([^\]]+)\]|([\w$]+(?:::[\w$]+)?))/g), match => match[1] || match[2]);
+    }
+
+    function mapTaskUsage(data) {
+      const parameters = new Map(data.params.map(item => [item.name.toLowerCase(), item]));
+      const variablesByOwner = new Map();
+      const variablesById = new Map();
+      for (const variable of data.vars) {
+        const element = sourceElements.get(variable);
+        const owner = bindingOwner(element);
+        if (!variablesByOwner.has(owner)) variablesByOwner.set(owner, new Map());
+        const aliases = variablesByOwner.get(owner);
+        aliases.set(normalizedReference(variable.qualifiedName), variable);
+        // Keep unqualified SSIS expressions bound to a scoped user variable.
+        if (!aliases.has(variable.name.toLowerCase()) || variable.namespace.toLowerCase() === 'user') {
+          aliases.set(variable.name.toLowerCase(), variable);
+        }
+        for (const id of [variable.dtsid, attribute(element, 'refId')]) {
+          if (id) variablesById.set(normalizedReference(id), variable);
+        }
+      }
+      const resolve = (name, owner) => {
+        const key = normalizedReference(name);
+        if (key.startsWith('$package::')) return parameters.get(key.slice(10));
+        if (key.startsWith('$project::')) return undefined;
+        if (variablesById.has(key)) return variablesById.get(key);
+        for (let current = owner; current; current = bindingOwner(current)) {
+          const match = variablesByOwner.get(current)?.get(key);
+          if (match) return match;
+        }
+        return variablesByOwner.get(null)?.get(key);
+      };
+      const usageByTask = new Map();
+      const tasksByItem = new Map();
+      for (const task of data.detailTasks) {
+        const owner = sourceElements.get(task);
+        const usage = new Map();
+        const expressions = new Set();
+        const add = (name, via, access, context = owner) => {
+          const item = resolve(name, context);
+          const key = item || normalizedReference(name);
+          if (!key) return;
+          if (!usage.has(key)) {
+            usage.set(key, { item, name: item?.qualifiedName || name, access: new Set(), via: new Set() });
+          }
+          const entry = usage.get(key);
+          entry.via.add(via);
+          for (const mode of access) entry.access.add(mode);
+          if (item?.expression && (entry.access.has('Read') || !entry.access.size)) expressions.add(item);
+        };
+        for (const binding of task.readOnly || []) add(binding.name, binding.via || 'Script read-only binding', ['Read']);
+        for (const binding of task.readWrite || []) {
+          const access = task.taskType === 'script' ? ['Read', 'Write'] : ['Write'];
+          add(binding.name, binding.via || 'Script read/write binding', access);
+        }
+        for (const [name, modes] of scriptReferences.get(task) || []) add(name, 'Script source reference', [...modes]);
+        for (const property of directChildren(owner, 'PropertyExpression')) {
+          for (const name of expressionReferences(property.textContent)) add(name, 'Task property expression', ['Read']);
+        }
+        // A read of an expression variable also reads its static dependencies in its own scope.
+        for (const item of expressions) {
+          for (const name of expressionReferences(item.expression)) {
+            add(name, 'Variable expression', ['Read'], bindingOwner(sourceElements.get(item)));
+          }
+        }
+        usageByTask.set(task, usage);
+        for (const entry of usage.values()) {
+          if (!entry.item) continue;
+          if (!tasksByItem.has(entry.item)) tasksByItem.set(entry.item, new Map());
+          tasksByItem.get(entry.item).set(task, entry);
+        }
+      }
+      data.usageByTask = usageByTask;
+      data.tasksByItem = tasksByItem;
+    }
+
+    function scopeMembers(element, collection, member) {
+      const children = Array.from(element?.children || []);
+      return children.flatMap(child => {
+        if (localName(child) === collection) return directChildren(child, member);
+        return localName(child) === member ? [child] : [];
+      });
+    }
+
+    function layoutNumbers(value, count) {
+      const parts = (value || '').split(',').map(part => part.trim());
+      if (parts.length !== count || parts.some(part => !part || !Number.isFinite(Number(part)))) return null;
+      return parts.map(Number);
+    }
+
+    function readDesignerLayout(documentNode) {
+      const nodes = new Map();
+      const edges = new Map();
+      let invalid = false;
+      for (const container of elementsByLocalName(documentNode, 'DesignTimeProperties')) {
+        const raw = container.textContent.trim();
+        if ((!raw && !container.children.length) || /<!DOCTYPE\b|<!ENTITY\b/i.test(raw)) continue;
+        const xml = container.children.length ? container : new DOMParser().parseFromString(raw, 'application/xml');
+        if (parserMessage(xml)) {
+          invalid = true;
+          continue;
+        }
+        for (const element of xml.getElementsByTagName('*')) {
+          const kind = localName(element);
+          if (!['NodeLayout', 'ContainerLayout', 'EdgeLayout'].includes(kind)) continue;
+          const id = attribute(element, 'Id');
+          const at = layoutNumbers(attribute(element, 'TopLeft'), 2);
+          if (!id || !at) continue;
+          if (kind !== 'EdgeLayout') {
+            const size = layoutNumbers(attribute(element, 'Size'), 2);
+            if (size?.every(value => value > 0)) nodes.set(id, { x: at[0], y: at[1], width: size[0], height: size[1] });
+            continue;
+          }
+          const curve = descendantByLocalNames(element, ['Curve']);
+          const start = layoutNumbers(attribute(curve, 'Start'), 2);
+          const end = layoutNumbers(attribute(curve, 'End'), 2);
+          if (!start || !end) continue;
+          const absolute = ([x, y]) => [at[0] + x, at[1] + y];
+          const commands = [{ command: 'M', points: [absolute(start)] }];
+          for (const segment of curve.getElementsByTagName('*')) {
+            const name = localName(segment);
+            const keys = name === 'LineSegment' ? ['End'] :
+              name === 'CubicBezierSegment' ? ['Point1', 'Point2', 'Point3'] :
+              name === 'QuadraticBezierSegment' ? ['Point1', 'Point2'] : [];
+            if (!keys.length) continue;
+            const points = keys.map(key => layoutNumbers(attribute(segment, key), 2));
+            if (points.every(Boolean)) {
+              commands.push({ command: ({ 1: 'L', 2: 'Q', 3: 'C' })[keys.length], points: points.map(absolute) });
+            }
+          }
+          const tip = layoutNumbers(attribute(curve, 'EndConnector'), 2);
+          if (commands.length === 1 || tip) commands.push({ command: 'L', points: [absolute(tip || end)] });
+          const bbox = layoutNumbers(attribute(descendantByLocalNames(element, ['EdgeLabel']), 'BoundingBox'), 4);
+          edges.set(id, {
+            commands,
+            label: bbox ? absolute([bbox[0], bbox[1] + bbox[3] * .85]) : null
+          });
+        }
+      }
+      return { nodes, edges, invalid };
+    }
+
+    function executableKind(element, task, hasChildren) {
+      if (task) return task.kind;
+      const identity = field(element, 'ExecutableType') || field(element, 'CreationName') || '';
+      const types = [
+        [/foreachloop/i, 'Foreach Loop Container'], [/forloop/i, 'For Loop Container'],
+        [/sequence|STOCK:SEQ/i, 'Sequence Container'], [/pipeline|dataflow/i, 'Data Flow Task'],
+        [/sendmail/i, 'Send Mail Task'], [/executepackage/i, 'Execute Package Task'],
+        [/executeprocess/i, 'Execute Process Task'], [/filesystem/i, 'File System Task'],
+        [/ftptask/i, 'FTP Task'], [/expressiontask/i, 'Expression Task']
+      ];
+      return types.find(([pattern]) => pattern.test(identity))?.[1] ||
+        (hasChildren ? 'Container' : identity.split(',')[0].split(/[.:]/).pop() || 'Task');
+    }
+
+    function constraintData(element, index) {
+      const rawValue = (field(element, 'Value') || '0').trim().toLowerCase();
+      const types = { '0': 'success', '1': 'failure', '2': 'completion', success: 'success', failure: 'failure', completion: 'completion' };
+      const evaluation = (field(element, 'EvalOp') || 'Constraint').trim();
+      const expression = field(element, 'Expression') || '';
+      const references = directChildren(element, 'Executable');
+      const legacyEndpoint = isFrom => attribute(references.find(ref => isTrue(field(ref, 'IsFrom')) === isFrom), 'IDREF');
+      const logicalAnd = field(element, 'LogicalAnd');
+      return {
+        id: attribute(element, 'refId') || field(element, 'DTSID') || `constraint-${index + 1}`,
+        name: field(element, 'ObjectName') || field(element, 'Name') || `Constraint ${index + 1}`,
+        fromRef: field(element, 'From') || legacyEndpoint(true),
+        toRef: field(element, 'To') || legacyEndpoint(false),
+        type: /^(1|expression)$/i.test(evaluation) ? 'expression' : (Object.hasOwn(types, rawValue) ? types[rawValue] : 'other'),
+        value: rawValue,
+        evaluation,
+        expression,
+        logicalAnd: isTrue(logicalAnd),
+        logicalAndSpecified: logicalAnd !== null
+      };
+    }
+
+    function buildControlFlow(documentNode, data) {
+      const layout = readDesignerLayout(documentNode);
+      const root = topLevelPackage(documentNode);
+      const taskByElement = new Map(data.scripts.map(task => [sourceElements.get(task), task]));
+      const nodeByTask = new Map();
+      const scopes = [];
+      const buildScope = (source, name, parent = null, refId = '') => {
+        const scope = { id: `scope-${scopes.length}`, refId, name, parent, nodes: [], constraints: [], handlers: [] };
+        scopes.push(scope);
+        const handlersFor = (element, parentScope) => scopeMembers(element, 'EventHandlers', 'EventHandler').map(handler =>
+          buildScope(handler, field(handler, 'EventName') || displayName(handler, 'Event handler'), parentScope, attribute(handler, 'refId') || '')
+        );
+        const executables = scopeMembers(source, 'Executables', 'Executable');
+        const lookup = new Map();
+        const indexRef = (key, node) => {
+          if (!key) return;
+          if (lookup.has(key) && lookup.get(key) !== node) lookup.set(key, null);
+          else lookup.set(key, node);
+        };
+        for (const [index, element] of executables.entries()) {
+          const extractedTask = taskByElement.get(element);
+          const reference = attribute(element, 'refId') || field(element, 'DTSID') || '';
+          const hasChildren = scopeMembers(element, 'Executables', 'Executable').length > 0 ||
+            scopeMembers(element, 'PrecedenceConstraints', 'PrecedenceConstraint').length > 0;
+          const taskName = displayName(element, `Task ${index + 1}`);
+          const kind = executableKind(element, extractedTask, hasChildren);
+          const task = extractedTask || { name: taskName, kind, scope: `${scopeFor(element)} / ${taskName}` };
+          if (!extractedTask) {
+            sourceElements.set(task, element);
+            data.detailTasks.push(task);
+          }
+          const node = {
+            id: `${scope.id}-task-${index + 1}`,
+            scope,
+            refId: reference,
+            name: taskName,
+            kind,
+            disabled: isTrue(field(element, 'Disabled')) || isTrue(field(element, 'Disable')),
+            position: layout.nodes.get(reference) || null,
+            task,
+            childScope: hasChildren ? buildScope(element, displayName(element, 'Container'), scope, reference) : null,
+            handlers: hasChildren ? [] : handlersFor(element, scope)
+          };
+          nodeByTask.set(task, node);
+          scope.nodes.push(node);
+          indexRef(reference, node);
+          indexRef(node.name, node);
+          const guid = field(element, 'DTSID');
+          if (guid) indexRef(guid.toLowerCase().replace(/[{}]/g, ''), node);
+        }
+        const endpoint = key => lookup.get(key) || (/^\{?[\da-f-]{36}\}?$/i.test(key || '')
+          ? lookup.get(key.toLowerCase().replace(/[{}]/g, '')) : null) || null;
+        for (const [index, element] of scopeMembers(source, 'PrecedenceConstraints', 'PrecedenceConstraint').entries()) {
+          const edge = constraintData(element, index);
+          edge.from = endpoint(edge.fromRef);
+          edge.to = endpoint(edge.toRef);
+          edge.layout = edge.from?.position && edge.to?.position ? (layout.edges.get(edge.id) || null) : null;
+          scope.constraints.push(edge);
+        }
+        const incoming = new Map();
+        for (const edge of scope.constraints) {
+          if (edge.from && edge.to) incoming.set(edge.to, (incoming.get(edge.to) || 0) + 1);
+        }
+        for (const edge of scope.constraints) {
+          edge.logicalOr = !edge.logicalAnd && (edge.logicalAndSpecified || incoming.get(edge.to) > 1);
+        }
+        scope.handlers = handlersFor(source, scope);
+        return scope;
+      };
+      const main = buildScope(root || documentNode.documentElement, data.metadata.packageName, null, attribute(root, 'refId') || '');
+      if (layout.invalid) data.notices.push('Some SSDT layout data could not be read. A generated layout is used where needed.');
+      const unresolved = scopes.reduce((count, scope) => count + scope.constraints.filter(edge => !edge.from || !edge.to).length, 0);
+      if (unresolved) data.notices.push(`${unresolved} precedence constraint${unresolved === 1 ? ' has' : 's have'} an unresolved endpoint. See Export JSON for the original references.`);
+      return { main, scopes, nodeByTask };
+    }
+
     function looksLikeDtsx(documentNode, data) {
       if (data.params.length || data.vars.length || data.scripts.length) return true;
       const packageElement = topLevelPackage(documentNode);
       if (packageElement && (field(packageElement, 'ExecutableType') || packageElement.namespaceURI === DTS_NAMESPACE)) return true;
+      if (directChildren(documentNode.documentElement, 'Executable').some(element => element.namespaceURI === DTS_NAMESPACE)) return true;
       return elementsByLocalName(documentNode, 'PackageParameters').some(element => element.namespaceURI === DTS_NAMESPACE || element.prefix === 'DTS') ||
         elementsByLocalName(documentNode, 'Executables').some(element => element.namespaceURI === DTS_NAMESPACE || element.prefix === 'DTS');
     }
@@ -1358,9 +2034,708 @@
       if (!looksLikeDtsx(documentNode, data)) {
         throw new InspectorError('This is valid XML, but it does not appear to be an SSIS package or a supported PackageParameters, Variables, or Executables fragment.');
       }
+      data.detailTasks = [...scripts];
+      data.flow = buildControlFlow(documentNode, data);
+      mapTaskUsage(data);
+      data.taskNameCounts = new Map();
+      for (const task of data.detailTasks) {
+        const name = task.name.toLowerCase();
+        data.taskNameCounts.set(name, (data.taskNameCounts.get(name) || 0) + 1);
+      }
       const sensitiveCount = params.filter(item => item.sensitive).length;
       if (sensitiveCount) data.notices.push(`${sensitiveCount} parameter${sensitiveCount === 1 ? ' is' : 's are'} marked sensitive. Values remain local to this browser and are never stored by this page.`);
       return data;
+    }
+
+    function positionScope(scope) {
+      const positions = new Map();
+      const nextNodes = new Map(scope.nodes.map(node => [node, []]));
+      const indegree = new Map(scope.nodes.map(node => [node, 0]));
+      const rank = new Map(scope.nodes.map(node => [node, 0]));
+      for (const edge of scope.constraints) {
+        if (!edge.from || !edge.to) continue;
+        nextNodes.get(edge.from).push(edge.to);
+        indegree.set(edge.to, indegree.get(edge.to) + 1);
+      }
+      const queue = scope.nodes.filter(node => indegree.get(node) === 0);
+      for (let index = 0; index < queue.length; index += 1) {
+        const node = queue[index];
+        for (const next of nextNodes.get(node)) {
+          rank.set(next, Math.max(rank.get(next), rank.get(node) + 1));
+          indegree.set(next, indegree.get(next) - 1);
+          if (indegree.get(next) === 0) queue.push(next);
+        }
+      }
+      let fallbackLeft = 0;
+      const layers = new Map();
+      for (const node of scope.nodes) {
+        if (node.position) {
+          positions.set(node, node.position);
+          fallbackLeft = Math.max(fallbackLeft, node.position.x + node.position.width + 60);
+        } else {
+          const row = rank.get(node);
+          if (!layers.has(row)) layers.set(row, []);
+          layers.get(row).push(node);
+        }
+      }
+      let y = 12;
+      for (const row of [...layers.keys()].sort((a, b) => a - b)) {
+        const nodes = layers.get(row);
+        for (const [index, node] of nodes.entries()) {
+          const count = Math.min(3, nodes.length - index + index % 3);
+          const x = fallbackLeft + (index % 3) * 274 + (3 - count) * 137;
+          positions.set(node, { x, y: y + Math.floor(index / 3) * 116, width: 220, height: 52 });
+        }
+        y += Math.ceil(nodes.length / 3) * 116;
+      }
+      return positions;
+    }
+
+    function fallbackEdge(from, to, index) {
+      const x1 = from.x + from.width / 2;
+      const x2 = to.x + to.width / 2;
+      const offset = 12 + 7 * index;
+      let points;
+      if (from === to) {
+        const right = from.x + from.width;
+        const cy = from.y + from.height / 2;
+        points = [[right, cy], [right + offset, cy], [right + offset, from.y - offset], [x1, from.y - offset], [x1, from.y]];
+      } else if (from.y + from.height < to.y) {
+        const mid = Math.min(to.y - 5, (from.y + from.height + to.y) / 2 + 6 * index);
+        if (index) {
+          const direction = index % 2 ? 1 : -1;
+          const shift = Math.min(from.width / 3, to.width / 3, Math.ceil(index / 2) * 11) * direction;
+          points = [[x1 + shift, from.y + from.height], [x1 + shift, mid], [x2 + shift, mid], [x2 + shift, to.y]];
+        } else {
+          points = [[x1, from.y + from.height], [x1, mid], [x2, mid], [x2, to.y]];
+        }
+      } else {
+        const right = Math.max(from.x + from.width, to.x + to.width) + offset;
+        const y1 = from.y + from.height / 2;
+        const y2 = to.y - offset;
+        const start = from.x + from.width;
+        if (Math.abs(from.y - to.y) < 1 && start <= to.x) {
+          points = [[start, y1], [to.x, y1]];
+        } else {
+          // Route returns above the row before entering the target.
+          points = [[x1, from.y], [x1, from.y - offset], [right, from.y - offset], [right, y2], [x2, y2], [x2, to.y]];
+        }
+      }
+      const middle = Math.floor((points.length - 1) / 2);
+      const label = [(points[middle][0] + points[middle + 1][0]) / 2 + 5, (points[middle][1] + points[middle + 1][1]) / 2 - 5];
+      return { commands: points.map((point, index) => ({ command: index ? 'L' : 'M', points: [point] })), label };
+    }
+
+    let activeTab = 'design';
+    let currentScope = null;
+    let selectedNode = null;
+    let diagramWidth = 0;
+    let diagramHeight = 0;
+    let diagramZoom = 1;
+    let diagramScale = 'auto';
+    let diagramPan = null;
+    let suppressDiagramClick = false;
+    let suggestionIndex = -1;
+    let suggestedTasks = [];
+
+    function actionButton(label, onClick, className = 'btn') {
+      const button = createElement('button', className, label);
+      button.type = 'button';
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function svgElement(tag, attributes = {}, label) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+      if (label !== undefined) node.textContent = label;
+      return node;
+    }
+
+    const BUTTON_ICONS = {
+      expand: 'M2 2h12v5H2zM2 10h12v4H2zM6 4.5h4M8 2.5v4',
+      collapse: 'M2 2h12v5H2zM2 10h12v4H2zM6 4.5h4',
+      copy: 'M6 6h8v8H6zM3 10H2V2h8v1',
+      edit: 'M2 14l.8-3.5L11 2.3l2.7 2.7-8.2 8.2L2 14zM9.7 3.7l2.6 2.6',
+      done: 'M2.5 8l3.4 3.5 7.6-7.7',
+      save: 'M2 2h9.8L14 4.2V14H2zM5 2v4h6V2M5 14V9h6v5',
+      download: 'M8 2v8m-3-3 3 3 3-3M2 10v4h12v-4',
+      json: 'M6 2H4v4L2 8l2 2v4h2m4-12h2v4l2 2-2 2v4h-2M8 11V5m-2 2 2-2 2 2'
+    };
+
+    function setButtonIcon(button, icon, label) {
+      const svg = svgElement('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' });
+      svg.append(svgElement('path', { d: BUTTON_ICONS[icon], fill: 'none', stroke: 'currentColor', 'stroke-width': '1.25' }));
+      button.replaceChildren(svg);
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+
+    function taskDesignButton(node) {
+      const button = actionButton('', () => focusFlowNode(node), 'task-design-link');
+      button.title = 'Show in Design';
+      button.setAttribute('aria-label', button.title);
+      button.append(refs.tabDesign.querySelector('svg').cloneNode(true));
+      return button;
+    }
+
+    function setView(tab, focus = false) {
+      if (activeTab !== tab) refs.jumpScrollSpace.style.height = '';
+      activeTab = tab;
+      refs.designStats.hidden = tab !== 'design';
+      for (const [button, panel] of [[refs.tabDesign, refs.paneDesign], [refs.tabDetails, refs.paneDetails]]) {
+        const selected = button.dataset.viewTab === tab;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        panel.hidden = !selected;
+        if (selected && focus) button.focus();
+      }
+      endDiagramPan();
+      if (tab === 'design') resizeDiagram();
+      else closeTaskSuggestions();
+    }
+
+    function resizeDiagram() {
+      const canvas = refs.designCanvas;
+      if (!canvas.clientWidth) return;
+      if (diagramWidth) {
+        // Measure the viewport without the scrollbars so Fit remains stable as they appear and disappear.
+        const style = getComputedStyle(canvas);
+        const width = canvas.offsetWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
+        const height = canvas.offsetHeight - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth);
+        if (diagramScale === 'fit') diagramZoom = Math.min(1, width / diagramWidth, height / diagramHeight);
+        else if (diagramScale === 'auto') {
+          const oversized = diagramWidth > width * 1.75 || diagramHeight > height * 1.75;
+          diagramZoom = oversized ? 1 : Math.min(1, width / diagramWidth);
+        }
+        refs.designSvg.setAttribute('width', Math.max(1, Math.round(diagramWidth * diagramZoom)));
+        refs.designSvg.setAttribute('height', Math.max(1, Math.round(diagramHeight * diagramZoom)));
+      }
+      refs.designZoomLabel.textContent = `${Math.round(diagramZoom * 100)}%`;
+      const pannable = Boolean(diagramWidth && (canvas.scrollWidth > canvas.clientWidth || canvas.scrollHeight > canvas.clientHeight));
+      canvas.classList.toggle('is-pannable', pannable);
+      refs.designPanHelp.hidden = !pannable;
+      for (const button of [refs.designZoomOut, refs.designZoomIn, refs.designZoomFit, refs.designZoomReset]) button.disabled = !diagramWidth;
+    }
+
+    function changeZoom(factor, pointer = null) {
+      if (!diagramWidth) return;
+      const previous = diagramZoom;
+      const canvas = refs.designCanvas;
+      const svg = refs.designSvg;
+      const bounds = diagramViewport(canvas);
+      const x = pointer ? pointer.clientX - bounds.left : bounds.width / 2;
+      const y = pointer ? pointer.clientY - bounds.top : bounds.height / 2;
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      if (!width || !height) return;
+      const diagramX = (canvas.scrollLeft + x) / width;
+      const diagramY = (canvas.scrollTop + y) / height;
+      diagramZoom = Math.min(2.5, factor > 1 ? diagramZoom * factor : Math.max(Math.min(.25, diagramZoom), diagramZoom * factor));
+      if (diagramZoom === previous) return;
+      diagramScale = 'manual';
+      resizeDiagram();
+      canvas.scrollLeft = diagramX * svg.clientWidth - (pointer ? x : canvas.clientWidth / 2);
+      canvas.scrollTop = diagramY * svg.clientHeight - (pointer ? y : canvas.clientHeight / 2);
+    }
+
+    function startDiagramPan(event) {
+      const canvas = refs.designCanvas;
+      if (diagramPan || !event.isPrimary || event.button !== 0) return;
+      suppressDiagramClick = false;
+      if (!canvas.classList.contains('is-pannable')) return;
+      diagramPan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: canvas.scrollLeft, top: canvas.scrollTop };
+      if (!event.target.closest('.flow-node')) {
+        canvas.focus({ preventScroll: true });
+        canvas.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+    }
+
+    function moveDiagramPan(event) {
+      if (diagramPan?.id !== event.pointerId) return;
+      const canvas = refs.designCanvas;
+      const dx = diagramPan.x - event.clientX;
+      const dy = diagramPan.y - event.clientY;
+      if (!diagramPan.dragging) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
+        diagramPan.dragging = true;
+        if (!canvas.hasPointerCapture(event.pointerId)) canvas.setPointerCapture(event.pointerId);
+        canvas.classList.add('is-panning');
+      }
+      canvas.scrollLeft = diagramPan.left + dx;
+      canvas.scrollTop = diagramPan.top + dy;
+      event.preventDefault();
+    }
+
+    function endDiagramPan(event) {
+      if (!diagramPan || event && event.pointerId !== diagramPan.id) return;
+      const canvas = refs.designCanvas;
+      if (event?.type === 'lostpointercapture' && event.target !== canvas) return;
+      const id = diagramPan.id;
+      suppressDiagramClick = event?.type === 'pointerup' && Boolean(diagramPan.dragging);
+      diagramPan = null;
+      canvas.classList.remove('is-panning');
+      if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    }
+
+    function flowEdgeLabel(edge) {
+      return [EDGE_LABELS[edge.type], edge.expression, edge.logicalOr ? 'Logical OR' : ''].filter(Boolean).join(' · ');
+    }
+
+    function figureForScope(scope) {
+      if (!scope.nodes.length) return { viewBox: null, nodes: [], edges: [] };
+      const positions = positionScope(scope);
+      const extent = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+      const include = ([x, y]) => {
+        extent.left = Math.min(extent.left, x);
+        extent.right = Math.max(extent.right, x);
+        extent.top = Math.min(extent.top, y);
+        extent.bottom = Math.max(extent.bottom, y);
+      };
+      const edgePairs = new Map();
+      const edges = [];
+      for (const edge of scope.constraints) {
+        if (!edge.from || !edge.to) continue;
+        const pair = `${edge.from.id}:${edge.to.id}`;
+        const index = edgePairs.get(pair) || 0;
+        edgePairs.set(pair, index + 1);
+        const route = edge.layout || fallbackEdge(positions.get(edge.from), positions.get(edge.to), index);
+        const path = route.commands.map(({ command, points }) => {
+          points.forEach(include);
+          return `${command}${points.map(point => point.join(',')).join(' ')}`;
+        }).join(' ');
+        const text = edge.expression ? 'ƒx' : EDGE_LABELS[edge.type];
+        const labelAt = route.label || (edge.expression
+          ? route.commands[Math.floor(route.commands.length / 2)].points[0] : null);
+        let label = null;
+        if (labelAt && (edge.layout?.label || !edge.layout && edge.type !== 'success' || edge.expression)) {
+          include(labelAt);
+          include([labelAt[0] + text.length * 6, labelAt[1] - 12]);
+          label = { x: labelAt[0], y: labelAt[1], text };
+        }
+        edges.push({
+          constraintId: edge.id, fromId: edge.from.id, toId: edge.to.id,
+          type: edge.type, logicalOr: edge.logicalOr, path, commands: route.commands, label,
+          layoutSource: edge.layout ? 'saved' : 'generated'
+        });
+      }
+      const nodes = scope.nodes.map(node => {
+        const position = positions.get(node);
+        const { x, y, width, height } = position;
+        include([x, y]);
+        include([x + width, y + height]);
+        return { nodeId: node.id, position, layoutSource: node.position ? 'saved' : 'generated' };
+      });
+      return {
+        viewBox: { x: extent.left - 24, y: extent.top - 24, width: Math.ceil(extent.right - extent.left) + 48, height: Math.ceil(extent.bottom - extent.top) + 48 },
+        nodes, edges
+      };
+    }
+
+    function drawFlow(scope) {
+      const svg = refs.designSvg;
+      const figure = figureForScope(scope);
+      svg.replaceChildren();
+      refs.designEmpty.hidden = Boolean(figure.viewBox);
+      refs.designEmpty.textContent = 'No control flow tasks are present in this scope.';
+      svg.toggleAttribute('hidden', !figure.viewBox);
+      diagramWidth = figure.viewBox?.width || 0;
+      diagramHeight = figure.viewBox?.height || 0;
+      if (!figure.viewBox) {
+        svg.removeAttribute('viewBox');
+        resizeDiagram();
+        return;
+      }
+      const defs = svgElement('defs');
+      for (const type of Object.keys(EDGE_LABELS)) {
+        const marker = svgElement('marker', { id: `arrow-${type}`, class: `edge-${type}`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' });
+        marker.append(svgElement('path', { d: 'M0 0 L10 5 L0 10 Z', fill: 'currentColor' }));
+        defs.append(marker);
+      }
+      svg.append(defs);
+      const visibleConstraints = scope.constraints.filter(edge => edge.from && edge.to);
+      for (const [index, { path, label }] of figure.edges.entries()) {
+        const edge = visibleConstraints[index];
+        const line = svgElement('path', {
+          class: `flow-edge edge-${edge.type}${edge.logicalOr ? ' edge-or' : ''}`,
+          d: path, 'marker-end': `url(#arrow-${edge.type})`,
+          'data-from': edge.from.refId || edge.from.id, 'data-to': edge.to.refId || edge.to.id
+        });
+        line.append(svgElement('title', {}, `${edge.from.name} → ${edge.to.name} · ${flowEdgeLabel(edge)}`));
+        svg.append(line);
+        if (label) svg.append(svgElement('text', { x: label.x, y: label.y, class: `edge-label edge-${edge.type}` }, label.text));
+      }
+      for (const [index, node] of scope.nodes.entries()) {
+        const { x, y, width, height } = figure.nodes[index].position;
+        const group = svgElement('g', {
+          class: `flow-node${node.disabled ? ' is-disabled' : ''}`, transform: `translate(${x} ${y})`,
+          role: 'button', tabindex: 0, 'aria-controls': 'designSide', 'aria-expanded': 'false',
+          'aria-label': `${node.name} · ${node.kind}${node.disabled ? ' · Disabled' : ''}`,
+          'data-flow-node': node.id, 'data-ref-id': node.refId
+        });
+        const truncate = (text, pixels, charWidth = 7.2) => {
+          const max = Math.max(1, Math.floor(pixels / charWidth));
+          return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+        };
+        const compact = height < 34;
+        const titleY = compact ? height / 2 + 4 : height / 2 - 2;
+        const interior = Math.max(1, Math.min(20, width / 3, height));
+        const labelX = 36;
+        let icon;
+        if (node.task.taskType === 'sql') {
+          icon = svgElement('svg', {
+            x: 8, y: titleY - 12, width: 16, height: 16, viewBox: '0 0 24 24',
+            'aria-hidden': 'true', 'data-node-icon': 'database'
+          });
+          icon.append(svgElement('path', {
+            d: 'M20 5.7V12m0-6.3c0 1.491-3.582 2.7-8 2.7S4 7.191 4 5.7m16 0C20 4.209 16.418 3 12 3S4 4.209 4 5.7M20 12v6.131C20 19.716 16.418 21 12 21s-8-1.284-8-2.869V12m16 0c0 1.491-3.582 2.7-8 2.7S4 13.491 4 12m0 0V5.7M16 11h.01M16 17h.01',
+            fill: 'none', stroke: 'var(--accent)', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+          }));
+        } else if (node.kind === 'Send Mail Task') {
+          icon = svgElement('path', {
+            d: 'M1 2h11v8H1zM1 2l5.5 4.5L12 2', transform: `translate(8 ${titleY - 9})`,
+            fill: 'none', stroke: 'var(--accent)', 'stroke-width': '1.2', 'data-node-icon': 'mail'
+          });
+        } else {
+          const isScript = node.task.taskType === 'script';
+          icon = svgElement('text', {
+            x: 8, y: titleY, class: isScript ? 'node-icon node-icon-script' : 'node-icon'
+          }, isScript ? 'C#' : node.childScope ? '▣' : '▪');
+        }
+        group.append(
+          svgElement('title', {}, `${node.name} · ${node.kind}${node.disabled ? ' · Disabled' : ''}`),
+          svgElement('rect', { width, height, class: 'node-box' }),
+          svgElement('rect', { x: width - interior, y: .5, width: interior - .5, height: interior - .5, class: 'node-arrow' }),
+          icon,
+          svgElement('text', { x: labelX, y: titleY, class: 'node-name' }, truncate(node.name, width - labelX - 27)),
+          svgElement('path', { d: `M${width - interior},0 V${interior} H${width}`, class: 'node-arrow-divider' }),
+          svgElement('path', { d: 'M-2,-4 l4,4 -4,4', transform: `translate(${width - interior / 2} ${interior / 2})`, fill: 'none', stroke: 'var(--text-dim)', 'stroke-width': '1.4' })
+        );
+        if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + 14, class: 'node-kind' }, truncate(node.disabled ? `${node.kind} · Disabled` : node.kind, width - labelX - 24, 6)));
+        const select = () => {
+          selectFlowNode(node);
+          if (selectedNode && window.matchMedia('(max-width: 899px)').matches) {
+            refs.designSide.scrollIntoView({ block: 'nearest' });
+          }
+        };
+        group.addEventListener('click', select);
+        group.addEventListener('keydown', event => {
+          if (['Enter', ' '].includes(event.key)) {
+            event.preventDefault();
+            select();
+          }
+        });
+        svg.append(group);
+      }
+      svg.setAttribute('viewBox', `${figure.viewBox.x} ${figure.viewBox.y} ${diagramWidth} ${diagramHeight}`);
+      resizeDiagram();
+    }
+
+    function renderDesignScope(scope) {
+      endDiagramPan();
+      currentScope = scope;
+      const scopes = [];
+      for (let part = scope; part; part = part.parent) scopes.unshift(part);
+      refs.designCrumbs.replaceChildren();
+      refs.designCrumbs.append(createElement('span', '', 'Package'), createElement('span', '', '›'));
+      for (const part of scopes) {
+        if (part !== scopes[0]) refs.designCrumbs.append(createElement('span', '', '›'));
+        if (part === scope) {
+          const current = createElement('span', '', part.name);
+          current.setAttribute('aria-current', 'location');
+          refs.designCrumbs.append(current);
+        } else {
+          refs.designCrumbs.append(actionButton(part.name, () => renderDesignScope(part), 'meta-link'));
+        }
+      }
+      refs.designStats.textContent = [[scope.nodes.length, 'task'], [scope.constraints.length, 'constraint'], [scope.handlers.length, 'event handler']]
+        .map(([count, label]) => `${count} ${label}${count === 1 ? '' : 's'}`).join(' · ');
+      refs.designStats.title = refs.designStats.textContent;
+      diagramScale = 'auto';
+      drawFlow(scope);
+      refs.designCanvas.scrollTo(0, 0);
+      selectFlowNode(null);
+    }
+
+    function flowNodeElement(node) {
+      return refs.designSvg.querySelector(`[data-flow-node="${node.id}"]`);
+    }
+
+    function selectFlowNode(node) {
+      if (selectedNode) flowNodeElement(selectedNode)?.setAttribute('aria-expanded', 'false');
+      selectedNode = node;
+      refs.designSide.replaceChildren();
+      if (!node) {
+        const message = createElement('div', 'design-message');
+        if (currentScope.nodes.length) message.append(createElement('p', '', 'Select a task to see its bindings and source or configuration.'));
+        refs.designSide.append(message);
+        appendScopeLinks(currentScope.handlers, 'Event handlers');
+        return;
+      }
+      flowNodeElement(node)?.setAttribute('aria-expanded', 'true');
+      const header = createElement('div', 'side-section side-header');
+      const caption = createElement('div');
+      caption.append(createElement('h3', 'side-title', node.name), createElement('span', 'side-kind', node.disabled ? `${node.kind} · Disabled` : node.kind));
+      const close = actionButton('×', () => {
+        selectFlowNode(null);
+        flowNodeElement(node)?.focus();
+      }, 'btn side-close');
+      close.setAttribute('aria-label', 'Close task actions');
+      header.append(caption, close);
+      const choices = createElement('div', 'side-section');
+      const related = actionButton('Parameters & variables →', () => openTaskBindings(node.task), 'btn choice-btn');
+      const usageCount = state.usageByTask.get(node.task).size;
+      related.append(createElement('span', '', `${usageCount} ${usageCount === 1 ? 'reference' : 'references'}`));
+      const sql = node.task.taskType === 'sql';
+      const source = actionButton(sql ? 'View SQL →' : node.task.taskType ? 'View script code →' : 'Task configuration →',
+        () => openTaskSource(node.task), 'btn choice-btn');
+      source.append(createElement('span', '', node.task.taskType ? 'Open the task in Details' : node.kind));
+      choices.append(related, source);
+      refs.designSide.append(header, choices);
+      appendScopeLinks(node.childScope ? [node.childScope] : [], 'Container');
+      appendScopeLinks(node.handlers, 'Event handlers');
+      appendConstraintLinks(node);
+    }
+
+    function appendConstraintLinks(node) {
+      const incoming = [];
+      const outgoing = [];
+      for (const edge of currentScope.constraints) {
+        if (!edge.from || !edge.to) continue;
+        if (edge.from === node) outgoing.push(edge);
+        else if (edge.to === node) incoming.push(edge);
+      }
+      if (!incoming.length && !outgoing.length) return;
+      for (const [edges, direction, heading] of [[incoming, 'incoming', 'Runs after'], [outgoing, 'outgoing', 'Then runs']]) {
+        if (!edges.length) continue;
+        const section = createElement('div', 'side-section constraint-groups');
+        section.append(createElement('strong', '', heading));
+        const list = createElement('ul', 'flow-links');
+        for (const edge of edges) {
+          const before = direction === 'incoming';
+          const neighbor = before ? edge.from : edge.to;
+          const outcome = EDGE_LABELS[edge.type];
+          const link = actionButton('', () => focusFlowNode(neighbor, node), 'constraint-link');
+          link.dataset.direction = direction;
+          link.title = flowEdgeLabel(edge);
+          link.setAttribute('aria-label', `${before ? 'Before' : 'After'} · ${neighbor.name} · ${outcome}`);
+          const arrow = createElement('span', `constraint-arrow edge-${edge.type}`, before ? '←' : '→');
+          arrow.setAttribute('aria-hidden', 'true');
+          const info = createElement('span', 'constraint-info');
+          info.append(createElement('span', 'constraint-name', neighbor.name),
+            createElement('span', `constraint-outcome edge-${edge.type}`, outcome));
+          const entry = createElement('li');
+          link.append(arrow, info);
+          entry.append(link);
+          list.append(entry);
+        }
+        section.append(list);
+        refs.designSide.append(section);
+      }
+    }
+
+    function appendScopeLinks(scopes, title) {
+      if (!scopes.length) return;
+      const section = createElement('div', 'side-section');
+      section.append(createElement('strong', '', title));
+      const list = createElement('ul', 'flow-links');
+      for (const scope of scopes) {
+        const item = createElement('li');
+        item.append(actionButton(`${scope.name} →`, () => {
+          renderDesignScope(scope);
+          refs.designCanvas.focus();
+        }, 'meta-link'));
+        list.append(item);
+      }
+      section.append(list);
+      refs.designSide.append(section);
+    }
+
+    function diagramViewport(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        left: rect.left + canvas.clientLeft, top: rect.top + canvas.clientTop,
+        width: canvas.clientWidth, height: canvas.clientHeight
+      };
+    }
+
+    function revealLinkedAxis(start, end, fromStart, fromEnd, size) {
+      if (start >= -.5 && end <= size + .5) return 0;
+      const first = Math.min(start, fromStart);
+      const last = Math.max(end, fromEnd);
+      const margin = size * .15;
+      if (last - first <= size) {
+        return Math.max(last - size, first - margin);
+      }
+      // When both tasks cannot fit, reserve space toward the previous task while revealing the destination.
+      const inset = Math.min(margin, Math.max(0, size - (end - start)));
+      return start < 0 ? start - inset : end - size + inset;
+    }
+
+    function alignDiagramAxis(start, end, size, fraction) {
+      const centered = (start + end) / 2 - size * fraction;
+      return end - start > size ? centered : Math.min(start, Math.max(end - size, centered));
+    }
+
+    function scrollPageTo(element, fraction) {
+      const scroller = document.scrollingElement;
+      const space = refs.jumpScrollSpace;
+      const viewport = document.documentElement.clientHeight;
+      const top = Math.max(0, Math.round(window.scrollY + element.getBoundingClientRect().top - viewport * fraction));
+      space.style.height = '';
+      const needed = top + viewport - scroller.scrollHeight;
+      if (needed > 0) space.style.height = `${needed}px`;
+      window.scrollTo(0, top);
+    }
+
+    function focusFlowNode(node, fromNode = null) {
+      if (activeTab !== 'design') setView('design');
+      if (currentScope !== node.scope) renderDesignScope(node.scope);
+      selectFlowNode(node);
+      const target = flowNodeElement(node);
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      const canvas = refs.designCanvas;
+      const view = diagramViewport(canvas);
+      const rect = target.getBoundingClientRect();
+      const from = fromNode && flowNodeElement(fromNode)?.getBoundingClientRect();
+      const left = rect.left - view.left;
+      const right = rect.right - view.left;
+      const top = rect.top - view.top;
+      const bottom = rect.bottom - view.top;
+      if (from) {
+        canvas.scrollBy(
+          revealLinkedAxis(left, right, from.left - view.left, from.right - view.left, view.width),
+          revealLinkedAxis(top, bottom, from.top - view.top, from.bottom - view.top, view.height)
+        );
+      } else {
+        canvas.scrollBy(alignDiagramAxis(left, right, view.width, .5), alignDiagramAxis(top, bottom, view.height, .42));
+        scrollPageTo(canvas, .15);
+      }
+    }
+
+    function taskSelector(task) {
+      if (state.taskNameCounts.get(task.name.toLowerCase()) < 2) return task.name;
+      const node = state.flow.nodeByTask.get(task);
+      return node?.refId || task.scope;
+    }
+
+    function taskQuery(value) {
+      if (!value.startsWith('@')) return null;
+      const selector = value.slice(1).trim().replace(/^(["'])(.*)\1$/, '$2').toLowerCase();
+      const tasks = state.detailTasks || [];
+      if (!selector) return { selector, matches: [], suggestions: mixedTaskSuggestions(tasks) };
+      const exact = [];
+      const prefix = [];
+      for (const task of tasks) {
+        const keys = [task.name.toLowerCase(), taskSelector(task).toLowerCase()];
+        if (keys.includes(selector)) exact.push(task);
+        else if (keys.some(key => key.startsWith(selector))) prefix.push(task);
+      }
+      return { selector, matches: exact.length ? exact : prefix, suggestions: [...exact, ...prefix].slice(0, 12) };
+    }
+
+    function mixedTaskSuggestions(tasks) {
+      const groups = { Rscript: [], sql: [], other: [] };
+      const limit = 12;
+      for (const task of tasks) {
+        const group = groups[task.taskType] || groups.other;
+        if (group.length < limit) group.push(task);
+      }
+      const suggestions = [];
+      for (let index = 0; index < limit; index += 1) {
+        for (const group of Object.values(groups)) {
+          if (group[index]) suggestions.push(group[index]);
+          if (suggestions.length === limit) return suggestions;
+        }
+      }
+      return suggestions;
+    }
+
+    function closeTaskSuggestions() {
+      refs.filterInput.setAttribute('aria-expanded', 'false');
+      refs.filterInput.removeAttribute('aria-activedescendant');
+      refs.filterSuggest.hidden = true;
+      suggestionIndex = -1;
+    }
+
+    function showTaskSuggestions() {
+      const query = taskQuery(refs.filterInput.value.trim());
+      suggestedTasks = query?.suggestions || [];
+      if (!suggestedTasks.length) {
+        closeTaskSuggestions();
+        return;
+      }
+      suggestionIndex = -1;
+      refs.filterSuggest.replaceChildren(...suggestedTasks.map((task, index) => {
+        const entry = createElement('div', 'suggest-item', `@${taskSelector(task)} · ${task.kind}`);
+        entry.id = `task-suggestion-${index}`;
+        entry.setAttribute('role', 'option');
+        entry.setAttribute('aria-selected', 'false');
+        entry.addEventListener('mousedown', event => event.preventDefault());
+        entry.addEventListener('click', () => openTaskBindings(task));
+        return entry;
+      }));
+      refs.filterSuggest.hidden = false;
+      refs.filterInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function openTaskBindings(task) {
+      setView('details');
+      refs.filterInput.value = `@${taskSelector(task)}`;
+      refs.filterInput.focus({ preventScroll: true });
+      closeTaskSuggestions();
+      applyFilter();
+      refs.filterInput.scrollIntoView({ block: 'center' });
+    }
+
+    function renderOtherTask(task, showConfiguration = true) {
+      const element = sourceElements.get(task);
+      const card = createElement('article', 'script-card');
+      const head = createElement('div', 'task-card-head');
+      head.append(createElement('h3', 'side-title', task.name),
+        taskDesignButton(state.flow.nodeByTask.get(task)));
+      const config = createElement('div', 'task-tab-panel');
+      const grid = createElement('div', 'task-config-grid');
+      grid.append(taskConfigItem('Task type', task.kind), taskConfigItem('Scope', task.scope),
+        taskConfigItem('Executable type', field(element, 'ExecutableType') || field(element, 'CreationName')),
+        taskConfigItem('Disabled', isTrue(field(element, 'Disabled')) || isTrue(field(element, 'Disable')) ? 'Yes' : 'No'));
+      config.append(grid);
+      const relevant = showConfiguration ? [...directChildren(element, 'PropertyExpression'), ...directChildren(element, 'ObjectData')] : [];
+      if (relevant.length) {
+        const serializer = new XMLSerializer();
+        const content = relevant.map(node => serializer.serializeToString(node)).join('\n');
+        config.append(copyButton(content, `Copy task configuration for ${task.name}`, 'btn task-code-copy', 'Copy configuration'));
+        config.append(createElement('pre', 'task-code', content));
+      }
+      const unresolved = unresolvedBindings(task);
+      if (unresolved) config.append(unresolved);
+      card.append(head, config);
+      refs.otherTaskDetails.append(card);
+      refs.otherTaskDetails.hidden = false;
+      return card;
+    }
+
+    function openTaskSource(task) {
+      setView('details');
+      refs.filterInput.value = '';
+      applyFilter();
+      let card = task.node;
+      let target;
+      if (card) {
+        setPanelCollapsed(refs.results.querySelector('[aria-controls="bodyScripts"][data-panel-toggle]'), false);
+        updateToggleAllButton();
+        target = card.querySelector('[data-task-tab$="-code"]');
+        selectTaskTab(target);
+      } else {
+        card = renderOtherTask(task);
+        target = card.querySelector('button');
+      }
+      refs.paneDetails.querySelector('.is-jump')?.classList.remove('is-jump');
+      card.classList.add('is-jump');
+      target.focus({ preventScroll: true });
+      scrollPageTo(card, .30);
     }
 
     function copyButton(text, label, className, displayText) {
@@ -1389,6 +2764,7 @@
       const input = createElement('input', 'parameter-value-input');
       input.type = 'text';
       input.value = item.value;
+      input.classList.toggle('is-dirty', item.value !== item.originalValue);
       input.dataset.parameterIndex = String(item.sourceIndex);
       input.autocomplete = 'off';
       input.spellcheck = false;
@@ -1410,6 +2786,43 @@
       return button;
     }
 
+    function parameterFlags(item) {
+      const flags = [];
+      if (item.sensitive) flags.push(badge('Sensitive', 'badge-sensitive'));
+      if (item.required) flags.push(badge('Required'));
+      if (!state.editMode && item.value !== item.originalValue) flags.push(badge('Edited', 'badge-sensitive'));
+      return flags;
+    }
+
+    function rowUsage(item) {
+      const usage = createElement('div', 'row-meta usage-tags');
+      usage.hidden = true;
+      usageRows.set(item, usage);
+      return usage;
+    }
+
+    function parameterTableRow(item) {
+      const row = createElement('tr');
+      const name = createElement('th');
+      name.scope = 'row';
+      name.append(createElement('span', 'row-name', item.name), rowUsage(item));
+      if (item.dtsid) name.title = item.dtsid;
+      const type = createElement('td');
+      const typeLabelNode = createElement('span', 'parameter-type');
+      const swatch = createElement('span', `swatch ${typeClass(item.dataType)}`.trim());
+      swatch.setAttribute('aria-hidden', 'true');
+      typeLabelNode.append(swatch, typeLabel(item.dataType));
+      type.append(typeLabelNode);
+      const value = createElement('td');
+      value.append(state.editMode ? parameterEditor(item) : parameterValueDisplay(item));
+      const flags = createElement('td');
+      const tags = createElement('span', 'parameter-flags');
+      tags.append(...parameterFlags(item));
+      flags.append(tags);
+      row.append(name, type, value, flags);
+      return row;
+    }
+
     function resultRow(item, kind) {
       const row = createElement('article', 'result-row');
       const main = createElement('div', 'row-main');
@@ -1418,9 +2831,7 @@
       main.append(swatch, createElement('span', 'row-name', item.name));
       if (kind === 'variable' && item.namespace) main.append(badge(item.namespace));
       main.append(badge(typeLabel(item.dataType)));
-      if (kind === 'parameter' && item.sensitive) main.append(badge('Sensitive', 'badge-sensitive'));
-      if (kind === 'parameter' && item.required) main.append(badge('Required'));
-      if (kind === 'parameter' && !state.editMode && item.value !== item.originalValue) main.append(badge('Edited', 'badge-sensitive'));
+      if (kind === 'parameter') main.append(...parameterFlags(item));
       if (kind === 'variable' && item.evaluateAsExpression) main.append(badge('Expression', 'badge-expression'));
       if (kind === 'variable' && item.readOnly) main.append(badge('Read only'));
       row.append(main);
@@ -1440,7 +2851,27 @@
       }
       const meta = rowMeta(item, extras);
       if (meta) row.append(meta);
+      row.append(rowUsage(item));
       return row;
+    }
+
+    function accessTags(entry) {
+      return entry.access.size ? [...entry.access].map(mode => badge(mode, `badge-${mode.toLowerCase()}`)) : [badge('Referenced')];
+    }
+
+    function unresolvedBindings(task) {
+      const missing = Array.from(state.usageByTask.get(task)?.values() || []).filter(entry => !entry.item);
+      if (!missing.length) return null;
+      const group = createElement('div', 'script-group');
+      group.append(createElement('span', 'script-label', 'References without a definition in this XML'));
+      const chips = createElement('div', 'chip-row');
+      for (const entry of missing) {
+        const chip = copyButton(entry.name, `Copy reference ${entry.name}`, 'chip', entry.name);
+        chip.title = [...entry.access, ...entry.via].join(' · ');
+        chips.append(chip);
+      }
+      group.append(chips);
+      return group;
     }
 
     function bindingGroup(label, bindings, className) {
@@ -1486,6 +2917,7 @@
       head.append(createElement('span', 'script-name', item.name));
       head.append(badge(item.kind, item.taskType === 'sql' ? 'task-kind-sql' : 'task-kind-script'));
       if (item.language) head.append(badge(item.language));
+      const flowNode = state.flow.nodeByTask.get(item);
 
       const configId = `task-${index}-config`;
       const codeId = `task-${index}-code`;
@@ -1493,7 +2925,10 @@
       tabs.setAttribute('role', 'tablist');
       tabs.setAttribute('aria-label', `${item.name} views`);
       tabs.append(taskTab('Config', configId, true), taskTab('Code', codeId, false));
-      cardHead.append(head, tabs);
+      const controls = createElement('div', 'task-view-controls');
+      if (flowNode) controls.append(taskDesignButton(flowNode));
+      controls.append(tabs);
+      cardHead.append(head, controls);
       card.append(cardHead);
 
       const configPanel = createElement('div', 'task-tab-panel');
@@ -1509,6 +2944,7 @@
           taskConfigItem('SQL source', item.config.sourceType),
           taskConfigItem('Timeout', item.config.timeout)
         );
+        if (item.config.sourceReference) configGrid.append(taskConfigItem('SQL source reference', item.config.sourceReference));
       } else {
         configGrid.append(
           taskConfigItem('Project', item.config.project),
@@ -1519,9 +2955,11 @@
         );
       }
       configPanel.append(configGrid);
-      if (item.taskType === 'script') {
+      if (item.taskType === 'script' || item.readOnly.length || item.readWrite.length) {
         configPanel.append(bindingGroup('Read', item.readOnly, 'chip-read'), bindingGroup('Write', item.readWrite, 'chip-write'));
       }
+      const missing = unresolvedBindings(item);
+      if (missing) configPanel.append(missing);
       const meta = createElement('div', 'row-meta');
       meta.append(createElement('span', '', `Scope · ${item.scope}`));
       configPanel.append(meta);
@@ -1532,13 +2970,29 @@
       codePanel.setAttribute('aria-labelledby', `${codeId}-tab`);
       codePanel.dataset.taskPanel = 'code';
       codePanel.hidden = true;
-      if (item.code) {
+      if (item.code || item.sources?.length) {
         const codeToolbar = createElement('div', 'task-code-toolbar');
-        codeToolbar.append(
-          createElement('span', 'task-code-label', item.taskType === 'sql' ? 'SQL query' : (item.config.sourceFile || 'Source code')),
-          copyButton(item.code, `Copy code for ${item.name}`, 'btn task-code-copy', item.taskType === 'sql' ? 'Copy query' : 'Copy code')
-        );
-        const code = createElement('pre', 'task-code', item.code);
+        const files = item.sources?.length ? item.sources : [{ name: 'SQL query', code: item.code }];
+        const copy = copyButton(files[0].code, `Copy code for ${item.name}`, 'btn task-code-copy', item.taskType === 'sql' ? 'Copy query' : 'Copy code');
+        const code = createElement('pre', 'task-code', files[0].code);
+        if (files.length > 1) {
+          const select = createElement('select', 'btn');
+          select.setAttribute('aria-label', `Source file for ${item.name}`);
+          for (const [index, file] of files.entries()) {
+            const option = createElement('option', '', file.name);
+            option.value = String(index);
+            select.append(option);
+          }
+          select.addEventListener('change', () => {
+            const file = files[Number(select.value)];
+            code.textContent = file.code;
+            copyValues.set(copy, file.code);
+          });
+          codeToolbar.append(select);
+        } else {
+          codeToolbar.append(createElement('span', 'task-code-label', files[0].name || 'Source code'));
+        }
+        codeToolbar.append(copy);
         code.tabIndex = 0;
         code.setAttribute('aria-label', `${item.name} code`);
         codePanel.append(codeToolbar, code);
@@ -1565,6 +3019,29 @@
         }
       }
       body.replaceChildren(fragment);
+    }
+
+    function renderParameters() {
+      if (!compactDetails || !state.params.length) {
+        renderCollection(refs.bodyParams, state.params, item => resultRow(item, 'parameter'), 'No package parameters found.');
+        return;
+      }
+      const table = refs.parameterTableTemplate.content.cloneNode(true);
+      renderCollection(table.querySelector('tbody'), state.params, parameterTableRow, '');
+      refs.bodyParams.replaceChildren(table);
+    }
+
+    function setDetailsLayout(compact) {
+      if (compact === compactDetails) return;
+      compactDetails = compact;
+      refs.paneDetails.classList.toggle('is-compact', compact);
+      refs.compactDetailsBtn.setAttribute('aria-pressed', String(compact));
+      refs.standardDetailsBtn.setAttribute('aria-pressed', String(!compact));
+      renderParameters();
+      updateParameterVisibility(Boolean(state.matchedTasks));
+      setPanelCollapsed(refs.paramsToggle, false);
+      setPanelCollapsed(refs.varsToggle, compact);
+      updateToggleAllButton();
     }
 
     function renderFacts(metadata) {
@@ -1608,38 +3085,76 @@
     function updateToggleAllButton() {
       const buttons = panelToggleButtons();
       const allCollapsed = buttons.length > 0 && buttons.every(button => button.getAttribute('aria-expanded') === 'false');
-      refs.toggleAllBtn.textContent = allCollapsed ? '▸ Expand all' : '▾ Collapse all';
+      setButtonIcon(refs.toggleAllBtn, allCollapsed ? 'expand' : 'collapse', allCollapsed ? 'Expand all' : 'Collapse all');
       refs.toggleAllBtn.setAttribute('aria-expanded', String(!allCollapsed));
     }
 
-    function setAllPanelsCollapsed(collapsed) {
-      for (const button of panelToggleButtons()) setPanelCollapsed(button, collapsed);
+    function setAllPanelsCollapsed(collapsed, preserveVariables = false) {
+      for (const button of panelToggleButtons()) {
+        if (button !== refs.varsToggle || !preserveVariables) setPanelCollapsed(button, collapsed);
+      }
       updateToggleAllButton();
     }
 
     function renderInitial() {
       renderFacts(state.metadata);
       renderNotices(state.notices);
-      renderCollection(refs.bodyParams, state.params, item => resultRow(item, 'parameter'), 'No package parameters found.');
+      renderParameters();
       renderCollection(refs.bodyVars, state.vars, item => resultRow(item, 'variable'), 'No variables found.');
       renderCollection(refs.bodyScripts, state.scripts, scriptCard, 'No Script Tasks or Execute SQL Tasks found.');
       setAllPanelsCollapsed(true);
+      if (compactDetails) {
+        setPanelCollapsed(refs.paramsToggle, false);
+        updateToggleAllButton();
+      }
       refs.hideInputBtn.disabled = false;
       refs.results.hidden = false;
       refs.emptyState.hidden = true;
+      closeTaskSuggestions();
+      renderDesignScope(state.flow.main);
+      setView('design');
       updateSaveButton();
       updateEditControls();
       applyFilter();
     }
 
     function visibleItems(items) {
-      return items.filter(item => !state.query || item.searchText.includes(state.query));
+      return items.filter(item => !item.node?.hidden);
+    }
+
+    function bindingMatches(item) {
+      const uses = state.tasksByItem.get(item);
+      return state.matchedTasks.filter(task => uses?.has(task));
     }
 
     function updateCollectionVisibility(items, countElement, body, noMatchMessage) {
       let visible = 0;
+      const showTaskLabels = (state.matchedTasks?.length || 0) > 1;
       for (const item of items) {
-        const matches = !state.query || item.searchText.includes(state.query);
+        const tasks = state.matchedTasks ? bindingMatches(item) : [];
+        const matches = state.matchedTasks ? tasks.length > 0 : !state.query || item.searchText.includes(state.query);
+        const usage = usageRows.get(item);
+        usage.replaceChildren();
+        usage.hidden = !tasks.length;
+        usage.classList.toggle('has-task-labels', showTaskLabels);
+        for (const task of tasks) {
+          const entry = state.tasksByItem.get(item).get(task);
+          const tags = accessTags(entry);
+          const description = [...entry.via].join(' · ');
+          if (!showTaskLabels) {
+            for (const tag of tags) tag.title = description;
+            usage.append(...tags);
+            continue;
+          }
+          const flowNode = state.flow.nodeByTask.get(task);
+          const label = flowNode
+            ? actionButton(task.name, () => focusFlowNode(flowNode), 'meta-link')
+            : createElement('span', '', task.name);
+          label.title = description;
+          const group = createElement('span', 'usage-entry');
+          group.append(label, ...tags);
+          usage.append(group);
+        }
         if (item.node) item.node.hidden = !matches;
         if (matches) visible += 1;
       }
@@ -1657,28 +3172,46 @@
       return visible;
     }
 
+    function updateParameterVisibility(taskFilter) {
+      const message = taskFilter ? 'No package parameters found for this task selection.' : 'No parameters match this filter.';
+      const count = updateCollectionVisibility(state.params, refs.countParams, refs.bodyParams, message);
+      const table = refs.bodyParams.querySelector('.parameter-table-wrap');
+      if (table) table.hidden = count === 0;
+      return count;
+    }
+
     function updateScriptVisibility() {
       let visible = 0;
       for (const item of state.scripts) {
+        const textQuery = !state.matchedTasks && state.query;
         let matchingBindings = 0;
         for (const group of item.node?.querySelectorAll('[data-binding-group]') || []) {
           let groupMatches = 0;
           for (const chip of group.querySelectorAll('[data-binding-search]')) {
-            const matches = !state.query || chip.dataset.bindingSearch.includes(state.query);
-            chip.hidden = Boolean(state.query) && !matches;
+            const matches = !textQuery || chip.dataset.bindingSearch.includes(textQuery);
+            chip.hidden = !matches;
             if (matches) groupMatches += 1;
           }
-          group.hidden = Boolean(state.query) && groupMatches === 0;
+          group.hidden = Boolean(textQuery) && groupMatches === 0;
           matchingBindings += groupMatches;
         }
-        const baseMatches = Boolean(state.query) && item.baseSearchText.includes(state.query);
-        const matches = !state.query || matchingBindings > 0 || baseMatches;
-        if (state.query && matchingBindings > 0) {
+        const baseMatches = Boolean(textQuery) && item.baseSearchText.includes(textQuery);
+        const matches = state.matchedTasks ? state.matchedTasks.includes(item) : !textQuery || matchingBindings > 0 || baseMatches;
+        if ((textQuery && matchingBindings > 0) || (state.matchedTasks && matches)) {
           const configTab = item.node?.querySelector('[data-task-tab$="-config"]');
           if (configTab) selectTaskTab(configTab);
-        } else if (state.query && item.code.toLocaleLowerCase().includes(state.query)) {
+        } else if (textQuery && (item.code.toLocaleLowerCase().includes(textQuery) || item.sources?.some(file =>
+          `${file.name} ${file.code}`.toLocaleLowerCase().includes(textQuery)))) {
           const codeTab = item.node?.querySelector('[data-task-tab$="-code"]');
-          if (codeTab) selectTaskTab(codeTab);
+          if (codeTab) {
+            selectTaskTab(codeTab);
+            const select = item.node.querySelector('select');
+            const index = item.sources?.findIndex(file => `${file.name} ${file.code}`.toLocaleLowerCase().includes(textQuery));
+            if (select && index >= 0) {
+              select.value = String(index);
+              select.dispatchEvent(new Event('change'));
+            }
+          }
         }
         if (baseMatches && matchingBindings === 0) {
           for (const group of item.node?.querySelectorAll('[data-binding-group]') || []) {
@@ -1704,11 +3237,41 @@
     }
 
     function applyFilter() {
-      state.query = refs.filterInput.value.trim().toLocaleLowerCase();
-      if (state.query) setAllPanelsCollapsed(false);
-      const visibleParams = updateCollectionVisibility(state.params, refs.countParams, refs.bodyParams, 'No parameters match this filter.');
-      const visibleVars = updateCollectionVisibility(state.vars, refs.countVars, refs.bodyVars, 'No variables match this filter.');
+      if (!state.flow) return;
+      const query = refs.filterInput.value.trim();
+      state.query = query.toLocaleLowerCase();
+      const task = taskQuery(query);
+      state.matchedTasks = task?.matches || null;
+      refs.otherTaskDetails.replaceChildren();
+      refs.otherTaskDetails.hidden = true;
+      if (state.query) setAllPanelsCollapsed(false, compactDetails);
+      const visibleParams = updateParameterVisibility(Boolean(task));
+      const visibleVars = updateCollectionVisibility(state.vars, refs.countVars, refs.bodyVars, task ? 'No variables found for this task selection.' : 'No variables match this filter.');
       const visibleScripts = updateScriptVisibility();
+      if (task) {
+        for (const match of task.matches.filter(item => !item.taskType)) renderOtherTask(match, false);
+        const unresolved = new Set(task.matches.flatMap(match => Array.from(state.usageByTask.get(match).values())
+          .filter(entry => !entry.item).map(entry => normalizedReference(entry.name)))).size;
+        if (!task.selector || !task.matches.length) {
+          refs.summary.textContent = task.selector ? 'No task matches this search.' : 'Enter a task name or choose a suggestion.';
+          return;
+        }
+        const counts = ` · ${visibleParams} parameter${visibleParams === 1 ? '' : 's'} · ${visibleVars} variable${visibleVars === 1 ? '' : 's'}${unresolved ? ` · ${unresolved} unresolved` : ''}`;
+        if (task.matches.length === 1) {
+          const [match] = task.matches;
+          const flowNode = state.flow.nodeByTask.get(match);
+          if (flowNode) {
+            const link = actionButton(match.name, () => focusFlowNode(flowNode), 'meta-link');
+            link.title = `Show ${match.name} in Design`;
+            refs.summary.replaceChildren(link, counts);
+          } else {
+            refs.summary.textContent = match.name + counts;
+          }
+        } else {
+          refs.summary.textContent = `${task.matches.length} matching tasks` + counts;
+        }
+        return;
+      }
       const total = state.params.length + state.vars.length + state.scripts.length;
       const visible = visibleParams + visibleVars + visibleScripts;
       refs.summary.textContent = state.query
@@ -1729,13 +3292,18 @@
 
     function parseCurrentInput() {
       const raw = refs.xmlInput.value;
+      const filename = state.filename;
+      const fileHandle = state.fileHandle;
+      const version = ++inputVersion;
       setBusy(true);
       setStatus('Parsing package locally…');
-      requestAnimationFrame(() => {
+      return new Promise(resolve => requestAnimationFrame(() => {
+        if (version !== inputVersion) {
+          resolve(false);
+          return;
+        }
         try {
           const documentNode = parseXml(raw);
-          const filename = state.filename;
-          const fileHandle = state.fileHandle;
           state = extractData(documentNode, filename);
           state.rawXml = raw;
           state.fileHandle = fileHandle;
@@ -1746,44 +3314,61 @@
           const total = state.params.length + state.vars.length + state.scripts.length;
           const message = total
             ? `Parsed successfully: ${state.params.length} parameter${state.params.length === 1 ? '' : 's'}, ${state.vars.length} variable${state.vars.length === 1 ? '' : 's'}, ${state.scripts.length} task${state.scripts.length === 1 ? '' : 's'}.`
-            : 'Package parsed successfully, but no supported parameters, variables, Script Tasks, or Execute SQL Tasks were found.';
-          setStatus(message, total ? 'ok' : 'warn');
+            : state.flow.main.nodes.length ? 'Package control flow parsed successfully.' : 'Package parsed successfully. This scope has no tasks, parameters, or variables.';
+          setStatus(message, total || state.flow.main.nodes.length ? 'ok' : 'warn');
+          resolve(true);
         } catch (error) {
           refs.results.hidden = true;
           refs.emptyState.hidden = false;
           refs.emptyMessage.textContent = 'No current results. Correct the XML error above and parse again.';
           setStatus(error instanceof InspectorError ? error.message : 'The package could not be inspected because of an unexpected browser parsing error.', 'error');
+          resolve(false);
         } finally {
           setBusy(false);
         }
-      });
+      }));
     }
 
     function extensionAllowed(filename) {
-      return /\.(dtsx|xml)$/i.test(filename);
+      return /\.(dtsx|xml|txt)$/i.test(filename);
     }
 
-    function loadFile(file, fileHandle = null) {
-      if (!file) return;
+    async function loadFile(file, fileHandle = null, remember = true) {
+      if (!file) return false;
       if (!extensionAllowed(file.name)) {
-        setStatus('Choose a .dtsx or .xml file. MIME types vary between systems, so the filename extension is used for this check.', 'error');
-        return;
+        setStatus('Choose a .dtsx, .xml, or .txt file containing SSIS XML.', 'error');
+        return false;
       }
       if (file.size > MAX_FILE_BYTES) {
         setStatus(`“${file.name}” is larger than the 15 MB safety limit.`, 'error');
-        return;
+        return false;
       }
-      const reader = new FileReader();
-      reader.onerror = () => setStatus('The browser could not read this file. Check that it is accessible and try again.', 'error');
-      reader.onload = () => {
-        state.filename = file.name;
-        state.fileHandle = fileHandle;
-        state.dirty = false;
-        refs.sourceLine.textContent = `${file.name} · ${formatBytes(file.size)}${fileHandle ? ' · Editable' : ''}`;
-        refs.xmlInput.value = String(reader.result || '');
-        parseCurrentInput();
-      };
-      reader.readAsText(file);
+      const version = ++inputVersion;
+      setBusy(true);
+      let raw;
+      try {
+        raw = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(reader.error);
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.readAsText(file);
+        });
+      } catch {
+        if (version === inputVersion) {
+          setBusy(false);
+          setStatus('The browser could not read this file. Check that it is accessible and try again.', 'error');
+        }
+        return false;
+      }
+      if (version !== inputVersion) return false;
+      state.filename = file.name;
+      state.fileHandle = /\.(dtsx|xml)$/i.test(file.name) ? fileHandle : null;
+      state.dirty = false;
+      refs.sourceLine.textContent = `${file.name} · ${formatBytes(file.size)}${state.fileHandle ? ' · Editable' : ''}`;
+      refs.xmlInput.value = raw;
+      const parsed = await parseCurrentInput();
+      if (parsed && remember && inputVersion === version + 1) rememberFile(fileHandle, file.name);
+      return parsed;
     }
 
     function formatBytes(bytes) {
@@ -1793,50 +3378,131 @@
     }
 
     async function loadFileButtonClick() {
+      const version = ++inputVersion;
       if (typeof window.showOpenFilePicker === 'function') {
         try {
-          const [handle] = await window.showOpenFilePicker({
+          const options = {
+            id: 'dtsx-inspector',
             multiple: false,
-            types: [{ description: 'SSIS package', accept: { 'application/xml': ['.dtsx', '.xml'] } }]
-          });
+            types: [{ description: 'SSIS package', accept: { 'application/xml': ['.dtsx', '.xml'], 'text/plain': ['.txt'] } }]
+          };
+          if (lastFileHandle) options.startIn = lastFileHandle;
+          let handles;
+          try {
+            handles = await window.showOpenFilePicker(options);
+          } catch (error) {
+            if (!options.startIn || error.name === 'AbortError') throw error;
+            delete options.startIn;
+            handles = await window.showOpenFilePicker(options);
+          }
+          const [handle] = handles;
+          if (!handle || version !== inputVersion) return;
           const file = await handle.getFile();
-          loadFile(file, handle);
+          if (version === inputVersion) await loadFile(file, handle);
           return;
         } catch (error) {
           if (error && error.name === 'AbortError') return;
         }
       }
-      refs.fileInput.click();
+      if (version === inputVersion) refs.fileInput.click();
+    }
+
+    async function lastFileStorage(mode, action) {
+      const db = await new Promise((resolve, reject) => {
+        const request = window.indexedDB.open('dtsx-inspector', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('files');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('Local file storage is unavailable'));
+      });
+      try {
+        return await new Promise((resolve, reject) => {
+          const transaction = db.transaction('files', mode);
+          const request = action(transaction.objectStore('files'));
+          transaction.oncomplete = () => resolve(request.result);
+          transaction.onabort = () => reject(transaction.error);
+          transaction.onerror = () => reject(transaction.error);
+        });
+      } finally {
+        db.close();
+      }
+    }
+
+    function rememberFile(handle, name) {
+      lastFileHandle = handle;
+      refs.reopenFileBtn.hidden = !handle;
+      refs.reopenFileBtn.textContent = handle ? `Reopen ${name}` : 'Reopen last package';
+      fileStorageQueue = fileStorageQueue.then(async () => {
+        try {
+          if (handle) await lastFileStorage('readwrite', store => store.put(handle, 'last'));
+          else await lastFileStorage('readwrite', store => store.delete('last'));
+          if (handle) window.localStorage.setItem(LAST_FILE_KEY, name);
+          else window.localStorage.removeItem(LAST_FILE_KEY);
+        } catch {
+          // A browser may disable storage or reject serialization of its handles.
+        }
+      });
+      return fileStorageQueue;
+    }
+
+    async function reopenLastFile(requestPermission = false) {
+      const handle = lastFileHandle;
+      if (!handle) return;
+      const version = inputVersion;
+      try {
+        const method = requestPermission ? 'requestPermission' : 'queryPermission';
+        if (typeof handle[method] !== 'function' || await handle[method]({ mode: 'read' }) !== 'granted') {
+          if (requestPermission && version === inputVersion) setStatus('Choose Load file to select the package again.', 'warn');
+          return;
+        }
+        if (version !== inputVersion) return;
+        const file = await handle.getFile();
+        if (version === inputVersion) await loadFile(file, handle, false);
+      } catch {
+        if (version === inputVersion) setStatus('The last package is unavailable. Use Load file to choose it again.', 'warn');
+      }
+    }
+
+    async function restoreLastFile() {
+      const version = inputVersion;
+      try {
+        if (!window.localStorage.getItem(LAST_FILE_KEY)) return;
+      } catch {
+        // Try IndexedDB if localStorage is unavailable.
+      }
+      try {
+        const handle = await lastFileStorage('readonly', store => store.get('last'));
+        if (!handle || version !== inputVersion) return;
+        lastFileHandle = handle;
+        refs.reopenFileBtn.textContent = `Reopen ${handle.name}`;
+        refs.reopenFileBtn.hidden = false;
+        await reopenLastFile();
+      } catch {
+        // Load file remains available if this origin cannot use IndexedDB.
+      }
     }
 
     function updateSaveButton() {
       const canSave = Boolean(state.rawXml && state.params.length && state.dirty);
       refs.saveDtsxBtn.disabled = !canSave;
-      refs.saveDtsxBtn.textContent = state.fileHandle ? 'Save DTSX' : 'Download DTSX';
-      refs.saveDtsxBtn.title = state.fileHandle
-        ? 'Write edited parameter values back to the selected DTSX file'
-        : 'Download a DTSX copy containing the edited parameter values';
+      setButtonIcon(refs.saveDtsxBtn, state.fileHandle ? 'save' : 'download', state.fileHandle ? 'Save DTSX' : 'Download DTSX');
     }
 
     function updateEditControls() {
       const hasParams = Boolean(state.params.length);
       refs.editParamsBtn.disabled = !hasParams;
       refs.editParamsBtn.setAttribute('aria-pressed', String(state.editMode));
-      refs.editParamsBtn.textContent = state.editMode ? 'Done editing' : 'Edit parameters';
-      refs.editParamsBtn.title = state.editMode
-        ? 'Finish editing and return parameter values to read-only display'
-        : 'Edit package parameter values';
+      setButtonIcon(refs.editParamsBtn, state.editMode ? 'done' : 'edit', state.editMode ? 'Done editing' : 'Edit parameters');
     }
 
     function setEditMode(enabled) {
       if (!state.params.length) return;
       state.editMode = enabled;
-      renderCollection(refs.bodyParams, state.params, item => resultRow(item, 'parameter'), 'No package parameters found.');
+      renderParameters();
       updateEditControls();
       if (enabled) {
-        const paramsToggle = document.querySelector('[data-panel-toggle="bodyParams"]');
-        if (paramsToggle && paramsToggle.getAttribute('aria-expanded') === 'false') {
-          setPanelCollapsed(paramsToggle, false);
+        if (refs.paramsToggle.getAttribute('aria-expanded') === 'false') {
+          setPanelCollapsed(refs.paramsToggle, false);
           updateToggleAllButton();
         }
       }
@@ -1894,7 +3560,7 @@
       const blob = new Blob([updated], { type: 'application/xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const source = (state.filename || 'package.dtsx').replace(/\.(dtsx|xml)$/i, '').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 80) || 'package';
+      const source = (state.filename || 'package.dtsx').replace(/\.(dtsx|xml|txt)$/i, '').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 80) || 'package';
       link.href = url;
       link.download = `${source}.edited.dtsx`;
       document.body.append(link);
@@ -1996,18 +3662,22 @@
     function exportData() {
       const cleanParams = state.params.map(({ node, searchText, inputNode, copyNode, originalValue, sourceIndex, ...item }) => item);
       const cleanVars = state.vars.map(({ node, searchText, ...item }) => item);
-      const cleanScripts = state.scripts.map(({ node, searchText, ...item }) => item);
+      const cleanScripts = state.scripts.map(task => {
+        const { node, searchText, ...item } = task;
+        return { ...item, flowId: state.flow.nodeByTask.get(task)?.id || null, usage: exportedUsage(task) };
+      });
       const payload = {
         source: state.metadata,
         parameters: cleanParams,
         variables: cleanVars,
         tasks: cleanScripts,
-        notices: state.notices
+        notices: state.notices,
+        controlFlow: exportControlFlow(state.flow)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const source = (state.filename || 'dtsx-inspection').replace(/\.(dtsx|xml)$/i, '').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 80) || 'dtsx-inspection';
+      const source = (state.filename || 'dtsx-inspection').replace(/\.(dtsx|xml|txt)$/i, '').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 80) || 'dtsx-inspection';
       link.href = url;
       link.download = `${source}.inspection.json`;
       document.body.append(link);
@@ -2015,6 +3685,31 @@
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
       showToast('JSON export created locally');
+    }
+
+    function exportedUsage(task) {
+      return Array.from(state.usageByTask.get(task).values(), ({ item, name, access, via }) => ({
+        name, kind: !item ? 'unresolved' : item.qualifiedName !== undefined ? 'variable' : 'parameter',
+        scope: item?.scope || null, dtsid: item?.dtsid || null, access: [...access], via: [...via]
+      }));
+    }
+
+    function exportControlFlow(flow) {
+      return {
+        rootScopeId: flow.main.id,
+        scopes: flow.scopes.map(scope => ({
+          id: scope.id, refId: scope.refId, name: scope.name, parentScopeId: scope.parent?.id || null,
+          figure: figureForScope(scope),
+          eventHandlerIds: scope.handlers.map(handler => handler.id),
+          nodes: scope.nodes.map(({ id, refId, name, kind, disabled, position, childScope, handlers, task }) => ({
+            id, refId, name, kind, disabled, position, childScopeId: childScope?.id || null,
+            eventHandlerIds: handlers.map(handler => handler.id), usage: exportedUsage(task)
+          })),
+          constraints: scope.constraints.map(({ from, to, ...edge }) => ({
+            ...edge, fromId: from?.id || null, toId: to?.id || null
+          }))
+        }))
+      };
     }
 
     function selectTaskTab(button, focus = false) {
@@ -2031,6 +3726,9 @@
     }
 
     function reset() {
+      inputVersion += 1;
+      setBusy(false);
+      rememberFile(null);
       state = emptyState();
       refs.xmlInput.value = '';
       refs.fileInput.value = '';
@@ -2040,6 +3738,7 @@
       refs.emptyMessage.textContent = 'Nothing parsed yet. Paste package XML above or load a .dtsx file.';
       refs.sourceLine.textContent = 'Paste XML or drop a .dtsx/.xml file';
       refs.noticeList.replaceChildren();
+      closeTaskSuggestions();
       setInputHidden(false);
       refs.hideInputBtn.disabled = true;
       updateSaveButton();
@@ -2061,9 +3760,16 @@
     refs.hideInputBtn.addEventListener('click', () => setInputHidden(!refs.inputPanelBody.hidden));
     refs.clearBtn.addEventListener('click', reset);
     refs.loadFileBtn.addEventListener('click', loadFileButtonClick);
-    refs.fileInput.addEventListener('change', event => loadFile(event.target.files[0]));
+    refs.reopenFileBtn.addEventListener('click', () => reopenLastFile(true));
+    refs.fileInput.addEventListener('change', event => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      loadFile(file);
+    });
     refs.editParamsBtn.addEventListener('click', () => setEditMode(!state.editMode));
     refs.xmlInput.addEventListener('input', () => {
+      inputVersion += 1;
+      setBusy(false);
       if (state.filename) {
         state.filename = '';
         refs.sourceLine.textContent = 'Pasted or edited XML';
@@ -2081,9 +3787,89 @@
       }
     });
     refs.filterInput.addEventListener('input', () => {
+      showTaskSuggestions();
       cancelAnimationFrame(filterFrame);
       filterFrame = requestAnimationFrame(applyFilter);
     });
+    refs.filterInput.addEventListener('blur', closeTaskSuggestions);
+    refs.filterInput.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !refs.filterSuggest.hidden) {
+        event.preventDefault();
+        closeTaskSuggestions();
+      } else if (['ArrowDown', 'ArrowUp'].includes(event.key) && refs.filterInput.value.trim().startsWith('@')) {
+        if (refs.filterSuggest.hidden) showTaskSuggestions();
+        if (refs.filterSuggest.hidden) return;
+        event.preventDefault();
+        const length = suggestedTasks.length;
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        suggestionIndex = suggestionIndex === -1 && direction === -1 ? length - 1 : (suggestionIndex + direction + length) % length;
+        for (const [index, option] of Array.from(refs.filterSuggest.children).entries()) {
+          option.setAttribute('aria-selected', String(index === suggestionIndex));
+          if (index === suggestionIndex) {
+            refs.filterInput.setAttribute('aria-activedescendant', option.id);
+            option.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      } else if (event.key === 'Enter' && !refs.filterSuggest.hidden && suggestionIndex >= 0) {
+        event.preventDefault();
+        cancelAnimationFrame(filterFrame);
+        openTaskBindings(suggestedTasks[suggestionIndex]);
+      }
+    });
+    for (const button of [refs.tabDesign, refs.tabDetails]) {
+      button.addEventListener('click', () => setView(button.dataset.viewTab));
+      button.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        setView(event.key === 'Home' ? 'design' : event.key === 'End' ? 'details' : activeTab === 'design' ? 'details' : 'design', true);
+      });
+    }
+    refs.designZoomIn.addEventListener('click', () => changeZoom(1.2));
+    refs.designZoomOut.addEventListener('click', () => changeZoom(1 / 1.2));
+    refs.designZoomReset.addEventListener('click', () => {
+      diagramScale = 'manual';
+      changeZoom(1 / diagramZoom);
+    });
+    refs.designCanvas.addEventListener('wheel', event => {
+      if ((!event.altKey && !event.shiftKey) || !diagramWidth) return;
+      const canvas = refs.designCanvas;
+      const zoom = event.altKey;
+      const delta = zoom ? event.deltaY : event.deltaX || event.deltaY;
+      if (!delta || (!zoom && canvas.scrollWidth <= canvas.clientWidth)) return;
+      event.preventDefault();
+      const pageSize = zoom ? canvas.clientHeight : canvas.clientWidth;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? pageSize : 1;
+      if (zoom) {
+        const steps = Math.max(-3, Math.min(3, -delta * unit / 100));
+        changeZoom(1.2 ** steps, event);
+      } else {
+        canvas.scrollLeft += delta * unit;
+      }
+    }, { passive: false });
+    refs.designZoomFit.addEventListener('click', () => {
+      endDiagramPan();
+      diagramScale = 'fit';
+      resizeDiagram();
+      refs.designCanvas.scrollTo(0, 0);
+    });
+    refs.designCanvas.addEventListener('pointerdown', startDiagramPan);
+    refs.designCanvas.addEventListener('pointermove', moveDiagramPan);
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) refs.designCanvas.addEventListener(event, endDiagramPan);
+    refs.designCanvas.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && !diagramPan?.dragging && !refs.designCanvas.hasPointerCapture(event.pointerId)) endDiagramPan(event);
+    });
+    refs.designCanvas.addEventListener('click', event => {
+      if (!suppressDiagramClick || event.detail === 0) return;
+      suppressDiagramClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    setButtonIcon(refs.copyAllBtn, 'copy', 'Copy visible');
+    setButtonIcon(refs.exportBtn, 'json', 'Export JSON');
+    refs.compactDetailsBtn.addEventListener('click', () => setDetailsLayout(true));
+    refs.standardDetailsBtn.addEventListener('click', () => setDetailsLayout(false));
+    if (typeof ResizeObserver === 'function') new ResizeObserver(resizeDiagram).observe(refs.designCanvas);
+    else window.addEventListener('resize', resizeDiagram);
     refs.results.addEventListener('input', event => {
       const input = event.target.closest('[data-parameter-index]');
       if (!input) return;
@@ -2166,22 +3952,24 @@
     refs.inputPanel.addEventListener('drop', async event => {
       const dataTransfer = event.dataTransfer;
       if (!dataTransfer) return;
+      const version = ++inputVersion;
       const item = dataTransfer.items && Array.from(dataTransfer.items).find(entry => entry.kind === 'file');
+      const droppedFile = dataTransfer.files[0];
       if (item && typeof item.getAsFileSystemHandle === 'function') {
         try {
           const handle = await item.getAsFileSystemHandle();
           if (handle && handle.kind === 'file') {
             const file = await handle.getFile();
-            loadFile(file, handle);
+            if (version === inputVersion) loadFile(file, handle);
             return;
           }
         } catch {
           // Use the read-only file object below when a writable handle is unavailable.
         }
       }
-      const files = dataTransfer.files;
-      if (files && files.length) loadFile(files[0]);
+      if (droppedFile && version === inputVersion) loadFile(droppedFile);
     });
+    restoreLastFile();
   })();
   </script>
 </body>
