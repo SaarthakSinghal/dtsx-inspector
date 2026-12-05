@@ -4,13 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tO+ktopRpgPxy24k+ctwBBnuNRxNvHTT6+XUTJ+6UQE='; style-src 'sha256-ZbdkiYAcfH+Vmt8qXlmpXGlhZE+TVSmF6Opt0MVweh0='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#08090b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4tXXzc3mugHeCggD9wzF653i8wJNlAqeZWycTedLyVU='; style-src 'sha256-xi2/I5MCSo4aSbHVle1w74L3qiWaEoSEkuEchhpsLos='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #08090b;
       --surface: #14161a;
       --surface-2: #1c1f24;
@@ -26,6 +25,21 @@
       --blue: #86b9ef;
       --teal: #69c5c1;
       --red: #f08073;
+      --accent-hover: #ffc45f;
+      --accent-ink: #171108;
+      --warning-bg: #19160f;
+      --warning-border: #846a42;
+      --warning-text: #f2c57d;
+      --info-border: #4b7180;
+      --info-text: #8cd0d8;
+      --code-comment: #9ea4ab;
+      --code-keyword: #c8a8f3;
+      --code-string: #a9d7a0;
+      --code-number: #ebba79;
+      --code-variable: #8ec8ff;
+      --motion-fast: 120ms;
+      --motion-enter: 160ms;
+      --motion-ease: cubic-bezier(.2, .7, .3, 1);
       --font-ui: Bahnschrift, "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
       --radius-sm: 0;
@@ -33,17 +47,48 @@
       --radius-lg: 0;
     }
 
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #faf9f6;
+      --surface: #fff;
+      --surface-2: #f0eeea;
+      --surface-3: #e7e4de;
+      --control-border: #77736b;
+      --border: #c8c4bc;
+      --border-soft: #d8d4cc;
+      --text: #252321;
+      --text-dim: #494640;
+      --text-faint: #625e55;
+      --accent: #875000;
+      --accent-hover: #623a00;
+      --accent-ink: #fff;
+      --green: #256943;
+      --blue: #235fa5;
+      --teal: #226963;
+      --red: #a6372e;
+      --warning-bg: #fff4df;
+      --warning-border: #a57839;
+      --warning-text: #714301;
+      --info-border: #4c858c;
+      --info-text: #235f67;
+      --code-comment: #626a73;
+      --code-keyword: #653a9a;
+      --code-string: #2e6533;
+      --code-number: #884407;
+      --code-variable: #1d6098;
+    }
+
     * { box-sizing: border-box; }
     * {
       scrollbar-width: thin;
-      scrollbar-color: rgba(179, 182, 189, .28) transparent;
+      scrollbar-color: var(--border) transparent;
     }
     *::-webkit-scrollbar { width: 7px; height: 7px; }
     *::-webkit-scrollbar-track,
     *::-webkit-scrollbar-corner { background: transparent; }
-    *::-webkit-scrollbar-thumb { background: rgba(179, 182, 189, .28); }
-    *::-webkit-scrollbar-thumb:hover { background: rgba(179, 182, 189, .46); }
-    html { background: var(--bg); color-scheme: dark; }
+    *::-webkit-scrollbar-thumb { background: var(--border); }
+    *::-webkit-scrollbar-thumb:hover { background: var(--control-border); }
+    html { background: var(--bg); }
     body {
       min-width: 280px;
       min-height: 100vh;
@@ -71,7 +116,7 @@
       padding: 8px 12px;
       border-radius: var(--radius-md);
       background: var(--accent);
-      color: #1b1508;
+      color: var(--accent-ink);
       transform: translateY(-160%);
     }
     .skip-link:focus { transform: none; }
@@ -82,7 +127,7 @@
       padding: 46px 24px 88px;
     }
 
-    .topbar { margin-bottom: 32px; }
+    .topbar { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
     .eyebrow {
       margin: 0 0 8px;
       color: var(--text-faint);
@@ -101,11 +146,11 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       background: var(--surface);
-      transition: border-color .12s ease, background-color .12s ease;
+      transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
     }
     .input-panel.is-dragging {
       border-color: var(--accent);
-      background: #191810;
+      background: var(--warning-bg);
     }
     .input-panel-head,
     .input-panel-foot,
@@ -192,15 +237,21 @@
       font-size: 12.5px;
       font-weight: 600;
       letter-spacing: .01em;
-      transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+      transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease,
+        color var(--motion-fast) ease, transform var(--motion-fast) var(--motion-ease);
     }
     .btn:hover { border-color: var(--text-dim); background: var(--surface-3); }
     .btn:disabled { cursor: wait; opacity: .62; }
     .btn[aria-pressed="true"] { border-color: var(--accent); background: transparent; color: var(--accent); }
-    .btn[aria-pressed="true"]:hover { border-color: #ffc45f; color: #ffc45f; }
-    .btn-primary { border-color: var(--accent); background: var(--accent); color: #171108; }
-    .btn-primary:hover { border-color: #ffc45f; background: #ffc45f; color: #171108; }
+    .btn[aria-pressed="true"]:hover { border-color: var(--accent-hover); color: var(--accent-hover); }
+    .btn-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); color: var(--accent-ink); }
     .btn-arrow { min-width: 40px; padding-inline: 10px; font-size: 17px; line-height: 1; }
+    .btn-arrow > span {
+      display: inline-block;
+      transition: transform var(--motion-enter) var(--motion-ease);
+    }
+    .btn-arrow[aria-expanded="true"] > span { transform: rotate(90deg); }
     .btn-input-toggle { width: 116px; }
 
     .connector { display: flex; align-items: center; gap: 10px; margin: 32px 0; }
@@ -288,10 +339,10 @@
     .notice-list {
       margin: 0 0 18px;
       padding: 10px 14px 10px 32px;
-      border: 1px solid #75613d;
+      border: 1px solid var(--warning-border);
       border-radius: var(--radius-md);
-      background: #19160f;
-      color: #f3c477;
+      background: var(--warning-bg);
+      color: var(--warning-text);
       font-size: 12px;
     }
     .notice-list li + li { margin-top: 3px; }
@@ -304,7 +355,7 @@
       flex-wrap: wrap;
     }
     .filter-wrap { flex: 1 1 340px; }
-    #filterInput {
+    #filterInput, #designSearch {
       width: min(440px, 100%);
       min-height: 40px;
       padding: 8px 12px;
@@ -323,7 +374,7 @@
       font-size: 11.5px;
     }
     .toolbar-actions { align-items: flex-start; }
-    .details-layout {
+    .layout-toggle {
       display: inline-flex;
       flex: 0 0 auto;
       border: 1px solid var(--border);
@@ -343,6 +394,8 @@
       font-weight: 700;
       letter-spacing: .08em;
       text-transform: uppercase;
+      transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease,
+        color var(--motion-fast) ease, transform var(--motion-fast) var(--motion-ease);
     }
     .layout-choice + .layout-choice { border-left: 1px solid var(--border); }
     .layout-choice:hover { background: var(--surface-3); color: var(--text); }
@@ -453,8 +506,8 @@
       font-size: 10.5px;
       line-height: 1.5;
     }
-    .badge-sensitive { border-color: #846a42; color: #f2c57d; }
-    .badge-expression { border-color: #4b7180; color: #8cd0d8; }
+    .badge-sensitive { border-color: var(--warning-border); color: var(--warning-text); }
+    .badge-expression { border-color: var(--info-border); color: var(--info-text); }
     .copy-value {
       display: block;
       width: 100%;
@@ -525,8 +578,8 @@
       flex-wrap: wrap;
     }
     .script-head { gap: 9px; flex-wrap: wrap; }
-    .task-kind-script { border-color: #846a42; color: #f2c57d; }
-    .task-kind-sql { border-color: #4b7180; color: #8cd0d8; }
+    .task-kind-script { border-color: var(--warning-border); color: var(--warning-text); }
+    .task-kind-sql { border-color: var(--info-border); color: var(--info-text); }
     .task-tabs {
       display: flex;
       align-self: stretch;
@@ -545,6 +598,8 @@
       font-weight: 700;
       letter-spacing: .08em;
       text-transform: uppercase;
+      transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease,
+        color var(--motion-fast) ease, transform var(--motion-fast) var(--motion-ease);
     }
     .task-tab:last-child, .view-tab:last-child { border-right: 0; }
     :is(.task-tab, .view-tab, .task-design-link):hover { color: var(--text); background: var(--surface-3); }
@@ -606,7 +661,7 @@
     }
     .chip-read { border-color: var(--green); color: var(--green); }
     .chip-write { border-color: var(--blue); color: var(--blue); }
-    .chip:hover { background: #24272c; }
+    .chip:hover { background: var(--surface-3); }
     .none { color: var(--text-faint); font-size: 12px; }
     .task-code-toolbar {
       display: flex;
@@ -630,13 +685,30 @@
       padding: 13px 14px;
       border: 1px solid var(--border);
       background: var(--bg);
-      color: #d8d9d5;
+      color: var(--text);
       font-family: var(--font-mono);
       font-size: 11.5px;
       line-height: 1.65;
       tab-size: 2;
       white-space: pre;
     }
+    .task-code code { font: inherit; }
+    .code-line-number {
+      display: inline-block;
+      width: 6ch;
+      margin-right: 1ch;
+      padding-right: 1ch;
+      border-right: 1px solid var(--border);
+      color: var(--text-faint);
+      text-align: right;
+      user-select: none;
+    }
+    .code-line-number::before { content: attr(data-line); }
+    .code-comment { color: var(--code-comment); }
+    .code-keyword { color: var(--code-keyword); }
+    .code-string { color: var(--code-string); }
+    .code-number { color: var(--code-number); }
+    .code-variable { color: var(--code-variable); }
     .task-code-empty {
       padding: 13px 14px;
       border: 1px solid var(--border-soft);
@@ -688,7 +760,7 @@
       opacity: 0;
       pointer-events: none;
       transform: translateY(6px);
-      transition: opacity .15s ease, transform .15s ease;
+      transition: opacity var(--motion-enter) var(--motion-ease), transform var(--motion-enter) var(--motion-ease);
     }
     .toast.show { opacity: 1; transform: none; }
 
@@ -733,6 +805,28 @@
       .panel-head { align-items: flex-start; }
     }
 
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.btn, .layout-choice, .view-tab, .task-tab, .task-design-link):not(:disabled):active {
+        transform: translateY(1px);
+      }
+      #inputPanelBody:not([hidden]),
+      #paneDesign:not([hidden]) > :is(.design-bar, .design-footer),
+      #paneDetails:not([hidden]) > .overview,
+      .task-tab-panel:not([hidden]) > :is(.task-config-grid, .task-code-toolbar, .task-code, .task-code-empty),
+      .design-side > .side-header,
+      .panel:not(.is-collapsed) .parameter-table-wrap {
+        animation: content-enter var(--motion-enter) var(--motion-ease);
+      }
+      .filter-suggest:not([hidden]) { animation: menu-enter var(--motion-fast) var(--motion-ease); }
+    }
+    @keyframes content-enter {
+      from { opacity: .6; transform: translateY(3px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes menu-enter {
+      from { opacity: .55; }
+      to { opacity: 1; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
     }
@@ -781,7 +875,7 @@
     .design-footer { border-top: 1px solid var(--border); overflow-x: auto; }
     .design-crumbs, .design-legend, .design-zoom { display: flex; align-items: center; flex: 0 0 auto; }
     .design-crumbs {
-      flex: 0 1 auto;
+      flex: 1 1 auto;
       min-width: 0;
       gap: 6px;
       overflow-x: auto;
@@ -789,6 +883,10 @@
       color: var(--text-dim);
       font-size: 12px;
     }
+    .design-search-field { flex: 0 1 210px; min-width: 120px; }
+    #designSearch { min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
+    .design-search-field .filter-suggest { right: 0; left: auto; width: min(340px, 80vw); }
+    #designSearchStatus:not(:empty) { padding: 7px 10px; color: var(--text-dim); font-size: 11.5px; }
     .design-legend { gap: 9px; white-space: nowrap; color: var(--text-dim); font-size: 11px; }
     .design-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .design-legend i { width: 16px; border-top: 2px solid currentColor; }
@@ -818,6 +916,13 @@
     }
     .design-canvas.is-pannable { cursor: grab; touch-action: none; user-select: none; }
     .design-canvas.is-panning, .design-canvas.is-panning .flow-node { cursor: grabbing; }
+    :root[data-theme="light"] .design-canvas.is-pannable {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round' d='M9 22v-2c-1.1-.8-2-1.8-2.6-3L3.5 12a1.7 1.7 0 0 1 2.9-1.7L8 12.4V5a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v6.4c0 2.5-1 4.3-2.5 5.6v2Z'/%3E%3C/svg%3E") 12 12, grab;
+    }
+    :root[data-theme="light"] .design-canvas.is-panning,
+    :root[data-theme="light"] .design-canvas.is-panning .flow-node {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round' d='M8.5 21v-2l-4-4.7A1.8 1.8 0 0 1 7 11.8l1.8 1.4-1.5-3.5a1.6 1.6 0 0 1 2.9-1.3l.5 1.1-.8-2.3a1.6 1.6 0 0 1 3.1-1l.9 2.6-.4-1.7a1.5 1.5 0 0 1 2.9-.8l.9 2.9-.2-1a1.45 1.45 0 0 1 2.8-.7l.8 3.5c.7 3.2-.5 5.7-2.7 8v2Z'/%3E%3C/svg%3E") 12 12, grabbing;
+    }
     #designSvg { display: block; }
     .design-side { border-left: 1px solid var(--border); background: var(--surface); }
     .design-message, .side-section { padding: 13px 14px; color: var(--text-dim); font-size: 12px; }
@@ -858,7 +963,7 @@
     .flow-node { cursor: pointer; }
     .flow-node:focus { outline: none; }
     .flow-node.is-disabled .node-name, .flow-node.is-disabled .node-kind { opacity: .65; }
-    .node-box { fill: var(--surface); stroke: var(--control-border); }
+    .node-box { fill: var(--surface); stroke: var(--control-border); transition: stroke var(--motion-fast) ease; }
     .node-arrow { fill: var(--surface-3); }
     .node-arrow-divider { fill: none; stroke: var(--control-border); }
     .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-box,
@@ -904,10 +1009,14 @@
     }
     .toolbar-actions .icon-btn svg { width: 17px; height: 17px; }
     #otherTaskDetails { margin-top: 16px; }
-    #reopenFileBtn { margin-top: 8px; }
     @media (max-width: 899px) {
       .design-main { --diagram-height: clamp(280px, 56vh, 560px); grid-template-columns: minmax(0, 1fr); }
       .design-side { height: auto; border-left: 0; border-top: 1px solid var(--border); }
+    }
+    @media (max-width: 560px) {
+      .design-bar { flex-wrap: wrap; gap: 8px; }
+      .design-search-field { order: 1; flex-basis: 100%; }
+      .design-search-field .filter-suggest { left: 0; right: auto; width: 100%; }
     }
   </style>
 </head>
@@ -915,13 +1024,29 @@
   <a class="skip-link" href="#xmlInput">Skip to package XML</a>
   <main class="app">
     <header class="topbar">
-      <p class="eyebrow">Local SSIS package inspection</p>
-      <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <rect x="1.5" y="1.5" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.5"></rect>
-          <rect x="8" y="8" width="8" height="8" fill="currentColor"></rect>
-        </svg>
-        <h1 class="brand-name">DTSX Inspector</h1>
+      <div>
+        <p class="eyebrow">Local SSIS package inspection</p>
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="1.5" y="1.5" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+            <rect x="8" y="8" width="8" height="8" fill="currentColor"></rect>
+          </svg>
+          <h1 class="brand-name">DTSX Inspector</h1>
+        </div>
+      </div>
+      <div class="layout-toggle" id="themeControl" role="group" aria-label="Color theme">
+        <button type="button" class="layout-choice" data-theme-choice="light" aria-pressed="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.5 1.5m7 7L13 13m0-10-1.5 1.5m-7 7L3 13"/></svg>
+          Light
+        </button>
+        <button type="button" class="layout-choice" data-theme-choice="dark" aria-pressed="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13.9 9.5A6.1 6.1 0 1 1 6.6 2.2a5.5 5.5 0 0 0 7.3 7.3Z"/></svg>
+          Dark
+        </button>
+        <button type="button" class="layout-choice" data-theme-choice="system" aria-pressed="true" title="Follow the system theme">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2.5h13v9h-13zM8 11.5v3m-3 0h6"/></svg>
+          System
+        </button>
       </div>
     </header>
 
@@ -975,6 +1100,11 @@
       <div id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
         <div class="design-bar">
           <nav id="designCrumbs" class="design-crumbs" aria-label="Control flow scope"></nav>
+          <div class="filter-field design-search-field">
+            <input type="search" id="designSearch" role="combobox" aria-label="Find a task in Design" aria-autocomplete="list" aria-controls="designSuggest" aria-expanded="false" placeholder="Find a task…" autocomplete="off" spellcheck="false">
+            <div class="filter-suggest" id="designSuggest" role="listbox" aria-label="Matching diagram tasks" hidden></div>
+            <div id="designSearchStatus" class="filter-suggest" role="status" hidden></div>
+          </div>
           <div class="design-zoom" role="group" aria-label="Diagram zoom">
             <button type="button" class="btn" id="designZoomOut" aria-label="Zoom out">−</button>
             <button type="button" class="btn" id="designZoomReset" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><span id="designZoomLabel">100%</span></button>
@@ -1058,7 +1188,7 @@
           <span class="summary" id="summary" role="status"></span>
         </div>
         <div class="toolbar-actions">
-          <div class="details-layout" role="group" aria-label="Details layout">
+          <div class="layout-toggle" role="group" aria-label="Details layout">
             <button type="button" id="compactDetailsBtn" class="layout-choice" aria-pressed="false"
               title="Show parameters as a table and collapse Variables">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2h13v12h-13zM2 6h12M2 10h12M6 6v8"/></svg>
@@ -1084,7 +1214,7 @@
             <h3 class="panel-title" id="paramsHeading">Package Parameters <span class="count" id="countParams">0</span></h3>
             <div class="panel-actions">
               <button type="button" class="btn" data-section-copy="params">Copy</button>
-              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyParams" data-panel-label="Package Parameters" aria-label="Expand Package Parameters" title="Expand Package Parameters" aria-controls="bodyParams" aria-expanded="false">▸</button>
+              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyParams" data-panel-label="Package Parameters" aria-label="Expand Package Parameters" title="Expand Package Parameters" aria-controls="bodyParams" aria-expanded="false"><span aria-hidden="true">▸</span></button>
             </div>
           </div>
           <div id="bodyParams"></div>
@@ -1109,7 +1239,7 @@
             <h3 class="panel-title" id="varsHeading">Variables <span class="count" id="countVars">0</span></h3>
             <div class="panel-actions">
               <button type="button" class="btn" data-section-copy="vars">Copy</button>
-              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyVars" data-panel-label="Variables" aria-label="Expand Variables" title="Expand Variables" aria-controls="bodyVars" aria-expanded="false">▸</button>
+              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyVars" data-panel-label="Variables" aria-label="Expand Variables" title="Expand Variables" aria-controls="bodyVars" aria-expanded="false"><span aria-hidden="true">▸</span></button>
             </div>
           </div>
           <div id="bodyVars"></div>
@@ -1120,7 +1250,7 @@
             <h3 class="panel-title" id="scriptsHeading">Script &amp; SQL Tasks <span class="count" id="countScripts">0</span></h3>
             <div class="panel-actions">
               <button type="button" class="btn" data-section-copy="scripts">Copy</button>
-              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyScripts" data-panel-label="Script and SQL Tasks" aria-label="Expand Script and SQL Tasks" title="Expand Script and SQL Tasks" aria-controls="bodyScripts" aria-expanded="false">▸</button>
+              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyScripts" data-panel-label="Script and SQL Tasks" aria-label="Expand Script and SQL Tasks" title="Expand Script and SQL Tasks" aria-controls="bodyScripts" aria-expanded="false"><span aria-hidden="true">▸</span></button>
             </div>
           </div>
           <div id="bodyScripts"></div>
@@ -1132,14 +1262,12 @@
 
     <div class="empty-state" id="emptyState">
       <p id="emptyMessage">Nothing parsed yet. Paste package XML above or load a .dtsx file.</p>
-      <button type="button" class="btn" id="reopenFileBtn" hidden>Reopen last package</button>
     </div>
 
     <footer class="security-footer" aria-label="Security and privacy">
       <span>Local processing</span>
       <span>No uploads</span>
       <span>No cookies</span>
-      <span>Only the last file reference is remembered</span>
     </footer>
   </main>
 
@@ -1206,24 +1334,39 @@
     let toastTimer = 0;
     let filterFrame = 0;
     let inputVersion = 0;
-    let lastFileHandle = null;
-    let fileStorageQueue = Promise.resolve();
     let filePickerInProgress = false;
     let useStandardFilePicker = false;
-    const LAST_FILE_KEY = 'dtsx-inspector.last-file';
+    const THEME_KEY = 'dtsx-inspector.theme';
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const themeChoices = document.querySelectorAll('#themeControl [data-theme-choice]');
+    let themePreference = 'system';
     const copyValues = new WeakMap();
     const sourceElements = new WeakMap();
     const scriptReferences = new WeakMap();
     const usageRows = new WeakMap();
+    const pendingCodeViews = new WeakMap();
+    const activeSaves = new WeakSet();
     for (const id of [
       'tabDesign', 'tabDetails', 'paneDesign', 'paneDetails', 'designCrumbs', 'designCanvas', 'designSvg',
       'designEmpty', 'designSide', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
-      'filterSuggest', 'reopenFileBtn', 'otherTaskDetails', 'jumpScrollSpace',
+      'filterSuggest', 'designSearch', 'designSuggest', 'designSearchStatus', 'otherTaskDetails', 'jumpScrollSpace',
       'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate'
     ]) refs[id] = document.getElementById(id);
     refs.paramsToggle = refs.results.querySelector('[data-panel-toggle="bodyParams"]');
     refs.varsToggle = refs.results.querySelector('[data-panel-toggle="bodyVars"]');
     let compactDetails = false;
+
+    function setTheme(preference) {
+      themePreference = ['light', 'dark'].includes(preference) ? preference : 'system';
+      for (const choice of themeChoices) {
+        choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === themePreference));
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.dataset.theme = themePreference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : themePreference;
+    }
 
     function emptyState() {
       return {
@@ -1236,6 +1379,7 @@
         query: '',
         rawXml: '',
         fileHandle: null,
+        fileContents: '',
         dirty: false,
         editMode: false
       };
@@ -2137,8 +2281,6 @@
     let diagramScale = 'auto';
     let diagramPan = null;
     let suppressDiagramClick = false;
-    let suggestionIndex = -1;
-    let suggestedTasks = [];
 
     function actionButton(label, onClick, className = 'btn') {
       const button = createElement('button', className, label);
@@ -2193,8 +2335,12 @@
         if (selected && focus) button.focus();
       }
       endDiagramPan();
-      if (tab === 'design') resizeDiagram();
-      else closeTaskSuggestions();
+      if (tab === 'design') {
+        resizeDiagram();
+        closeDetailsSuggestions();
+      } else {
+        closeDesignSuggestions();
+      }
     }
 
     function resizeDiagram() {
@@ -2623,23 +2769,36 @@
       return node?.refId || task.scope;
     }
 
-    function taskQuery(value) {
-      if (!value.startsWith('@')) return null;
-      const selector = value.slice(1).trim().replace(/^(["'])(.*)\1$/, '$2').toLowerCase();
-      const tasks = state.detailTasks || [];
+    function taskMatches(value, tasks) {
+      const selector = value.trim().replace(/^(["'])(.*)\1$/, '$2').toLowerCase();
       if (!selector) return { selector, matches: [], suggestions: mixedTaskSuggestions(tasks) };
       const exact = [];
+      const equivalent = [];
       const prefix = [];
+      const substring = [];
+      const normalize = key => key.replace(/[\s_]+/g, ' ');
+      const term = normalize(selector);
       for (const task of tasks) {
         const keys = [task.name.toLowerCase(), taskSelector(task).toLowerCase()];
+        const normalized = keys.map(normalize);
         if (keys.includes(selector)) exact.push(task);
-        else if (keys.some(key => key.startsWith(selector))) prefix.push(task);
+        else if (normalized.includes(term)) equivalent.push(task);
+        else if (normalized.some(key => key.startsWith(term))) prefix.push(task);
+        else if (normalized.some(key => key.includes(term))) substring.push(task);
       }
-      return { selector, matches: exact.length ? exact : prefix, suggestions: [...exact, ...prefix].slice(0, 12) };
+      return {
+        selector,
+        matches: [exact, equivalent, prefix, substring].find(group => group.length) || [],
+        suggestions: [...exact, ...equivalent, ...prefix, ...substring].slice(0, 12)
+      };
+    }
+
+    function taskQuery(value) {
+      return value.startsWith('@') ? taskMatches(value.slice(1), state.detailTasks || []) : null;
     }
 
     function mixedTaskSuggestions(tasks) {
-      const groups = { Rscript: [], sql: [], other: [] };
+      const groups = { script: [], sql: [], other: [] };
       const limit = 12;
       for (const task of tasks) {
         const group = groups[task.taskType] || groups.other;
@@ -2655,39 +2814,84 @@
       return suggestions;
     }
 
-    function closeTaskSuggestions() {
-      refs.filterInput.setAttribute('aria-expanded', 'false');
-      refs.filterInput.removeAttribute('aria-activedescendant');
-      refs.filterSuggest.hidden = true;
-      suggestionIndex = -1;
-    }
+    function taskCombobox(input, list, find, label, activate, status = null) {
+      let items = [];
+      let selected = -1;
 
-    function showTaskSuggestions() {
-      const query = taskQuery(refs.filterInput.value.trim());
-      suggestedTasks = query?.suggestions || [];
-      if (!suggestedTasks.length) {
-        closeTaskSuggestions();
-        return;
+      function close() {
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        list.hidden = true;
+        if (status) {
+          status.hidden = true;
+          status.textContent = '';
+        }
+        selected = -1;
       }
-      suggestionIndex = -1;
-      refs.filterSuggest.replaceChildren(...suggestedTasks.map((task, index) => {
-        const entry = createElement('div', 'suggest-item', `@${taskSelector(task)} · ${task.kind}`);
-        entry.id = `task-suggestion-${index}`;
-        entry.setAttribute('role', 'option');
-        entry.setAttribute('aria-selected', 'false');
-        entry.addEventListener('mousedown', event => event.preventDefault());
-        entry.addEventListener('click', () => openTaskBindings(task));
-        return entry;
-      }));
-      refs.filterSuggest.hidden = false;
-      refs.filterInput.setAttribute('aria-expanded', 'true');
+
+      function choose(task) {
+        close();
+        activate(task);
+      }
+
+      function show() {
+        close();
+        const query = find(input.value.trim());
+        items = query?.suggestions || [];
+        if (!items.length) {
+          if (status && query?.selector) {
+            status.hidden = false;
+            status.textContent = 'No matching tasks.';
+          }
+          return;
+        }
+        list.replaceChildren(...items.map((task, index) => {
+          const entry = createElement('div', 'suggest-item', label(task));
+          entry.id = `${list.id}-${index}`;
+          entry.setAttribute('role', 'option');
+          entry.setAttribute('aria-selected', 'false');
+          entry.addEventListener('mousedown', event => event.preventDefault());
+          entry.addEventListener('click', () => choose(task));
+          return entry;
+        }));
+        list.scrollTop = 0;
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      }
+
+      input.addEventListener('input', show);
+      input.addEventListener('blur', close);
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && (!list.hidden || status?.textContent)) {
+          event.preventDefault();
+          close();
+        } else if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+          if (list.hidden) show();
+          if (list.hidden) return;
+          event.preventDefault();
+          const direction = event.key === 'ArrowDown' ? 1 : -1;
+          selected = selected === -1 ? (direction === 1 ? 0 : items.length - 1) : (selected + direction + items.length) % items.length;
+          for (const [index, option] of Array.from(list.children).entries()) {
+            option.setAttribute('aria-selected', String(index === selected));
+            if (index !== selected) continue;
+            input.setAttribute('aria-activedescendant', option.id);
+            const bottom = option.offsetTop + option.offsetHeight;
+            if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
+            if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+          }
+        } else if (event.key === 'Enter' && !list.hidden && (selected >= 0 || status)) {
+          event.preventDefault();
+          choose(items[Math.max(0, selected)]);
+        }
+      });
+      return close;
     }
 
     function openTaskBindings(task) {
       setView('details');
       refs.filterInput.value = `@${taskSelector(task)}`;
       refs.filterInput.focus({ preventScroll: true });
-      closeTaskSuggestions();
+      closeDetailsSuggestions();
       applyFilter();
       refs.filterInput.scrollIntoView({ block: 'center' });
     }
@@ -2895,6 +3099,69 @@
       return button;
     }
 
+    const CODE_KEYWORDS = {
+      cs: new Set(('abstract as async await base bool break byte case catch char checked class const continue decimal default ' +
+        'delegate do double else enum event explicit extern false finally fixed float for foreach get goto if implicit in int ' +
+        'interface internal is lock long namespace new null object operator out override params partial private protected public ' +
+        'readonly ref return sbyte sealed set short sizeof stackalloc static string struct switch this throw true try typeof ' +
+        'uint ulong unchecked unsafe ushort using value var virtual void volatile where while yield').split(' ')),
+      sql: new Set(('add all alter and any apply as asc begin between break by case cast catch coalesce collate column commit ' +
+        'continue convert create cross cursor declare default delete desc distinct drop else end exec execute exists fetch for ' +
+        'from full function go group having if in inner insert intersect into is join left like merge not null offset on or ' +
+        'order outer output over partition percent pivot primary proc procedure raiserror references return returns right rollback ' +
+        'rowcount select set table then throw top transaction truncate try union unique update use using values view when where while ' +
+        'with matched source target bit int bigint decimal numeric float datetime datetime2 date time varchar nvarchar char').split(' '))
+    };
+    const CODE_TOKENS = {
+      cs: /(?<comment>\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$))|(?<string>(?:\$@|@\$|@)"(?:[^"]|"")*(?:"|$)|\$?"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?)|(?<number>\b(?:0[xX][\da-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?)[fFdDmMuUlL]*)|(?<word>@?[a-z_]\w*)/gi,
+      sql: /(?<comment>--[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$))|(?<string>N?'(?:[^']|'')*(?:'|$))|(?<variable>@@?[\w#$]+)|(?<number>\b(?:0x[\da-f]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?))|(?<word>\[(?:[^\]]|\]\])*(?:\]|$)|"(?:[^"]|"")*(?:"|$)|[#a-z_][\w#$]*)/gi
+    };
+
+    function renderCode(pre, file, task) {
+      const source = file.code;
+      const language = task.taskType === 'sql' ? 'sql' : /\.cs$/i.test(file.name) ? 'cs' : '';
+      // Keep very large embedded sources readable without creating thousands of token or line elements.
+      if (source.length > 120000 || (source.match(/\r\n?|\n/g)?.length || 0) >= 5000) {
+        pre.textContent = source;
+        return;
+      }
+      const body = createElement('code');
+      let line = 0;
+      function numberLine() {
+        const number = createElement('span', 'code-line-number');
+        number.dataset.line = String(++line);
+        number.setAttribute('aria-hidden', 'true');
+        body.append(number);
+      }
+      function appendText(text, kind = '') {
+        for (const part of text.split(/(\r\n?|\n)/)) {
+          if (!part) continue;
+          if (part[0] === '\r' || part[0] === '\n') {
+            body.append(part);
+            numberLine();
+          } else {
+            body.append(kind ? createElement('span', 'code-' + kind, part) : part);
+          }
+        }
+      }
+
+      numberLine();
+      const tokens = CODE_TOKENS[language];
+      let end = 0;
+      if (tokens) {
+        for (const match of source.matchAll(tokens)) {
+          if (end < match.index) appendText(source.slice(end, match.index));
+          const { comment, string, number, variable, word } = match.groups;
+          const keyword = word && CODE_KEYWORDS[language].has(language === 'sql' ? word.toLowerCase() : word);
+          const kind = comment ? 'comment' : string ? 'string' : number ? 'number' : variable ? 'variable' : keyword ? 'keyword' : '';
+          appendText(match[0], kind);
+          end = match.index + match[0].length;
+        }
+      }
+      if (end < source.length) appendText(source.slice(end));
+      pre.replaceChildren(body);
+    }
+
     function scriptCard(item, index) {
       const card = createElement('article', 'script-card');
       const cardHead = createElement('div', 'task-card-head');
@@ -2957,7 +3224,8 @@
         const codeToolbar = createElement('div', 'task-code-toolbar');
         const files = item.sources?.length ? item.sources : [{ name: 'SQL query', code: item.code }];
         const copy = copyButton(files[0].code, `Copy code for ${item.name}`, 'btn task-code-copy', item.taskType === 'sql' ? 'Copy query' : 'Copy code');
-        const code = createElement('pre', 'task-code', files[0].code);
+        const code = createElement('pre', 'task-code');
+        pendingCodeViews.set(codePanel, () => renderCode(code, files[0], item));
         if (files.length > 1) {
           const select = createElement('select', 'btn');
           select.setAttribute('aria-label', `Source file for ${item.name}`);
@@ -2968,7 +3236,7 @@
           }
           select.addEventListener('change', () => {
             const file = files[Number(select.value)];
-            code.textContent = file.code;
+            renderCode(code, file, item);
             copyValues.set(copy, file.code);
           });
           codeToolbar.append(select);
@@ -3059,7 +3327,6 @@
       button.setAttribute('aria-expanded', String(!collapsed));
       const action = collapsed ? 'Expand' : 'Collapse';
       const label = button.dataset.panelLabel || 'section';
-      button.textContent = collapsed ? '▸' : '▾';
       button.setAttribute('aria-label', `${action} ${label}`);
       button.title = `${action} ${label}`;
       button.closest('.panel').classList.toggle('is-collapsed', collapsed);
@@ -3092,7 +3359,9 @@
       }
       refs.results.hidden = false;
       refs.emptyState.hidden = true;
-      closeTaskSuggestions();
+      closeDetailsSuggestions();
+      closeDesignSuggestions();
+      refs.designSearch.value = '';
       renderDesignScope(state.flow.main);
       setView('design');
       updateSaveButton();
@@ -3189,7 +3458,7 @@
             selectTaskTab(codeTab);
             const select = item.node.querySelector('select');
             const index = item.sources?.findIndex(file => `${file.name} ${file.code}`.toLocaleLowerCase().includes(textQuery));
-            if (select && index >= 0) {
+            if (select && index >= 0 && select.value !== String(index)) {
               select.value = String(index);
               select.dispatchEvent(new Event('change'));
             }
@@ -3274,6 +3543,7 @@
       const raw = refs.xmlInput.value;
       const filename = state.filename;
       const fileHandle = state.fileHandle;
+      const fileContents = state.fileContents;
       const version = ++inputVersion;
       setBusy(true);
       setStatus('Parsing package locally…');
@@ -3287,6 +3557,7 @@
           state = extractData(documentNode, filename);
           state.rawXml = raw;
           state.fileHandle = fileHandle;
+          state.fileContents = fileContents;
           state.dirty = false;
           state.editMode = false;
           refs.filterInput.value = '';
@@ -3313,7 +3584,16 @@
       return /\.(dtsx|xml|txt)$/i.test(filename);
     }
 
-    async function loadFile(file, fileHandle = null, remember = true) {
+    function readFileText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.readAsText(file);
+      });
+    }
+
+    async function loadFile(file, fileHandle = null) {
       if (!file) return false;
       if (!extensionAllowed(file.name)) {
         setStatus('Choose a .dtsx, .xml, or .txt file containing SSIS XML.', 'error');
@@ -3327,12 +3607,7 @@
       setBusy(true);
       let raw;
       try {
-        raw = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = () => reject(reader.error);
-          reader.onload = () => resolve(String(reader.result || ''));
-          reader.readAsText(file);
-        });
+        raw = await readFileText(file);
       } catch {
         if (version === inputVersion) {
           setBusy(false);
@@ -3346,9 +3621,8 @@
       state.dirty = false;
       refs.sourceLine.textContent = `${file.name} · ${formatBytes(file.size)}${state.fileHandle ? ' · Editable' : ''}`;
       refs.xmlInput.value = raw;
-      const parsed = await parseCurrentInput();
-      if (parsed && remember && inputVersion === version + 1) rememberFile(fileHandle, file.name);
-      return parsed;
+      state.fileContents = state.fileHandle ? refs.xmlInput.value : '';
+      return parseCurrentInput();
     }
 
     function formatBytes(bytes) {
@@ -3388,83 +3662,21 @@
       }
     }
 
-    async function lastFileStorage(mode, action) {
-      const db = await new Promise((resolve, reject) => {
-        const request = window.indexedDB.open('dtsx-inspector', 1);
-        request.onupgradeneeded = () => request.result.createObjectStore('files');
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-        request.onblocked = () => reject(new Error('Local file storage is unavailable'));
-      });
+    function clearLegacyFileReference() {
       try {
-        return await new Promise((resolve, reject) => {
-          const transaction = db.transaction('files', mode);
-          const request = action(transaction.objectStore('files'));
-          transaction.oncomplete = () => resolve(request.result);
-          transaction.onabort = () => reject(transaction.error);
-          transaction.onerror = () => reject(transaction.error);
-        });
-      } finally {
-        db.close();
-      }
-    }
-
-    function rememberFile(handle, name) {
-      lastFileHandle = handle;
-      refs.reopenFileBtn.hidden = !handle;
-      refs.reopenFileBtn.textContent = handle ? `Reopen ${name}` : 'Reopen last package';
-      fileStorageQueue = fileStorageQueue.then(async () => {
-        try {
-          if (handle) await lastFileStorage('readwrite', store => store.put(handle, 'last'));
-          else await lastFileStorage('readwrite', store => store.delete('last'));
-          if (handle) window.localStorage.setItem(LAST_FILE_KEY, name);
-          else window.localStorage.removeItem(LAST_FILE_KEY);
-        } catch {
-          // A browser may disable storage or reject serialization of its handles.
-        }
-      });
-      return fileStorageQueue;
-    }
-
-    async function reopenLastFile(requestPermission = false) {
-      const handle = lastFileHandle;
-      if (!handle) return;
-      const version = inputVersion;
-      try {
-        const method = requestPermission ? 'requestPermission' : 'queryPermission';
-        if (typeof handle[method] !== 'function' || await handle[method]({ mode: 'read' }) !== 'granted') {
-          if (requestPermission && version === inputVersion) setStatus('Choose Load file to select the package again.', 'warn');
-          return;
-        }
-        if (version !== inputVersion) return;
-        const file = await handle.getFile();
-        if (version === inputVersion) await loadFile(file, handle, false);
+        window.localStorage.removeItem('dtsx-inspector.last-file');
       } catch {
-        if (version === inputVersion) setStatus('The last package is unavailable. Use Load file to choose it again.', 'warn');
-      }
-    }
-
-    async function restoreLastFile() {
-      const version = inputVersion;
-      try {
-        if (!window.localStorage.getItem(LAST_FILE_KEY)) return;
-      } catch {
-        // Try IndexedDB if localStorage is unavailable.
+        // Storage can be restricted for local HTML files.
       }
       try {
-        const handle = await lastFileStorage('readonly', store => store.get('last'));
-        if (!handle || version !== inputVersion) return;
-        lastFileHandle = handle;
-        refs.reopenFileBtn.textContent = `Reopen ${handle.name}`;
-        refs.reopenFileBtn.hidden = false;
-        await reopenLastFile();
+        window.indexedDB.deleteDatabase('dtsx-inspector');
       } catch {
-        // Load file remains available if this origin cannot use IndexedDB.
+        // The old file handle is never read, even when its storage is unavailable.
       }
     }
 
     function updateSaveButton() {
-      const canSave = Boolean(state.rawXml && state.params.length && state.dirty);
+      const canSave = Boolean(state.rawXml && state.params.length && state.dirty && !activeSaves.has(state));
       refs.saveDtsxBtn.disabled = !canSave;
       setButtonIcon(refs.saveDtsxBtn, state.fileHandle ? 'save' : 'download', state.fileHandle ? 'Save DTSX' : 'Download DTSX');
     }
@@ -3550,47 +3762,75 @@
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
     }
 
-    function commitParameterChanges(updated) {
+    function commitParameterChanges(updated, savedValues) {
       state.rawXml = updated;
       refs.xmlInput.value = updated;
       for (const item of state.params) {
-        item.originalValue = item.value;
+        item.originalValue = savedValues.get(item);
         item.searchText = parameterSearchText(item);
-        if (item.inputNode) item.inputNode.classList.remove('is-dirty');
+        item.inputNode?.classList.toggle('is-dirty', item.value !== item.originalValue);
       }
-      state.dirty = false;
-      updateSaveButton();
+      state.dirty = state.params.some(item => item.value !== item.originalValue);
     }
 
     async function saveUpdatedDtsx() {
-      if (!state.dirty) return;
-      refs.saveDtsxBtn.disabled = true;
+      if (!state.dirty || activeSaves.has(state)) return;
+      const packageState = state;
+      const { rawXml, fileHandle, fileContents, filename } = packageState;
+      const isCurrent = () => state === packageState && state.rawXml === rawXml && state.fileHandle === fileHandle;
+      const savedValues = new Map(state.params.map(item => [item, item.value]));
       const changedSensitive = state.params.some(item => item.sensitive && item.value !== item.originalValue);
+      activeSaves.add(packageState);
+      updateSaveButton();
       try {
         const updated = buildUpdatedDtsx();
-        if (state.fileHandle && typeof state.fileHandle.createWritable === 'function') {
+        let downloadReason = '';
+        if (fileHandle && typeof fileHandle.createWritable === 'function') {
+          let writable;
           try {
-            const writable = await state.fileHandle.createWritable();
-            await writable.write(updated);
-            await writable.close();
-            commitParameterChanges(updated);
-            const sensitiveNote = changedSensitive ? ' Review the package protection settings because a sensitive value changed.' : '';
-            setStatus(`Saved parameter changes to ${state.filename}. Visual Studio may ask you to reload the externally changed file.${sensitiveNote}`, changedSensitive ? 'warn' : 'ok');
-            showToast('DTSX parameter changes saved');
-            return;
+            const diskFile = await fileHandle.getFile();
+            const diskXml = diskFile.size <= MAX_FILE_BYTES ? (await readFileText(diskFile)).replace(/\r\n?/g, '\n') : null;
+            if (!isCurrent()) return;
+            if (diskXml !== fileContents) {
+              downloadReason = 'The original DTSX changed on disk. Your edits were downloaded as a separate copy.';
+            } else {
+              writable = await fileHandle.createWritable();
+              if (!isCurrent()) return;
+              await writable.write(updated);
+              const latest = await fileHandle.getFile();
+              if (!isCurrent()) return;
+              if (latest.lastModified !== diskFile.lastModified || latest.size !== diskFile.size) {
+                downloadReason = 'The original DTSX changed on disk. Your edits were downloaded as a separate copy.';
+              } else {
+                await writable.close();
+                writable = null;
+                if (!isCurrent()) return;
+                state.fileContents = updated.replace(/\r\n?/g, '\n');
+                commitParameterChanges(updated, savedValues);
+                const sensitiveNote = changedSensitive ? ' Review the package protection settings because a sensitive value changed.' : '';
+                setStatus(`Saved parameter changes to ${filename}. Visual Studio may ask you to reload the externally changed file.${sensitiveNote}`, changedSensitive ? 'warn' : 'ok');
+                showToast('DTSX parameter changes saved');
+                return;
+              }
+            }
           } catch {
-            downloadUpdatedDtsx(updated);
-            commitParameterChanges(updated);
-            setStatus('Direct file saving was denied, so an updated DTSX copy was downloaded instead.', 'warn');
-            return;
+            downloadReason = 'Direct file saving was unavailable. Your edits were downloaded as a separate copy.';
+          } finally {
+            if (writable) {
+              try { await writable.abort(); } catch {}
+            }
           }
         }
+        if (!isCurrent()) return;
         downloadUpdatedDtsx(updated);
-        commitParameterChanges(updated);
+        commitParameterChanges(updated, savedValues);
         const sensitiveNote = changedSensitive ? ' Review sensitive values in SSDT before running the package.' : '';
-        setStatus(`Updated DTSX downloaded. Replace or reopen the project file in Visual Studio after reviewing it.${sensitiveNote}`, changedSensitive ? 'warn' : 'ok');
+        const message = downloadReason || 'Updated DTSX downloaded. Replace or reopen the project file in Visual Studio after reviewing it.';
+        setStatus(message + sensitiveNote, downloadReason || changedSensitive ? 'warn' : 'ok');
       } catch (error) {
-        setStatus(error instanceof InspectorError ? error.message : 'The edited DTSX could not be created.', 'error');
+        if (isCurrent()) setStatus(error instanceof InspectorError ? error.message : 'The edited DTSX could not be created.', 'error');
+      } finally {
+        activeSaves.delete(packageState);
         updateSaveButton();
       }
     }
@@ -3701,7 +3941,13 @@
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
         const panel = document.getElementById(tab.dataset.taskTab);
-        if (panel) panel.hidden = !selected;
+        if (panel) {
+          panel.hidden = !selected;
+          if (selected) {
+            pendingCodeViews.get(panel)?.();
+            pendingCodeViews.delete(panel);
+          }
+        }
       }
       if (focus) button.focus();
     }
@@ -3709,7 +3955,6 @@
     function reset() {
       inputVersion += 1;
       setBusy(false);
-      rememberFile(null);
       state = emptyState();
       refs.xmlInput.value = '';
       refs.fileInput.value = '';
@@ -3719,7 +3964,9 @@
       refs.emptyMessage.textContent = 'Nothing parsed yet. Paste package XML above or load a .dtsx file.';
       refs.sourceLine.textContent = 'Paste XML or drop a .dtsx/.xml file';
       refs.noticeList.replaceChildren();
-      closeTaskSuggestions();
+      closeDetailsSuggestions();
+      closeDesignSuggestions();
+      refs.designSearch.value = '';
       setInputHidden(false);
       updateSaveButton();
       updateEditControls();
@@ -3736,11 +3983,34 @@
       refs.hideInputBtn.title = hidden ? 'Show package input' : 'Hide package input';
     }
 
+    const closeDetailsSuggestions = taskCombobox(refs.filterInput, refs.filterSuggest, taskQuery,
+      task => `@${taskSelector(task)} · ${task.kind}`, task => {
+        cancelAnimationFrame(filterFrame);
+        openTaskBindings(task);
+      });
+    const closeDesignSuggestions = taskCombobox(refs.designSearch, refs.designSuggest,
+      value => taskMatches(value.replace(/^@/, ''), (state.detailTasks || []).filter(task => state.flow.nodeByTask.has(task))),
+      task => `${task.name} · ${task.kind}${state.taskNameCounts.get(task.name.toLowerCase()) > 1 ? ` · ${task.scope}` : ''}`,
+      task => {
+        refs.designSearch.value = task.name;
+        focusFlowNode(state.flow.nodeByTask.get(task));
+      }, refs.designSearchStatus);
+
+    for (const choice of themeChoices) {
+      choice.addEventListener('click', () => {
+        setTheme(choice.dataset.themeChoice);
+        try {
+          window.localStorage.setItem(THEME_KEY, themePreference);
+        } catch {
+          // The theme still works when local preferences cannot be saved.
+        }
+      });
+    }
+    systemTheme.addEventListener('change', applyTheme);
     refs.parseBtn.addEventListener('click', parseCurrentInput);
     refs.hideInputBtn.addEventListener('click', () => setInputHidden(!refs.inputPanelBody.hidden));
     refs.clearBtn.addEventListener('click', reset);
     refs.loadFileBtn.addEventListener('click', loadFileButtonClick);
-    refs.reopenFileBtn.addEventListener('click', () => reopenLastFile(true));
     refs.fileInput.addEventListener('change', event => {
       const file = event.target.files[0];
       event.target.value = '';
@@ -3755,6 +4025,7 @@
         refs.sourceLine.textContent = 'Pasted or edited XML';
       }
       state.fileHandle = null;
+      state.fileContents = '';
       state.rawXml = '';
       state.dirty = false;
       updateSaveButton();
@@ -3767,34 +4038,8 @@
       }
     });
     refs.filterInput.addEventListener('input', () => {
-      showTaskSuggestions();
       cancelAnimationFrame(filterFrame);
       filterFrame = requestAnimationFrame(applyFilter);
-    });
-    refs.filterInput.addEventListener('blur', closeTaskSuggestions);
-    refs.filterInput.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !refs.filterSuggest.hidden) {
-        event.preventDefault();
-        closeTaskSuggestions();
-      } else if (['ArrowDown', 'ArrowUp'].includes(event.key) && refs.filterInput.value.trim().startsWith('@')) {
-        if (refs.filterSuggest.hidden) showTaskSuggestions();
-        if (refs.filterSuggest.hidden) return;
-        event.preventDefault();
-        const length = suggestedTasks.length;
-        const direction = event.key === 'ArrowDown' ? 1 : -1;
-        suggestionIndex = suggestionIndex === -1 && direction === -1 ? length - 1 : (suggestionIndex + direction + length) % length;
-        for (const [index, option] of Array.from(refs.filterSuggest.children).entries()) {
-          option.setAttribute('aria-selected', String(index === suggestionIndex));
-          if (index === suggestionIndex) {
-            refs.filterInput.setAttribute('aria-activedescendant', option.id);
-            option.scrollIntoView({ block: 'nearest' });
-          }
-        }
-      } else if (event.key === 'Enter' && !refs.filterSuggest.hidden && suggestionIndex >= 0) {
-        event.preventDefault();
-        cancelAnimationFrame(filterFrame);
-        openTaskBindings(suggestedTasks[suggestionIndex]);
-      }
     });
     for (const button of [refs.tabDesign, refs.tabDetails]) {
       button.addEventListener('click', () => setView(button.dataset.viewTab));
@@ -3949,7 +4194,10 @@
       }
       if (droppedFile && version === inputVersion) loadFile(droppedFile);
     });
-    restoreLastFile();
+    let storedTheme;
+    try { storedTheme = window.localStorage.getItem(THEME_KEY); } catch {}
+    setTheme(storedTheme);
+    clearLegacyFileReference();
   })();
   </script>
 </body>
