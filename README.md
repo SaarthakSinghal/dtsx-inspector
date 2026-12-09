@@ -30,7 +30,7 @@
 <p align="center">
   <a href="./docs/images/task-details-dark-preview.png"><img src="./docs/images/task-details-dark-preview.png" width="380" alt="Dark-mode Details view with filtered parameters and syntax-highlighted C# source"></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="./docs/images/task-details-preview.png"><img src="./docs/images/task-details-light-preview.png" width="380" alt="Light-mode Details view with the same filtered parameters and C# source"></a>
+  <a href="./docs/images/task-details-light-preview.png"><img src="./docs/images/task-details-light-preview.png" width="380" alt="Light-mode Details view with the same filtered parameters and C# source"></a>
 </p>
 
 ## Edit package parameters
