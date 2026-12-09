@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4tXXzc3mugHeCggD9wzF653i8wJNlAqeZWycTedLyVU='; style-src 'sha256-xi2/I5MCSo4aSbHVle1w74L3qiWaEoSEkuEchhpsLos='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F7Kgv+/vO5KZ3c9rMPS9NK6Z1QdJ0vorKXxYe418HOs='; style-src 'sha256-ejNwhKGInnYlSMZhUv+NDpW+yFJiBHBFgc/b52Qrg3c='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -49,23 +49,28 @@
 
     :root[data-theme="light"] {
       color-scheme: light;
-      --bg: #faf9f6;
+      --bg: #f4f7fb;
       --surface: #fff;
-      --surface-2: #f0eeea;
-      --surface-3: #e7e4de;
-      --control-border: #77736b;
-      --border: #c8c4bc;
-      --border-soft: #d8d4cc;
-      --text: #252321;
-      --text-dim: #494640;
-      --text-faint: #625e55;
-      --accent: #875000;
-      --accent-hover: #623a00;
+      --surface-2: #edf2f8;
+      --surface-3: #e2eaf4;
+      --control-border: #75859a;
+      --border: #b8c5d5;
+      --border-soft: #dce4ee;
+      --text: #17263a;
+      --text-dim: #374a63;
+      --text-faint: #4e6078;
+      --accent: #8c4d09;
+      --accent-hover: #703b07;
       --accent-ink: #fff;
-      --green: #256943;
-      --blue: #235fa5;
-      --teal: #226963;
-      --red: #a6372e;
+      --green: #146c49;
+      --blue: #225eb2;
+      --teal: #116b72;
+      --red: #ae3542;
+      --canvas-bg: #e8eff7;
+      --canvas-grid: #b7c5d7;
+      --design-chrome: #f7f9fc;
+      --node-selected: #fff4df;
+      --node-selected-arrow: #ffe6b5;
       --warning-bg: #fff4df;
       --warning-border: #a57839;
       --warning-text: #714301;
@@ -408,7 +413,7 @@
 
     .results-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
       gap: 18px;
       align-items: start;
     }
@@ -442,9 +447,6 @@
       border: 0;
       background: transparent;
       font-size: inherit;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .parameter-table .copy-value:focus-visible { outline-offset: -2px; }
     .parameter-table .parameter-editor { padding: 0; margin: 0; }
@@ -810,7 +812,7 @@
         transform: translateY(1px);
       }
       #inputPanelBody:not([hidden]),
-      #paneDesign:not([hidden]) > :is(.design-bar, .design-footer),
+      #paneDesign:not([hidden]) .design-frame > :is(.design-bar, .design-footer),
       #paneDetails:not([hidden]) > .overview,
       .task-tab-panel:not([hidden]) > :is(.task-config-grid, .task-code-toolbar, .task-code, .task-code-empty),
       .design-side > .side-header,
@@ -818,6 +820,7 @@
         animation: content-enter var(--motion-enter) var(--motion-ease);
       }
       .filter-suggest:not([hidden]) { animation: menu-enter var(--motion-fast) var(--motion-ease); }
+      #designDialog[open] .design-frame { animation: diagram-expand 180ms var(--motion-ease); }
     }
     @keyframes content-enter {
       from { opacity: .6; transform: translateY(3px); }
@@ -826,6 +829,10 @@
     @keyframes menu-enter {
       from { opacity: .55; }
       to { opacity: 1; }
+    }
+    @keyframes diagram-expand {
+      from { opacity: .65; transform: scale(.985); }
+      to { opacity: 1; transform: none; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
@@ -862,7 +869,24 @@
       font-size: 11.5px;
     }
     .view-tab svg, .task-design-link svg { display: block; width: 15px; height: 15px; }
-    #paneDesign { border: 1px solid var(--border); background: var(--surface); }
+    .design-frame { border: 1px solid var(--border); background: var(--surface); }
+    #designDialog {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+    }
+    :root:has(#designDialog[open]) { overflow: hidden; }
+    #designDialog .design-frame { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+    #designDialog :is(.design-canvas, .design-side) { height: 100%; min-height: 0; overscroll-behavior: contain; }
     .design-bar, .design-footer {
       display: flex;
       justify-content: space-between;
@@ -870,8 +894,9 @@
       gap: 14px;
       padding: 9px 12px;
       min-width: 0;
+      background: var(--design-chrome, var(--surface));
     }
-    .design-bar { border-bottom: 1px solid var(--border); }
+    .design-bar { position: relative; z-index: 1; border-bottom: 1px solid var(--border); }
     .design-footer { border-top: 1px solid var(--border); overflow-x: auto; }
     .design-crumbs, .design-legend, .design-zoom { display: flex; align-items: center; flex: 0 0 auto; }
     .design-crumbs {
@@ -885,6 +910,7 @@
     }
     .design-search-field { flex: 0 1 210px; min-width: 120px; }
     #designSearch { min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
+    :root[data-theme="light"] #designSearch::placeholder { color: var(--text-faint); opacity: 1; }
     .design-search-field .filter-suggest { right: 0; left: auto; width: min(340px, 80vw); }
     #designSearchStatus:not(:empty) { padding: 7px 10px; color: var(--text-dim); font-size: 11.5px; }
     .design-legend { gap: 9px; white-space: nowrap; color: var(--text-dim); font-size: 11px; }
@@ -898,6 +924,8 @@
     .edge-other { color: var(--text-dim); }
     .design-zoom .btn + .btn { border-left: 0; }
     .design-zoom .btn { min-height: 30px; padding: 3px 9px; }
+    #designExpand { display: grid; place-items: center; }
+    #designExpand svg { width: 15px; height: 15px; }
     #designZoomReset { min-width: 52px; font-variant-numeric: tabular-nums; }
     .design-pan-help { flex: 0 0 auto; color: var(--text-faint); font-size: 11px; white-space: nowrap; }
     .design-wheel-help kbd {
@@ -912,7 +940,8 @@
       overflow: auto;
     }
     .design-canvas {
-      background: radial-gradient(circle, var(--border-soft) 1px, transparent 1px) 0 0 / 16px 16px var(--bg);
+      background: radial-gradient(circle, var(--canvas-grid, var(--border-soft)) 1px, transparent 1px)
+        0 0 / 16px 16px var(--canvas-bg, var(--bg));
     }
     .design-canvas.is-pannable { cursor: grab; touch-action: none; user-select: none; }
     .design-canvas.is-panning, .design-canvas.is-panning .flow-node { cursor: grabbing; }
@@ -936,30 +965,50 @@
     .choice-btn:first-child { margin-top: 0; }
     .choice-btn span { display: block; color: var(--text-dim); font-size: 11px; font-weight: 500; white-space: normal; }
     .flow-links { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+    .connections-title { margin: 0 0 8px; color: var(--text); font-size: 12px; font-weight: 700; }
+    .constraint-groups { border: 1px solid var(--border); }
+    .constraint-group + .constraint-group { border-top: 1px solid var(--border); }
+    .constraint-group-title {
+      margin: 0;
+      padding: 5px 8px;
+      color: var(--text-faint);
+      background: var(--surface-2);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .constraint-list { margin: 0; padding: 0; list-style: none; }
+    .constraint-list > li { border-top: 1px solid var(--border-soft); }
     .constraint-link {
       display: grid;
-      grid-template-columns: 34px minmax(0, 1fr);
+      grid-template-columns: 28px minmax(0, 1fr);
       width: 100%;
+      min-height: 32px;
       padding: 0;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 0;
+      background: var(--surface);
       color: var(--text);
       text-align: left;
       cursor: pointer;
+      transition: background-color var(--motion-fast) ease;
     }
-    .constraint-link:hover { border-color: var(--accent); }
+    .constraint-link:hover { background: var(--surface-2); }
+    .constraint-link:focus-visible { outline-offset: -2px; }
     .constraint-arrow {
       display: grid;
       place-items: center;
-      border-right: 1px solid var(--border);
-      font-size: 19px;
+      border-right: 1px solid var(--border-soft);
+      font-size: 16px;
       line-height: 1;
     }
-    .constraint-info { display: grid; gap: 2px; padding: 6px 8px; min-width: 0; }
-    .constraint-name { font: 11px var(--font-mono); overflow-wrap: anywhere; }
-    .constraint-outcome { font-size: 10px; }
-    .constraint-groups { padding-block: 10px; }
-    .constraint-groups + .constraint-groups { border-top: 0; padding-top: 0; }
+    .constraint-name {
+      align-self: center;
+      min-width: 0;
+      padding: 8px;
+      font: 11px var(--font-mono);
+      overflow-wrap: anywhere;
+    }
     .flow-node { cursor: pointer; }
     .flow-node:focus { outline: none; }
     .flow-node.is-disabled .node-name, .flow-node.is-disabled .node-kind { opacity: .65; }
@@ -968,14 +1017,16 @@
     .node-arrow-divider { fill: none; stroke: var(--control-border); }
     .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-box,
     .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-arrow-divider { stroke: var(--accent); }
+    :root[data-theme="light"] .flow-node[aria-expanded="true"] .node-box { fill: var(--node-selected); }
+    :root[data-theme="light"] .flow-node[aria-expanded="true"] .node-arrow { fill: var(--node-selected-arrow); }
     .node-name, .node-kind, .node-icon { font-family: var(--font-mono); }
-    .node-name { fill: var(--text); font-size: 12px; }
+    .node-name { fill: var(--text); font-size: 12px; white-space: pre; }
     .node-kind { fill: var(--text-dim); font-size: 10px; }
     .node-icon { fill: var(--accent); font-size: 10px; font-weight: 700; }
     .node-icon-script { font-size: 12px; }
     .flow-edge { fill: none; stroke: currentColor; stroke-width: 1.7; }
     .flow-edge.edge-or { stroke-dasharray: 5 4; }
-    .edge-label { fill: currentColor; stroke: var(--bg); stroke-width: 3px; paint-order: stroke; font: 10px var(--font-ui); }
+    .edge-label { fill: currentColor; stroke: var(--canvas-bg, var(--bg)); stroke-width: 3px; paint-order: stroke; font: 10px var(--font-ui); }
     .filter-field { position: relative; }
     .filter-suggest {
       position: absolute;
@@ -1012,6 +1063,7 @@
     @media (max-width: 899px) {
       .design-main { --diagram-height: clamp(280px, 56vh, 560px); grid-template-columns: minmax(0, 1fr); }
       .design-side { height: auto; border-left: 0; border-top: 1px solid var(--border); }
+      #designDialog .design-main { grid-template-rows: minmax(0, 1fr) minmax(0, min(26vh, 200px)); }
     }
     @media (max-width: 560px) {
       .design-bar { flex-wrap: wrap; gap: 8px; }
@@ -1098,36 +1150,39 @@
         <span id="designStats" class="design-stats" role="status"></span>
       </div>
       <div id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
-        <div class="design-bar">
-          <nav id="designCrumbs" class="design-crumbs" aria-label="Control flow scope"></nav>
-          <div class="filter-field design-search-field">
-            <input type="search" id="designSearch" role="combobox" aria-label="Find a task in Design" aria-autocomplete="list" aria-controls="designSuggest" aria-expanded="false" placeholder="Find a task…" autocomplete="off" spellcheck="false">
-            <div class="filter-suggest" id="designSuggest" role="listbox" aria-label="Matching diagram tasks" hidden></div>
-            <div id="designSearchStatus" class="filter-suggest" role="status" hidden></div>
+        <div class="design-frame" id="designFrame">
+          <div class="design-bar">
+            <nav id="designCrumbs" class="design-crumbs" aria-label="Control flow scope"></nav>
+            <div class="filter-field design-search-field">
+              <input type="search" id="designSearch" role="combobox" aria-label="Find a task in Design" aria-autocomplete="list" aria-controls="designSuggest" aria-expanded="false" placeholder="Find a task…" autocomplete="off" spellcheck="false">
+              <div class="filter-suggest" id="designSuggest" role="listbox" aria-label="Matching diagram tasks" hidden></div>
+              <div id="designSearchStatus" class="filter-suggest" role="status" hidden></div>
+            </div>
+            <div class="design-zoom" role="group" aria-label="Diagram view controls">
+              <button type="button" class="btn" id="designZoomOut" aria-label="Zoom out">−</button>
+              <button type="button" class="btn" id="designZoomReset" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><span id="designZoomLabel">100%</span></button>
+              <button type="button" class="btn" id="designZoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="btn" id="designZoomFit" aria-label="Fit diagram">Fit</button>
+              <button type="button" class="btn" id="designExpand" aria-label="Expand diagram" title="Expand diagram"></button>
+            </div>
           </div>
-          <div class="design-zoom" role="group" aria-label="Diagram zoom">
-            <button type="button" class="btn" id="designZoomOut" aria-label="Zoom out">−</button>
-            <button type="button" class="btn" id="designZoomReset" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><span id="designZoomLabel">100%</span></button>
-            <button type="button" class="btn" id="designZoomIn" aria-label="Zoom in">+</button>
-            <button type="button" class="btn" id="designZoomFit" aria-label="Fit diagram">Fit</button>
+          <div class="design-main">
+            <div class="design-canvas" id="designCanvas" tabindex="0" aria-label="Package control flow" aria-describedby="designWheelHelp">
+              <p id="designEmpty" class="design-message" hidden></p>
+              <svg id="designSvg" role="group" aria-label="Control flow diagram"></svg>
+            </div>
+            <aside class="design-side" id="designSide" aria-label="Task actions"></aside>
           </div>
-        </div>
-        <div class="design-main">
-          <div class="design-canvas" id="designCanvas" tabindex="0" aria-label="Package control flow" aria-describedby="designWheelHelp">
-            <p id="designEmpty" class="design-message" hidden></p>
-            <svg id="designSvg" role="group" aria-label="Control flow diagram"></svg>
+          <div class="design-footer" tabindex="0" aria-label="Diagram legend and shortcuts">
+            <div class="design-legend" aria-label="Precedence constraint legend">
+              <span><i class="edge-success"></i>Success</span>
+              <span><i class="edge-failure"></i>Failure</span>
+              <span><i class="edge-completion"></i>Completion</span>
+              <span><i class="edge-expression"></i>Expression</span>
+              <span><i class="edge-or"></i>Logical OR</span>
+            </div>
+            <span class="design-pan-help design-wheel-help" id="designWheelHelp"><span id="designPanHelp" hidden>Drag to pan · </span><kbd>Shift</kbd> + scroll sideways · <kbd>Alt</kbd> + scroll to zoom</span>
           </div>
-          <aside class="design-side" id="designSide" aria-label="Task actions"></aside>
-        </div>
-        <div class="design-footer" tabindex="0" aria-label="Diagram legend and shortcuts">
-          <div class="design-legend" aria-label="Precedence constraint legend">
-            <span><i class="edge-success"></i>Success</span>
-            <span><i class="edge-failure"></i>Failure</span>
-            <span><i class="edge-completion"></i>Completion</span>
-            <span><i class="edge-expression"></i>Expression</span>
-            <span><i class="edge-or"></i>Logical OR</span>
-          </div>
-          <span class="design-pan-help design-wheel-help" id="designWheelHelp"><span id="designPanHelp" hidden>Drag to pan · </span><kbd>Shift</kbd> + scroll sideways · <kbd>Alt</kbd> + scroll to zoom</span>
         </div>
       </div>
 
@@ -1271,6 +1326,7 @@
     </footer>
   </main>
 
+  <dialog id="designDialog" aria-label="Expanded control flow diagram"></dialog>
   <div id="jumpScrollSpace" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1348,6 +1404,7 @@
     const activeSaves = new WeakSet();
     for (const id of [
       'tabDesign', 'tabDetails', 'paneDesign', 'paneDetails', 'designCrumbs', 'designCanvas', 'designSvg',
+      'designFrame', 'designDialog', 'designExpand',
       'designEmpty', 'designSide', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
       'filterSuggest', 'designSearch', 'designSuggest', 'designSearchStatus', 'otherTaskDetails', 'jumpScrollSpace',
       'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate'
@@ -2280,6 +2337,7 @@
     let diagramZoom = 1;
     let diagramScale = 'auto';
     let diagramPan = null;
+    let inlineDiagramPageScroll = 0;
     let suppressDiagramClick = false;
 
     function actionButton(label, onClick, className = 'btn') {
@@ -2299,6 +2357,8 @@
     const BUTTON_ICONS = {
       expand: 'M2 2h12v5H2zM2 10h12v4H2zM6 4.5h4M8 2.5v4',
       collapse: 'M2 2h12v5H2zM2 10h12v4H2zM6 4.5h4',
+      fullscreen: 'M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4',
+      exitFullscreen: 'M2 6h4V2m4 0v4h4m0 4h-4v4m-4 0v-4H2',
       copy: 'M6 6h8v8H6zM3 10H2V2h8v1',
       edit: 'M2 14l.8-3.5L11 2.3l2.7 2.7-8.2 8.2L2 14zM9.7 3.7l2.6 2.6',
       done: 'M2.5 8l3.4 3.5 7.6-7.7',
@@ -2324,6 +2384,7 @@
     }
 
     function setView(tab, focus = false) {
+      if (tab !== 'design' && refs.designDialog.open) setDiagramExpanded(false, false);
       if (activeTab !== tab) refs.jumpScrollSpace.style.height = '';
       activeTab = tab;
       refs.designStats.hidden = tab !== 'design';
@@ -2341,6 +2402,31 @@
       } else {
         closeDesignSuggestions();
       }
+    }
+
+    function setDiagramExpanded(expanded, focus = true) {
+      const { designCanvas: canvas, designSvg: svg, designSide: side, designDialog: dialog, designFrame: frame } = refs;
+      if (expanded === dialog.open) return;
+      endDiagramPan();
+      closeDesignSuggestions();
+      const x = Math.min(1, (canvas.scrollLeft + canvas.clientWidth / 2) / (svg.clientWidth || 1));
+      const y = Math.min(1, (canvas.scrollTop + canvas.clientHeight / 2) / (svg.clientHeight || 1));
+      const sideTop = side.scrollTop;
+      if (expanded) {
+        inlineDiagramPageScroll = window.scrollY;
+        dialog.append(frame);
+        dialog.showModal();
+      } else {
+        refs.paneDesign.append(frame);
+        dialog.close();
+        window.scrollTo(window.scrollX, inlineDiagramPageScroll);
+      }
+      setButtonIcon(refs.designExpand, expanded ? 'exitFullscreen' : 'fullscreen',
+        expanded ? 'Exit expanded diagram' : 'Expand diagram');
+      resizeDiagram();
+      canvas.scrollTo(x * svg.clientWidth - canvas.clientWidth / 2, y * svg.clientHeight - canvas.clientHeight / 2);
+      side.scrollTop = sideTop;
+      if (focus) refs.designExpand.focus({ preventScroll: true });
     }
 
     function resizeDiagram() {
@@ -2364,6 +2450,7 @@
       canvas.classList.toggle('is-pannable', pannable);
       refs.designPanHelp.hidden = !pannable;
       for (const button of [refs.designZoomOut, refs.designZoomIn, refs.designZoomFit, refs.designZoomReset]) button.disabled = !diagramWidth;
+      refs.designExpand.disabled = !diagramWidth && !refs.designDialog.open;
     }
 
     function changeZoom(factor, pointer = null) {
@@ -2481,6 +2568,36 @@
       };
     }
 
+    function wrapDiagramName(text, width, maxLines, measure) {
+      const total = measure(text);
+      if (maxLines === 1 || total <= width) return [text];
+      const characters = Array.from(text);
+      const lineWidth = Math.max(width, total / maxLines);
+      const lines = [];
+      let start = 0;
+      while (start < characters.length && lines.length < maxLines - 1) {
+        let end = start + 1;
+        let remaining = characters.length;
+        while (end < remaining) {
+          const middle = Math.ceil((end + remaining) / 2);
+          if (measure(characters.slice(start, middle).join('')) <= lineWidth) end = middle;
+          else remaining = middle - 1;
+        }
+        // Prefer a nearby separator while still fitting identifiers with no natural break.
+        if (end < characters.length) {
+          for (let candidate = end; candidate > start + (end - start) * .7; candidate -= 1) {
+            if (!/[\s_./-]/.test(characters[candidate - 1])) continue;
+            end = candidate;
+            break;
+          }
+        }
+        lines.push(characters.slice(start, end).join(''));
+        start = end;
+      }
+      if (start < characters.length) lines.push(characters.slice(start).join(''));
+      return lines;
+    }
+
     function drawFlow(scope) {
       const svg = refs.designSvg;
       const figure = figureForScope(scope);
@@ -2496,6 +2613,9 @@
         return;
       }
       const defs = svgElement('defs');
+      const textContext = document.createElement('canvas').getContext('2d');
+      if (textContext) textContext.font = `500 12px ${getComputedStyle(svg).getPropertyValue('--font-mono')}`;
+      const measure = text => textContext?.measureText(text).width ?? Array.from(text).length * 8;
       for (const type of Object.keys(EDGE_LABELS)) {
         const marker = svgElement('marker', { id: `arrow-${type}`, class: `edge-${type}`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' });
         marker.append(svgElement('path', { d: 'M0 0 L10 5 L0 10 Z', fill: 'currentColor' }));
@@ -2527,9 +2647,24 @@
           return text.length > max ? `${text.slice(0, max - 1)}…` : text;
         };
         const compact = height < 34;
-        const titleY = compact ? height / 2 + 4 : height / 2 - 2;
         const interior = Math.max(1, Math.min(20, width / 3, height));
-        const labelX = 36;
+        const showIcon = width >= 84;
+        const labelX = showIcon ? 36 : Math.min(6, width * .1);
+        const labelWidth = Math.max(1, width - labelX - interior - Math.min(7, width * .1));
+        const lineHeight = 12;
+        const maxLines = Math.min(4, Math.max(1, Math.floor((height - 16) / lineHeight)));
+        const lines = wrapDiagramName(node.name.replace(/[\t\r\n]/g, ' '), labelWidth, maxLines, measure);
+        const titleHeight = (lines.length - 1) * lineHeight;
+        const titleY = compact ? height / 2 + 4 : height / 2 - 2 - titleHeight / 2;
+        const nameLabel = svgElement('text', { class: 'node-name' });
+        for (const [row, line] of lines.entries()) {
+          const attributes = { x: labelX, y: titleY + row * lineHeight };
+          if (measure(line) > labelWidth) {
+            attributes.textLength = labelWidth;
+            attributes.lengthAdjust = 'spacingAndGlyphs';
+          }
+          nameLabel.append(svgElement('tspan', attributes, line));
+        }
         let icon;
         if (node.task.taskType === 'sql') {
           icon = svgElement('svg', {
@@ -2555,12 +2690,12 @@
           svgElement('title', {}, `${node.name} · ${node.kind}${node.disabled ? ' · Disabled' : ''}`),
           svgElement('rect', { width, height, class: 'node-box' }),
           svgElement('rect', { x: width - interior, y: .5, width: interior - .5, height: interior - .5, class: 'node-arrow' }),
-          icon,
-          svgElement('text', { x: labelX, y: titleY, class: 'node-name' }, truncate(node.name, width - labelX - 27)),
+          nameLabel,
           svgElement('path', { d: `M${width - interior},0 V${interior} H${width}`, class: 'node-arrow-divider' }),
           svgElement('path', { d: 'M-2,-4 l4,4 -4,4', transform: `translate(${width - interior / 2} ${interior / 2})`, fill: 'none', stroke: 'var(--text-dim)', 'stroke-width': '1.4' })
         );
-        if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + 14, class: 'node-kind' }, truncate(node.disabled ? `${node.kind} · Disabled` : node.kind, width - labelX - 24, 6)));
+        if (showIcon) group.append(icon);
+        if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + titleHeight + (titleHeight ? 12 : 14), class: 'node-kind' }, truncate(node.disabled ? `${node.kind} · Disabled` : node.kind, labelWidth, 6)));
         const select = () => {
           selectFlowNode(node);
           if (selectedNode && window.matchMedia('(max-width: 899px)').matches) {
@@ -2655,32 +2790,35 @@
         else if (edge.to === node) incoming.push(edge);
       }
       if (!incoming.length && !outgoing.length) return;
-      for (const [edges, direction, heading] of [[incoming, 'incoming', 'Runs after'], [outgoing, 'outgoing', 'Then runs']]) {
+      const section = createElement('section', 'side-section');
+      const title = createElement('h4', 'connections-title', 'Connections');
+      title.id = 'designConnectionsTitle';
+      section.setAttribute('aria-labelledby', title.id);
+      const groups = createElement('div', 'constraint-groups');
+      section.append(title, groups);
+      for (const [edges, direction, heading] of [[incoming, 'incoming', 'Incoming'], [outgoing, 'outgoing', 'Outgoing']]) {
         if (!edges.length) continue;
-        const section = createElement('div', 'side-section constraint-groups');
-        section.append(createElement('strong', '', heading));
-        const list = createElement('ul', 'flow-links');
+        const group = createElement('div', 'constraint-group');
+        const list = createElement('ul', 'constraint-list');
+        group.append(createElement('h5', 'constraint-group-title', heading), list);
+        const before = direction === 'incoming';
         for (const edge of edges) {
-          const before = direction === 'incoming';
           const neighbor = before ? edge.from : edge.to;
           const outcome = EDGE_LABELS[edge.type];
           const link = actionButton('', () => focusFlowNode(neighbor, node), 'constraint-link');
           link.dataset.direction = direction;
           link.title = flowEdgeLabel(edge);
-          link.setAttribute('aria-label', `${before ? 'Before' : 'After'} · ${neighbor.name} · ${outcome}`);
+          link.setAttribute('aria-label', `${heading} · ${neighbor.name} · ${outcome}`);
           const arrow = createElement('span', `constraint-arrow edge-${edge.type}`, before ? '←' : '→');
           arrow.setAttribute('aria-hidden', 'true');
-          const info = createElement('span', 'constraint-info');
-          info.append(createElement('span', 'constraint-name', neighbor.name),
-            createElement('span', `constraint-outcome edge-${edge.type}`, outcome));
           const entry = createElement('li');
-          link.append(arrow, info);
+          link.append(arrow, createElement('span', 'constraint-name', neighbor.name));
           entry.append(link);
           list.append(entry);
         }
-        section.append(list);
-        refs.designSide.append(section);
+        groups.append(group);
       }
+      refs.designSide.append(section);
     }
 
     function appendScopeLinks(scopes, title) {
@@ -2759,7 +2897,7 @@
         );
       } else {
         canvas.scrollBy(alignDiagramAxis(left, right, view.width, .5), alignDiagramAxis(top, bottom, view.height, .42));
-        scrollPageTo(canvas, .15);
+        if (!refs.designDialog.open) scrollPageTo(canvas, .15);
       }
     }
 
@@ -3362,8 +3500,8 @@
       closeDetailsSuggestions();
       closeDesignSuggestions();
       refs.designSearch.value = '';
-      renderDesignScope(state.flow.main);
       setView('design');
+      renderDesignScope(state.flow.main);
       updateSaveButton();
       updateEditControls();
       applyFilter();
@@ -4076,6 +4214,12 @@
       diagramScale = 'fit';
       resizeDiagram();
       refs.designCanvas.scrollTo(0, 0);
+    });
+    setButtonIcon(refs.designExpand, 'fullscreen', 'Expand diagram');
+    refs.designExpand.addEventListener('click', () => setDiagramExpanded(!refs.designDialog.open));
+    refs.designDialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      setDiagramExpanded(false);
     });
     refs.designCanvas.addEventListener('pointerdown', startDiagramPan);
     refs.designCanvas.addEventListener('pointermove', moveDiagramPan);
