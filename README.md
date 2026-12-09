@@ -1,10 +1,12 @@
-<h1 align="center">DTSX Inspector</h1>
+<h1 align="center">DTSX Inspector</h1>  
 
 <p align="center">
-  <img src="./docs/images/control-flow.png" width="1000" alt="Dark-mode control flow diagram with a selected Script Task, colored precedence paths, and incoming and outgoing connections">
+  <a href="./docs/images/control-flow.png"><img src="./docs/images/control-flow.png" width="380" alt="Control flow diagram in Dark mode"></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="./docs/images/control-flow-light.png"><img src="./docs/images/control-flow-light.png" width="380" alt="The same control flow diagram in Light mode"></a>
 </p>
 
-<p align="center"><em>Control flow and task connections in a sample warehouse package.</em></p>
+<p align="center"><em>Inspect Microsoft SQL Server Integration Services packages in your browser.</em></p>
 
 ## Quick start
 
@@ -26,10 +28,10 @@
 - Use **Config** to review task settings and declared bindings. Use **Code** to view or copy embedded Script Task source and inline SQL. C# and T-SQL have syntax highlighting and line numbers.
 
 <p align="center">
-  <img src="./docs/images/task-details.png" width="1000" alt="Light-mode Details view showing an @task filter, a compact parameter table, and syntax-highlighted C# source with line numbers">
+  <a href="./docs/images/task-details-dark.png"><img src="./docs/images/task-details-dark-preview.png" width="380" alt="Dark-mode Details view with filtered parameters and syntax-highlighted C# source"></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="./docs/images/task-details.png"><img src="./docs/images/task-details-light-preview.png" width="380" alt="Light-mode Details view with the same filtered parameters and C# source"></a>
 </p>
-
-<p align="center"><em>Task-filtered parameters and embedded C# source in the light theme.</em></p>
 
 ## Edit package parameters
 
