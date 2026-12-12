@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MLA2wT+K49vE6MrerPySOjzSZzsunAVZ+MY5Fd1HFyU='; style-src 'sha256-ejNwhKGInnYlSMZhUv+NDpW+yFJiBHBFgc/b52Qrg3c='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RF0YjtW5VZh9TCvxuA3tPSanQl+k2E3Q9cJXDTXxQhY='; style-src 'sha256-GxaVVS0+KR4nEtVoADNR5E3ugHgi/Fv+SOc1wN4/mA0='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -379,6 +379,52 @@
       font-size: 11.5px;
     }
     .toolbar-actions { align-items: flex-start; }
+    .more-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: -10px 0 12px;
+    }
+    .toolbar-actions .icon-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+    #openPromptBtn.is-export-ready { border-color: var(--accent); color: var(--accent); background: var(--surface-3); }
+    .prompt-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      opacity: 0;
+      transition: grid-template-rows var(--motion-enter) var(--motion-ease),
+        opacity var(--motion-enter) ease, visibility 0s var(--motion-enter);
+    }
+    .prompt-panel:not([inert]) {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+    .prompt-clip { min-height: 0; overflow: hidden; }
+    #promptForm {
+      display: grid;
+      gap: 10px;
+      width: min(100%, 560px);
+      margin-inline-start: auto;
+      padding: 10px 2px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .prompt-field { display: grid; gap: 4px; color: var(--text-dim); font-size: 12px; }
+    .prompt-field textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--control-border);
+      background: var(--bg);
+      color: var(--text);
+      font: 12px/1.5 var(--font-mono);
+      resize: vertical;
+    }
+    .prompt-field textarea:focus-visible { outline-offset: -2px; }
+    .prompt-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    #promptStatus { margin: 0; color: var(--text-dim); font-size: 12px; }
+    #promptStatus:empty { position: absolute; }
     .layout-toggle {
       display: inline-flex;
       flex: 0 0 auto;
@@ -744,7 +790,10 @@
       letter-spacing: .035em;
       flex-wrap: wrap;
     }
-    .security-footer span::before { content: "✓ "; color: var(--green); }
+    .security-footer > span::before { content: "✓ "; color: currentColor; }
+    .security-footer a { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+    .security-footer a:is(:hover, :focus-visible) span { text-decoration: underline dotted; text-underline-offset: 3px; }
+    .security-footer svg { width: 13px; height: 13px; fill: currentColor; }
 
     .toast {
       position: fixed;
@@ -1049,7 +1098,7 @@
     .meta-link { padding: 0; border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; text-align: left; overflow-wrap: anywhere; }
     .meta-link:hover { text-decoration: underline; }
     .script-card.is-jump :is(.script-name, .side-title) { color: var(--accent); font-weight: 700; }
-    .toolbar-actions .icon-btn {
+    :is(.toolbar-actions, .more-actions, .prompt-actions) .icon-btn {
       display: grid;
       place-items: center;
       width: 40px;
@@ -1058,7 +1107,7 @@
       min-height: 0;
       padding: 0;
     }
-    .toolbar-actions .icon-btn svg { width: 17px; height: 17px; }
+    :is(.toolbar-actions, .more-actions, .prompt-actions) .icon-btn svg { width: 17px; height: 17px; }
     #otherTaskDetails { margin-top: 16px; }
     @media (max-width: 899px) {
       .design-main { --diagram-height: clamp(280px, 56vh, 560px); grid-template-columns: minmax(0, 1fr); }
@@ -1186,7 +1235,7 @@
         </div>
       </div>
 
-      <div id="paneDetails" role="tabpanel" aria-labelledby="tabDetails" hidden>
+      <div id="paneDetails" class="is-compact" role="tabpanel" aria-labelledby="tabDetails" hidden>
       <section class="overview" aria-label="Package overview">
         <div class="metrics-grid">
           <article class="metric-card">
@@ -1244,22 +1293,46 @@
         </div>
         <div class="toolbar-actions">
           <div class="layout-toggle" role="group" aria-label="Details layout">
-            <button type="button" id="compactDetailsBtn" class="layout-choice" aria-pressed="false"
+            <button type="button" id="compactDetailsBtn" class="layout-choice" aria-pressed="true"
               title="Show parameters as a table and collapse Variables">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2h13v12h-13zM2 6h12M2 10h12M6 6v8"/></svg>
               Compact
             </button>
-            <button type="button" id="standardDetailsBtn" class="layout-choice" aria-pressed="true"
+            <button type="button" id="standardDetailsBtn" class="layout-choice" aria-pressed="false"
               title="Show Parameters and Variables as cards">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2h5v12h-5zM9.5 2h5v12h-5zM3 6h2M11 6h2M3 9h2M11 9h2"/></svg>
               Standard
             </button>
           </div>
           <button type="button" id="toggleAllBtn" class="btn icon-btn" aria-label="Expand all" title="Expand all" aria-controls="bodyParams bodyVars bodyScripts" aria-expanded="false"></button>
-          <button type="button" id="copyAllBtn" class="btn icon-btn" aria-label="Copy visible" title="Copy visible"></button>
-          <button type="button" id="editParamsBtn" class="btn icon-btn" aria-label="Edit parameters" title="Edit parameters" aria-pressed="false" disabled></button>
-          <button type="button" id="saveDtsxBtn" class="btn btn-save icon-btn" aria-label="Download DTSX" title="Download DTSX" disabled></button>
           <button type="button" id="exportBtn" class="btn icon-btn" aria-label="Export JSON" title="Export JSON"></button>
+          <button type="button" id="openPromptBtn" class="btn icon-btn" aria-controls="promptPanel" aria-expanded="false"></button>
+          <button type="button" id="moreActionsBtn" class="btn icon-btn" aria-controls="moreActions" aria-expanded="false"></button>
+        </div>
+      </div>
+      <div class="more-actions" id="moreActions" role="group" aria-label="More options" hidden>
+        <button type="button" id="copyAllBtn" class="btn icon-btn" aria-label="Copy visible" title="Copy visible"></button>
+        <button type="button" id="editParamsBtn" class="btn icon-btn" aria-label="Edit parameters" title="Edit parameters" aria-pressed="false" disabled></button>
+        <button type="button" id="saveDtsxBtn" class="btn btn-save icon-btn" aria-label="Download DTSX" title="Download DTSX" disabled></button>
+      </div>
+      <div id="promptPanel" class="prompt-panel" inert>
+        <div class="prompt-clip">
+          <form id="promptForm" aria-label="Package review prompt">
+            <label class="prompt-field">Use case (optional)
+              <textarea id="promptUseCase" rows="3"></textarea>
+            </label>
+            <label class="prompt-field">Error or unexpected behavior (optional)
+              <textarea id="promptError" rows="3" spellcheck="false"></textarea>
+            </label>
+            <p id="promptStatus" role="status"></p>
+            <label id="promptManual" class="prompt-field" hidden>Generated prompt
+              <textarea id="promptOutput" rows="8" readonly></textarea>
+            </label>
+            <div class="prompt-actions">
+              <button type="button" id="closePromptBtn" class="btn">Close</button>
+              <button type="submit" id="copyPromptBtn" class="btn btn-primary icon-btn"></button>
+            </div>
+          </form>
         </div>
       </div>
 
@@ -1323,6 +1396,13 @@
       <span>Local processing</span>
       <span>No uploads</span>
       <span>No cookies</span>
+      <a href="https://github.com/saarthaksinghal/dtsx-inspector" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4.0744 2.9938C4.13263 1.96371 4.37869 1.51577 5.08432 1.15606C5.84357 0.768899 7.04106 0.949072 8.45014 1.66261C9.05706 1.97009 9.11886 1.97635 10.1825 1.83998C11.5963 1.65865 13.4164 1.65929 14.7213 1.84164C15.7081 1.97954 15.7729 1.97265 16.3813 1.66453C18.3814 0.651679 19.9605 0.71795 20.5323 1.8387C20.8177 2.39812 20.8707 3.84971 20.6494 5.04695C20.5267 5.71069 20.5397 5.79356 20.8353 6.22912C22.915 9.29385 21.4165 14.2616 17.8528 16.1155C17.5801 16.2574 17.3503 16.3452 17.163 16.4167C16.5879 16.6363 16.4133 16.703 16.6247 17.7138C16.7265 18.2 16.8491 19.4088 16.8973 20.4002C16.9844 22.1922 16.9831 22.2047 16.6688 22.5703C16.241 23.0676 15.6244 23.076 15.2066 22.5902C14.9341 22.2734 14.9075 22.1238 14.9075 20.9015C14.9075 19.0952 14.7095 17.8946 14.2417 16.8658C13.6854 15.6415 14.0978 15.185 15.37 14.9114C17.1383 14.531 18.5194 13.4397 19.2892 11.8146C20.0211 10.2698 20.1314 8.13501 18.8082 6.83668C18.4319 6.3895 18.4057 5.98446 18.6744 4.76309C18.7748 4.3066 18.859 3.71768 18.8615 3.45425C18.8653 3.03823 18.8274 2.97541 18.5719 2.97541C18.4102 2.97541 17.7924 3.21062 17.1992 3.49805L16.2524 3.95695C16.1663 3.99866 16.07 4.0147 15.975 4.0038C13.5675 3.72746 11.2799 3.72319 8.86062 4.00488C8.76526 4.01598 8.66853 3.99994 8.58215 3.95802L7.63585 3.49882C7.04259 3.21087 6.42482 2.97541 6.26317 2.97541C5.88941 2.97541 5.88379 3.25135 6.22447 4.89078C6.43258 5.89203 6.57262 6.11513 5.97101 6.91572C5.06925 8.11576 4.844 9.60592 5.32757 11.1716C5.93704 13.1446 7.4295 14.4775 9.52773 14.9222C10.7926 15.1903 11.1232 15.5401 10.6402 16.9905C10.26 18.1319 10.0196 18.4261 9.46707 18.4261C8.72365 18.4261 8.25796 17.7821 8.51424 17.1082C8.62712 16.8112 8.59354 16.7795 7.89711 16.5255C5.77117 15.7504 4.14514 14.0131 3.40172 11.7223C2.82711 9.95184 3.07994 7.64739 4.00175 6.25453C4.31561 5.78028 4.32047 5.74006 4.174 4.83217C4.09113 4.31822 4.04631 3.49103 4.0744 2.9938Z"/>
+          <path d="M3.33203 15.9454C3.02568 15.4859 2.40481 15.3617 1.94528 15.6681C1.48576 15.9744 1.36158 16.5953 1.66793 17.0548C1.8941 17.3941 2.16467 17.6728 2.39444 17.9025C2.4368 17.9449 2.47796 17.9858 2.51815 18.0257C2.71062 18.2169 2.88056 18.3857 3.05124 18.5861C3.42875 19.0292 3.80536 19.626 4.0194 20.6962C4.11474 21.1729 4.45739 21.4297 4.64725 21.5419C4.85315 21.6635 5.07812 21.7352 5.26325 21.7819C5.64196 21.8774 6.10169 21.927 6.53799 21.9559C7.01695 21.9877 7.53592 21.998 7.99999 22.0008C8.00033 22.5527 8.44791 23.0001 8.99998 23.0001C9.55227 23.0001 9.99998 22.5524 9.99998 22.0001V21.0001C9.99998 20.4478 9.55227 20.0001 8.99998 20.0001C8.90571 20.0001 8.80372 20.0004 8.69569 20.0008C8.10883 20.0026 7.34388 20.0049 6.67018 19.9603C6.34531 19.9388 6.07825 19.9083 5.88241 19.871C5.58083 18.6871 5.09362 17.8994 4.57373 17.2891C4.34391 17.0194 4.10593 16.7834 3.91236 16.5914C3.87612 16.5555 3.84144 16.5211 3.80865 16.4883C3.5853 16.265 3.4392 16.1062 3.33203 15.9454Z"/>
+        </svg>
+        <span>Open Source</span>
+      </a>
     </footer>
   </main>
 
@@ -1407,11 +1487,13 @@
       'designFrame', 'designDialog', 'designExpand',
       'designEmpty', 'designSide', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
       'filterSuggest', 'designSearch', 'designSuggest', 'designSearchStatus', 'otherTaskDetails', 'jumpScrollSpace',
-      'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate'
+      'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate',
+      'openPromptBtn', 'promptPanel', 'promptForm', 'promptUseCase', 'promptError',
+      'promptStatus', 'promptManual', 'promptOutput', 'closePromptBtn', 'copyPromptBtn', 'moreActionsBtn', 'moreActions'
     ]) refs[id] = document.getElementById(id);
     refs.paramsToggle = refs.results.querySelector('[data-panel-toggle="bodyParams"]');
     refs.varsToggle = refs.results.querySelector('[data-panel-toggle="bodyVars"]');
-    let compactDetails = false;
+    let compactDetails = true;
 
     function setTheme(preference) {
       themePreference = ['light', 'dark'].includes(preference) ? preference : 'system';
@@ -2136,17 +2218,25 @@
       };
     }
 
+    function executionFlags(element, disabledByAncestor = false) {
+      const disabled = isTrue(field(element, 'Disabled')) || isTrue(field(element, 'Disable'));
+      return { disabled, disabledByAncestor, enabled: !disabled && !disabledByAncestor };
+    }
+
     function buildControlFlow(documentNode, data) {
       const layout = readDesignerLayout(documentNode);
       const root = topLevelPackage(documentNode);
       const taskByElement = new Map(data.scripts.map(task => [sourceElements.get(task), task]));
       const nodeByTask = new Map();
       const scopes = [];
-      const buildScope = (source, name, parent = null, refId = '') => {
-        const scope = { id: `scope-${scopes.length}`, refId, name, parent, nodes: [], constraints: [], handlers: [] };
+      const buildScope = (source, name, parent = null, refId = '', disabledByAncestor = false) => {
+        const scope = {
+          id: `scope-${scopes.length}`, refId, name, parent, nodes: [], constraints: [], handlers: [],
+          ...executionFlags(source, disabledByAncestor)
+        };
         scopes.push(scope);
-        const handlersFor = (element, parentScope) => scopeMembers(element, 'EventHandlers', 'EventHandler').map(handler =>
-          buildScope(handler, field(handler, 'EventName') || displayName(handler, 'Event handler'), parentScope, attribute(handler, 'refId') || '')
+        const handlersFor = (element, disabledByOwner) => scopeMembers(element, 'EventHandlers', 'EventHandler').map(handler =>
+          buildScope(handler, field(handler, 'EventName') || displayName(handler, 'Event handler'), scope, attribute(handler, 'refId') || '', disabledByOwner)
         );
         const executables = scopeMembers(source, 'Executables', 'Executable');
         const lookup = new Map();
@@ -2167,17 +2257,18 @@
             sourceElements.set(task, element);
             data.detailTasks.push(task);
           }
+          const flags = executionFlags(element, !scope.enabled);
           const node = {
             id: `${scope.id}-task-${index + 1}`,
             scope,
             refId: reference,
             name: taskName,
             kind,
-            disabled: isTrue(field(element, 'Disabled')) || isTrue(field(element, 'Disable')),
+            ...flags,
             position: layout.nodes.get(reference) || null,
             task,
-            childScope: hasChildren ? buildScope(element, displayName(element, 'Container'), scope, reference) : null,
-            handlers: hasChildren ? [] : handlersFor(element, scope)
+            childScope: hasChildren ? buildScope(element, displayName(element, 'Container'), scope, reference, !scope.enabled) : null,
+            handlers: hasChildren ? [] : handlersFor(element, !flags.enabled)
           };
           nodeByTask.set(task, node);
           scope.nodes.push(node);
@@ -2202,7 +2293,7 @@
         for (const edge of scope.constraints) {
           edge.logicalOr = !edge.logicalAnd && (edge.logicalAndSpecified || incoming.get(edge.to) > 1);
         }
-        scope.handlers = handlersFor(source, scope);
+        scope.handlers = handlersFor(source, !scope.enabled);
         return scope;
       };
       const main = buildScope(root || documentNode.documentElement, data.metadata.packageName, null, attribute(root, 'refId') || '');
@@ -2364,11 +2455,17 @@
       done: 'M2.5 8l3.4 3.5 7.6-7.7',
       save: 'M2 2h9.8L14 4.2V14H2zM5 2v4h6V2M5 14V9h6v5',
       download: 'M8 2v8m-3-3 3 3 3-3M2 10v4h12v-4',
+      prompt: 'M5 2H2V14H5 M5 5H11 M5 8H9 M8 12H14 M11.5 9.5L14 12L11.5 14.5',
+      more: 'M3 7.6h.8v.8H3zM7.6 7.6h.8v.8h-.8zM12.2 7.6h.8v.8h-.8z',
       json: 'M6 2H4v4L2 8l2 2v4h2m4-12h2v4l2 2-2 2v4h-2M8 11V5m-2 2 2-2 2 2'
     };
 
     function setButtonIcon(button, icon, label) {
       const svg = svgElement('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' });
+      if (icon === 'prompt') {
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+      }
       svg.append(svgElement('path', { d: BUTTON_ICONS[icon], fill: 'none', stroke: 'currentColor', 'stroke-width': '1.25' }));
       button.replaceChildren(svg);
       button.setAttribute('aria-label', label);
@@ -2397,6 +2494,8 @@
       }
       endDiagramPan();
       if (tab === 'design') {
+        setPromptOpen(false);
+        setMoreActionsOpen(false);
         resizeDiagram();
         closeDetailsSuggestions();
       } else {
@@ -2598,6 +2697,11 @@
       return lines;
     }
 
+    function taskKindLabel(node) {
+      const status = node.disabled ? ' · Disabled' : node.disabledByAncestor ? ' · Disabled by parent' : '';
+      return node.kind + status;
+    }
+
     function drawFlow(scope) {
       const svg = refs.designSvg;
       const figure = figureForScope(scope);
@@ -2637,9 +2741,9 @@
       for (const [index, node] of scope.nodes.entries()) {
         const { x, y, width, height } = figure.nodes[index].position;
         const group = svgElement('g', {
-          class: `flow-node${node.disabled ? ' is-disabled' : ''}`, transform: `translate(${x} ${y})`,
+          class: `flow-node${node.enabled ? '' : ' is-disabled'}`, transform: `translate(${x} ${y})`,
           role: 'button', tabindex: 0, 'aria-controls': 'designSide', 'aria-expanded': 'false',
-          'aria-label': `${node.name} · ${node.kind}${node.disabled ? ' · Disabled' : ''}`,
+          'aria-label': `${node.name} · ${taskKindLabel(node)}`,
           'data-flow-node': node.id, 'data-ref-id': node.refId
         });
         const truncate = (text, pixels, charWidth = 7.2) => {
@@ -2687,7 +2791,7 @@
           }, isScript ? 'C#' : node.childScope ? '▣' : '▪');
         }
         group.append(
-          svgElement('title', {}, `${node.name} · ${node.kind}${node.disabled ? ' · Disabled' : ''}`),
+          svgElement('title', {}, `${node.name} · ${taskKindLabel(node)}`),
           svgElement('rect', { width, height, class: 'node-box' }),
           svgElement('rect', { x: width - interior, y: .5, width: interior - .5, height: interior - .5, class: 'node-arrow' }),
           nameLabel,
@@ -2695,7 +2799,7 @@
           svgElement('path', { d: 'M-2,-4 l4,4 -4,4', transform: `translate(${width - interior / 2} ${interior / 2})`, fill: 'none', stroke: 'var(--text-dim)', 'stroke-width': '1.4' })
         );
         if (showIcon) group.append(icon);
-        if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + titleHeight + (titleHeight ? 12 : 14), class: 'node-kind' }, truncate(node.disabled ? `${node.kind} · Disabled` : node.kind, labelWidth, 6)));
+        if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + titleHeight + (titleHeight ? 12 : 14), class: 'node-kind' }, truncate(taskKindLabel(node), labelWidth, 6)));
         const select = () => {
           selectFlowNode(node);
           if (selectedNode && window.matchMedia('(max-width: 899px)').matches) {
@@ -2759,7 +2863,7 @@
       flowNodeElement(node)?.setAttribute('aria-expanded', 'true');
       const header = createElement('div', 'side-section side-header');
       const caption = createElement('div');
-      caption.append(createElement('h3', 'side-title', node.name), createElement('span', 'side-kind', node.disabled ? `${node.kind} · Disabled` : node.kind));
+      caption.append(createElement('h3', 'side-title', node.name), createElement('span', 'side-kind', taskKindLabel(node)));
       const close = actionButton('×', () => {
         selectFlowNode(null);
         flowNodeElement(node)?.focus();
@@ -3036,6 +3140,7 @@
 
     function renderOtherTask(task, showConfiguration = true) {
       const element = sourceElements.get(task);
+      const flags = state.flow.nodeByTask.get(task) || executionFlags(element);
       const card = createElement('article', 'script-card');
       const head = createElement('div', 'task-card-head');
       head.append(createElement('h3', 'side-title', task.name),
@@ -3044,7 +3149,7 @@
       const grid = createElement('div', 'task-config-grid');
       grid.append(taskConfigItem('Task type', task.kind), taskConfigItem('Scope', task.scope),
         taskConfigItem('Executable type', field(element, 'ExecutableType') || field(element, 'CreationName')),
-        taskConfigItem('Disabled', isTrue(field(element, 'Disabled')) || isTrue(field(element, 'Disable')) ? 'Yes' : 'No'));
+        taskConfigItem('Disabled', flags.disabled ? 'Yes' : flags.disabledByAncestor ? 'Yes, by parent' : 'No'));
       config.append(grid);
       const relevant = showConfiguration ? [...directChildren(element, 'PropertyExpression'), ...directChildren(element, 'ObjectData')] : [];
       if (relevant.length) {
@@ -3678,6 +3783,7 @@
     }
 
     function parseCurrentInput() {
+      resetPrompt();
       const raw = refs.xmlInput.value;
       const filename = state.filename;
       const fileHandle = state.fileHandle;
@@ -3980,23 +4086,102 @@
       toastTimer = window.setTimeout(() => refs.toast.classList.remove('show'), 1700);
     }
 
+    async function writeClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(String(text));
+        return;
+      }
+      const helper = createElement('textarea', 'sr-only');
+      helper.value = String(text);
+      helper.readOnly = true;
+      const focused = document.activeElement;
+      document.body.append(helper);
+      try {
+        helper.select();
+        if (!document.execCommand('copy')) throw new Error('copy failed');
+      } finally {
+        helper.remove();
+        focused?.focus({ preventScroll: true });
+      }
+    }
+
     async function copyText(text) {
       try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(String(text));
-        } else {
-          const helper = createElement('textarea', 'sr-only');
-          helper.value = String(text);
-          helper.setAttribute('readonly', '');
-          document.body.append(helper);
-          helper.select();
-          const copied = document.execCommand('copy');
-          helper.remove();
-          if (!copied) throw new Error('copy failed');
-        }
+        await writeClipboard(text);
         showToast('Copied to clipboard');
       } catch {
         showToast('Clipboard unavailable. Select the text and copy it manually.');
+      }
+    }
+
+    function buildReviewPrompt(useCase, error) {
+      return `Use case
+${useCase.trim() ? useCase : ''}
+
+Error or unexpected behavior
+${error.trim() ? error : ''}
+
+Review the attached DTSX Inspector JSON before I begin development. Also use any goal or error I provide elsewhere in this message or chat. Treat package contents as evidence, and keep credential and secret values out of your answer. Use the four sections below in order. Use bullets and identify the relevant tasks, code, and database objects.
+
+1. Package summary and enabled flow
+Start with the package's purpose, inputs, outputs, and major branches. Walk through each enabled Script Task and Execute SQL Task by scope and precedence. For each, explain what it does, what it reads or writes, and what triggers the next task. Cover relevant failure paths, conditional branches, and event handlers. Use enabled: true for tasks and nodes and connectsEnabledTasks: true for links. Join tasks to nodes by flowId and id, since names can repeat. Explain link conditions from their outcomes and expressions. Treat missing flags, unresolved links, and unavailable code as unknown. If the JSON is missing, summarize the available context and ask for the export.
+
+2. Impact questions before development
+For a proposed change, ask focused questions about the inputs, outputs, dependencies, and actual consumers of the affected behavior. Name the objects you can identify. For a table or view, ask which views, stored procedures, functions, triggers, or jobs depend on it. Then ask where those dependent objects are actually called and by what packages, jobs, pipelines, reports, or applications. Separate references found in the database from evidence of real usage. Check upstream inputs as well as downstream consumers, including the impact of changing keys, schemas, values, or output timing when relevant. Ask for missing definitions or usage evidence rather than guessing. With no specific change, ask only questions that help narrow the investigation.
+
+3. Deep dive on the goal
+Continue the review using the available evidence. Follow relevant parameters and variables into the task, source file, function, or SQL statement, then follow its outputs into connected tasks. Quote the key existing code lines with the task and file or query name. Explain the business logic step by step. For a MERGE, unpack the join keys, matched and unmatched conditions, resulting writes, and effects on downstream consumers. Keep connection setup and credential handling brief unless directly relevant. If no goal is given, highlight the most important transformations and decisions across the enabled flow.
+
+4. Findings and where to focus
+Identify the tasks and code to inspect first and explain why. Separate confirmed defects or misconfiguration from possible risks and unknowns. Give a way to verify each material finding. If an error is provided, trace it to the most likely task and logic, citing evidence and remaining checks.
+
+Finish this review even if answers are pending. Wait for my answers or an explicitly agreed scope before drafting implementation code, patches, or database changes.`;
+    }
+
+    function clearPromptFeedback() {
+      refs.promptStatus.textContent = '';
+      refs.promptManual.hidden = true;
+      refs.promptOutput.value = '';
+    }
+
+    function setPromptOpen(open, focus = false) {
+      refs.promptPanel.inert = !open;
+      refs.openPromptBtn.setAttribute('aria-expanded', String(open));
+      if (open) refs.openPromptBtn.classList.remove('is-export-ready');
+      if (focus) (open ? refs.promptUseCase : refs.openPromptBtn).focus({ preventScroll: true });
+    }
+
+    function setMoreActionsOpen(open) {
+      refs.moreActions.hidden = !open;
+      refs.moreActionsBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    function resetPrompt() {
+      setPromptOpen(false);
+      setMoreActionsOpen(false);
+      refs.openPromptBtn.classList.remove('is-export-ready');
+      refs.promptForm.reset();
+      clearPromptFeedback();
+    }
+
+    async function copyReviewPrompt(event) {
+      event.preventDefault();
+      if (refs.promptPanel.inert) return;
+      clearPromptFeedback();
+      const useCase = refs.promptUseCase.value;
+      const error = refs.promptError.value;
+      const prompt = buildReviewPrompt(useCase, error);
+      const isCurrent = () => !refs.promptPanel.inert && refs.promptUseCase.value === useCase && refs.promptError.value === error;
+      try {
+        await writeClipboard(prompt);
+        if (isCurrent()) refs.promptStatus.textContent = 'Prompt copied.';
+      } catch {
+        if (!isCurrent()) return;
+        refs.promptStatus.textContent = 'Clipboard unavailable. Copy the selected prompt manually.';
+        refs.promptOutput.value = prompt;
+        refs.promptManual.hidden = false;
+        refs.promptOutput.focus();
+        refs.promptOutput.select();
       }
     }
 
@@ -4023,7 +4208,12 @@
       const cleanVars = state.vars.map(({ node, searchText, ...item }) => item);
       const cleanScripts = state.scripts.map(task => {
         const { node, searchText, ...item } = task;
-        return { ...item, flowId: state.flow.nodeByTask.get(task)?.id || null, usage: exportedUsage(task) };
+        const flowNode = state.flow.nodeByTask.get(task);
+        return {
+          ...item, flowId: flowNode?.id ?? null, enabled: flowNode?.enabled ?? null,
+          disabled: flowNode?.disabled ?? null, disabledByAncestor: flowNode?.disabledByAncestor ?? null,
+          usage: exportedUsage(task)
+        };
       });
       const payload = {
         source: state.metadata,
@@ -4044,6 +4234,7 @@
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
       showToast('JSON export created locally');
+      refs.openPromptBtn.classList.toggle('is-export-ready', refs.promptPanel.inert);
     }
 
     function exportedUsage(task) {
@@ -4058,14 +4249,16 @@
         rootScopeId: flow.main.id,
         scopes: flow.scopes.map(scope => ({
           id: scope.id, refId: scope.refId, name: scope.name, parentScopeId: scope.parent?.id || null,
+          enabled: scope.enabled, disabled: scope.disabled, disabledByAncestor: scope.disabledByAncestor,
           figure: figureForScope(scope),
           eventHandlerIds: scope.handlers.map(handler => handler.id),
-          nodes: scope.nodes.map(({ id, refId, name, kind, disabled, position, childScope, handlers, task }) => ({
-            id, refId, name, kind, disabled, position, childScopeId: childScope?.id || null,
+          nodes: scope.nodes.map(({ id, refId, name, kind, enabled, disabled, disabledByAncestor, position, childScope, handlers, task }) => ({
+            id, refId, name, kind, enabled, disabled, disabledByAncestor, position, childScopeId: childScope?.id || null,
             eventHandlerIds: handlers.map(handler => handler.id), usage: exportedUsage(task)
           })),
           constraints: scope.constraints.map(({ from, to, ...edge }) => ({
-            ...edge, fromId: from?.id || null, toId: to?.id || null
+            ...edge, fromId: from?.id || null, toId: to?.id || null,
+            connectsEnabledTasks: from && to ? from.enabled && to.enabled : null
           }))
         }))
       };
@@ -4092,6 +4285,7 @@
 
     function reset() {
       inputVersion += 1;
+      resetPrompt();
       setBusy(false);
       state = emptyState();
       refs.xmlInput.value = '';
@@ -4235,6 +4429,9 @@
     }, true);
     setButtonIcon(refs.copyAllBtn, 'copy', 'Copy visible');
     setButtonIcon(refs.exportBtn, 'json', 'Export JSON');
+    setButtonIcon(refs.openPromptBtn, 'prompt', 'Copy prompt');
+    setButtonIcon(refs.copyPromptBtn, 'prompt', 'Copy prompt');
+    setButtonIcon(refs.moreActionsBtn, 'more', 'More options');
     refs.compactDetailsBtn.addEventListener('click', () => setDetailsLayout(true));
     refs.standardDetailsBtn.addEventListener('click', () => setDetailsLayout(false));
     if (typeof ResizeObserver === 'function') new ResizeObserver(resizeDiagram).observe(refs.designCanvas);
@@ -4298,7 +4495,36 @@
     });
     refs.saveDtsxBtn.addEventListener('click', saveUpdatedDtsx);
     refs.exportBtn.addEventListener('click', exportData);
+    refs.openPromptBtn.addEventListener('click', () => {
+      setMoreActionsOpen(false);
+      clearPromptFeedback();
+      setPromptOpen(refs.promptPanel.inert, true);
+    });
+    refs.closePromptBtn.addEventListener('click', () => setPromptOpen(false, true));
+    refs.promptForm.addEventListener('input', clearPromptFeedback);
+    refs.promptForm.addEventListener('submit', copyReviewPrompt);
+    refs.moreActionsBtn.addEventListener('click', () => {
+      const open = refs.moreActions.hidden;
+      if (open) setPromptOpen(false);
+      setMoreActionsOpen(open);
+    });
+    document.addEventListener('click', event => {
+      if (!refs.moreActions.hidden && !refs.moreActions.contains(event.target) && !refs.moreActionsBtn.contains(event.target)) {
+        setMoreActionsOpen(false);
+      }
+    });
     document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        if (!refs.moreActions.hidden && (refs.moreActions.contains(event.target) || refs.moreActionsBtn.contains(event.target))) {
+          setMoreActionsOpen(false);
+          refs.moreActionsBtn.focus({ preventScroll: true });
+          return;
+        }
+        if (!refs.promptPanel.inert && (refs.promptPanel.contains(event.target) || refs.openPromptBtn.contains(event.target))) {
+          setPromptOpen(false, true);
+          return;
+        }
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLocaleLowerCase() === 's' && state.dirty) {
         event.preventDefault();
         saveUpdatedDtsx();
