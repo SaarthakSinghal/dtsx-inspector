@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F7Kgv+/vO5KZ3c9rMPS9NK6Z1QdJ0vorKXxYe418HOs='; style-src 'sha256-ejNwhKGInnYlSMZhUv+NDpW+yFJiBHBFgc/b52Qrg3c='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MLA2wT+K49vE6MrerPySOjzSZzsunAVZ+MY5Fd1HFyU='; style-src 'sha256-ejNwhKGInnYlSMZhUv+NDpW+yFJiBHBFgc/b52Qrg3c='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -2796,7 +2796,7 @@
       section.setAttribute('aria-labelledby', title.id);
       const groups = createElement('div', 'constraint-groups');
       section.append(title, groups);
-      for (const [edges, direction, heading] of [[incoming, 'incoming', 'Incoming'], [outgoing, 'outgoing', 'Outgoing']]) {
+      for (const [edges, direction, heading] of [[incoming, 'incoming', 'Previous'], [outgoing, 'outgoing', 'Next']]) {
         if (!edges.length) continue;
         const group = createElement('div', 'constraint-group');
         const list = createElement('ul', 'constraint-list');

@@ -1,4 +1,8 @@
-<h1 align="center">DTSX Inspector</h1>  
+<h1 align="center">DTSX Inspector</h1>
+
+<p align="center">
+  Inspect Microsoft SQL Server Integration Services packages in your browser.
+</p>
 
 <p align="center">
   <a href="./docs/images/control-flow.png"><img src="./docs/images/control-flow.png" width="380" alt="Control flow diagram in Dark mode"></a>
@@ -6,7 +10,7 @@
   <a href="./docs/images/control-flow-light.png"><img src="./docs/images/control-flow-light.png" width="380" alt="The same control flow diagram in Light mode"></a>
 </p>
 
-<p align="center"><em>Inspect Microsoft SQL Server Integration Services packages in your browser.</em></p>
+<p align="center"><em>The same warehouse control flow in Dark and Light themes. Select either image to view it full size.</em></p>
 
 ## Quick start
 
@@ -17,7 +21,7 @@
 
 ## Design
 
-- Search for a task by name, or select it on the diagram. The sidebar links to its parameter and variable usage, its configuration or code, and its incoming and outgoing connections.
+- Search for a task by name, or select it on the diagram. The sidebar links to its parameter and variable usage, its configuration or code, and its **Previous** and **Next** connections.
 - Browse containers and event handlers. The diagram uses positions and connector paths saved by the SSIS designer when available.
 - Drag to pan, use <kbd>Shift</kbd> + scroll to pan sideways, or use <kbd>Alt</kbd> + scroll to zoom. Select **Fit** to see the whole diagram or **Expand diagram** to fill the browser tab. Press <kbd>Esc</kbd> to return.
 
@@ -28,10 +32,12 @@
 - Use **Config** to review task settings and declared bindings. Use **Code** to view or copy embedded Script Task source and inline SQL. C# and T-SQL have syntax highlighting and line numbers.
 
 <p align="center">
-  <a href="./docs/images/task-details-dark-preview.png"><img src="./docs/images/task-details-dark-preview.png" width="380" alt="Dark-mode Details view with filtered parameters and syntax-highlighted C# source"></a>
+  <a href="./docs/images/task-details-dark.png"><img src="./docs/images/task-details-dark-preview.png" width="380" alt="Dark-mode Details view with filtered parameters and syntax-highlighted C# source"></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="./docs/images/task-details-light-preview.png"><img src="./docs/images/task-details-light-preview.png" width="380" alt="Light-mode Details view with the same filtered parameters and C# source"></a>
+  <a href="./docs/images/task-details.png"><img src="./docs/images/task-details-light-preview.png" width="380" alt="Light-mode Details view with the same filtered parameters and C# source"></a>
 </p>
+
+<p align="center"><em>Task-filtered parameters and embedded C# source in Dark and Light themes.</em></p>
 
 ## Edit package parameters
 
