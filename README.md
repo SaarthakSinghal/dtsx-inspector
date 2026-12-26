@@ -19,6 +19,16 @@
 3. To inspect pasted XML, choose **Parse** or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (<kbd>Cmd</kbd> + <kbd>Enter</kbd> on macOS).
 4. Open **Design** to explore control flow or **Details** to inspect values, bindings, and code. Use **System**, **Light**, or **Dark** to switch themes.
 
+## Save and use project folders
+
+1. Open the arrow beside **Load file** and choose **Add folder**. Select a project folder and grant read access when prompted. You can save up to 20 folders.
+2. Select **Load file** to choose a package from the most recently added folder. To open a different folder once, select it from the dropdown. To make it the default, add it again.
+3. Select **×** to forget a folder. The menu stays open and the next most recently added folder becomes the default. The reset icon removes all saved folders. **Clear** resets the package and keeps your saved folders.
+
+The menu shows each folder’s name and any parent path the browser can resolve from other saved folders. Hover over a location to see the full available path. Chrome and Edge do not expose the absolute Windows path.
+
+If the browser blocks access to Documents or Downloads, choose a project subfolder inside it. If a saved location is unavailable, select **Load file** again to use the standard file picker. The browser chooses its starting folder.
+
 ## Design
 
 - Search for a task by name, or select it on the diagram. The sidebar links to its parameter and variable usage, its configuration or code, and its **Previous** and **Next** connections.
@@ -64,7 +74,7 @@ Editing supports string, numeric and Boolean values in complete, unsigned, unenc
 - The **Copy prompt** icon reveals optional fields below the toolbar and is highlighted after JSON export. Add a use case, an error, or leave both blank for a general review. Paste the prompt and attach the JSON separately.
 - For enabled-flow analysis, filter tasks and control flow nodes to `enabled: true`. The `disabled` flag records the item's own setting, while `disabledByAncestor` identifies tasks under a disabled container or event handler. A constraint with `connectsEnabledTasks: true` links two enabled tasks. These flags describe package configuration. Precedence outcomes and expressions still determine what runs.
 - Package processing and export happen in the browser. The inspector makes no network requests and uses no uploads, analytics, cookies, or external dependencies.
-- The theme preference is saved locally. Package contents and file handles are kept in memory for the current session. The browser may remember the last folder used by its file picker.
+- The theme preference is saved locally. Package contents and individual file handles stay in memory for the current session. The inspector stores optional read-only folder handles in IndexedDB in the order you added them. If storage is unavailable, locations last for the current session.
 
 ## Supported inputs
 
