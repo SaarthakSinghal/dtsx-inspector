@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0OrvOGQ/fCHO/KzZNlgpODg8JfkLFfQIK/YOaZEs63g='; style-src 'sha256-+DDjsZnfKMjIbvGP+PQJ1LEPaUp87FtYcGVkxcoZQmU='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b3+qhIsCQziMswRRGMv66aAsaDxA+NPlQx+P7eBRND8='; style-src 'sha256-EIOa5lTSf9B/aPL+dwoOXHlmxBN9yXuCr97qksJ0FoY='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -183,6 +183,51 @@
     }
     .input-actions,
     .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .input-actions { align-items: center; justify-content: center; }
+    .input-actions .btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; min-height: 40px; box-sizing: border-box; line-height: 1.15; gap: 6px; white-space: nowrap; text-align: center; }
+    .input-actions .toolbar-arrow { display: block; flex: 0 0 12px; width: 12px; height: 12px; }
+    #parseBtn { min-width: 74px; }
+    #hideInputBtn[aria-expanded="true"] .toolbar-arrow { transform: rotate(180deg); }
+    .file-actions { display: flex; align-items: stretch; position: relative; min-width: 0; }
+    #locationToggle { border-left: 0; flex: 0 0 32px; width: 32px; min-width: 32px; padding-inline: 0; color: var(--accent); }
+    #locationToggle[aria-expanded="true"] { color: var(--accent); }
+    #locationMenu {
+      position: absolute; z-index: 8; top: calc(100% + 5px); left: 0;
+      width: min(326px, 82vw); max-height: min(450px, 65vh); overflow: auto;
+      border: 1px solid var(--control-border); background: var(--surface);
+      box-shadow: 0 8px 22px #0003;
+    }
+    .location-heading { padding: 10px 12px 4px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+    .location-row { display: flex; align-items: stretch; }
+    .location-row + .location-row { border-top: 1px solid var(--border-soft); }
+    .location-row button, #addLocation, #resetLocations {
+      background: transparent; color: var(--text); border: 0; text-align: left;
+      font-size: 12.5px; padding: 9px 12px; cursor: pointer;
+    }
+    .location-row .location-choice { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 10px 12px; }
+    .location-icon { flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent); }
+    .location-label { display: grid; min-width: 0; gap: 3px; }
+    .location-name, .location-parent { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .location-name { font-weight: 600; }
+    .location-parent { font: 11px var(--font-mono); color: var(--text-dim); }
+    .location-row .remove-location:hover:not(:disabled) { color: var(--red); }
+    #addLocation { display: flex; align-items: center; gap: 9px; }
+    #addLocation svg { width: 16px; height: 16px; }
+    .location-row .remove-location { display: grid; place-items: center; flex: 0 0 40px; color: var(--text-faint); padding: 5px; border-left: 1px solid var(--border); }
+    .location-row .remove-location svg { width: 13px; height: 13px; }
+    .location-row button:hover:not(:disabled), #addLocation:hover:not(:disabled), #resetLocations:hover:not(:disabled) { background: var(--surface-3); }
+    .location-row button:disabled, #addLocation:disabled, #resetLocations:disabled { opacity: .55; cursor: default; }
+    .location-add-row { display: flex; align-items: stretch; border-top: 1px solid var(--border); }
+    #locationMenu > .location-add-row:first-child, #customLocationSection[hidden] + .location-add-row { border-top: 0; }
+    #addLocation { flex: 1; min-width: 0; color: var(--accent); }
+    #resetLocations { display: grid; place-items: center; flex: 0 0 40px; padding: 8px; color: var(--text-dim); border-left: 1px solid var(--border); }
+    #resetLocations svg { display: block; width: 17px; height: 17px; }
+    #resetLocations:hover:not(:disabled) { color: var(--accent); }
+    @media (max-width: 560px) {
+      .file-actions { flex: 1 1 auto; }
+      .input-actions #locationToggle { flex: 0 0 auto; }
+    }
 
     #xmlInput {
       display: block;
@@ -1258,10 +1303,31 @@
         <label class="input-label" id="inputHeading" for="xmlInput">Package XML</label>
         <div class="input-actions">
           <input type="file" id="fileInput" accept=".dtsx,.xml,.txt,application/xml,text/xml,text/plain" hidden>
-          <button type="button" id="loadFileBtn" class="btn">Load file</button>
+          <div class="file-actions">
+            <button type="button" id="loadFileBtn" class="btn">Load file</button>
+            <button type="button" id="locationToggle" class="btn" aria-label="Choose file location" title="Choose file location" aria-controls="locationMenu" aria-expanded="false"><svg class="toolbar-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4h7L6 8.5z" fill="currentColor"/></svg></button>
+            <div id="locationMenu" role="group" aria-label="File locations" hidden>
+              <div id="customLocationSection" hidden>
+                <div class="location-heading" id="customLocationsHeading">Custom locations</div>
+                <div id="customLocations" role="group" aria-labelledby="customLocationsHeading"></div>
+              </div>
+              <div class="location-add-row">
+                <button type="button" id="addLocation">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>
+                  Add folder
+                </button>
+                <button type="button" id="resetLocations" aria-label="Reset locations" title="Reset locations">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
           <button type="button" id="clearBtn" class="btn">Clear</button>
-          <button type="button" id="parseBtn" class="btn btn-primary">Parse ▸</button>
-          <button type="button" id="hideInputBtn" class="btn btn-input-toggle" aria-controls="inputPanelBody" aria-expanded="true" aria-label="Hide package input" title="Hide package input">Hide input ↑</button>
+          <button type="button" id="parseBtn" class="btn btn-primary"><span id="parseButtonText">Parse</span><svg id="parseButtonArrow" class="toolbar-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 2.5v7L9 6z" fill="currentColor"/></svg></button>
+          <button type="button" id="hideInputBtn" class="btn btn-input-toggle" aria-controls="inputPanelBody" aria-expanded="true" aria-label="Hide package input" title="Hide package input"><span id="hideInputText">Hide input</span><svg class="toolbar-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2v8M2.7 6.7 6 10l3.3-3.3"/></svg></button>
         </div>
       </div>
       <div id="inputPanelBody">
@@ -1592,6 +1658,9 @@
     let filterFrame = 0;
     let inputVersion = 0;
     let filePickerInProgress = false;
+    let parsingBusy = false;
+    let standardPickerOperation = null;
+    let packageEditVersion = 0;
     let useStandardFilePicker = false;
     const THEME_KEY = 'dtsx-inspector.theme';
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1605,6 +1674,7 @@
     const pendingCodeViews = new WeakMap();
     const activeSaves = new WeakSet();
     for (const id of [
+      'locationToggle', 'locationMenu', 'customLocationSection', 'customLocations', 'addLocation', 'resetLocations', 'parseButtonText', 'parseButtonArrow', 'hideInputText',
       'tabDesign', 'tabDetails', 'paneDesign', 'paneDetails', 'designCrumbs', 'designCanvas', 'designSvg',
       'designFrame', 'designDialog', 'designExpand',
       'designEmpty', 'designSide', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
@@ -4206,18 +4276,27 @@
       refs.statusLine.className = `status-line${type ? ` status-${type}` : ''}`;
     }
 
-    function setBusy(busy) {
+    function refreshFileControls() {
+      const busy = parsingBusy || filePickerInProgress;
       refs.parseBtn.disabled = busy;
       refs.loadFileBtn.disabled = busy;
-      refs.parseBtn.textContent = busy ? 'Parsing…' : 'Parse ▸';
+      refs.locationToggle.disabled = busy;
+      if (busy) setLocationMenu(false);
+      refs.parseButtonText.textContent = parsingBusy ? 'Parsing…' : 'Parse';
+      refs.parseButtonArrow.hidden = parsingBusy;
     }
 
-    function parseCurrentInput(loadedXml, nonUtf8 = state.nonUtf8) {
+    function setBusy(busy) {
+      parsingBusy = busy;
+      refreshFileControls();
+    }
+
+    function parseCurrentInput(loadedXml, nonUtf8 = state.nonUtf8, fileContext = null) {
       resetPrompt();
       const raw = typeof loadedXml === 'string' ? loadedXml : state.rawXml || refs.xmlInput.value;
-      const filename = state.filename;
-      const fileHandle = state.fileHandle;
-      const fileContents = state.fileContents;
+      const filename = fileContext ? fileContext.file.name : state.filename;
+      const fileHandle = fileContext ? (/\.(dtsx|xml)$/i.test(filename) ? fileContext.handle : null) : state.fileHandle;
+      const fileContents = fileContext ? (fileHandle ? raw : '') : state.fileContents;
       const version = ++inputVersion;
       setBusy(true);
       setStatus('Parsing package locally…');
@@ -4226,15 +4305,27 @@
           resolve(false);
           return;
         }
+        let committed = false;
         try {
+          if (fileContext && (fileContext.editVersion !== packageEditVersion || activeSaves.has(state))) {
+            fileStatus('The current package changed while the file was opening. Review or save your edits, then try again.', 'warn');
+            resolve(false);
+            return;
+          }
           const documentNode = parseXml(raw);
-          state = extractData(documentNode, filename);
+          const parsed = extractData(documentNode, filename);
+          state = parsed;
+          committed = true;
           state.rawXml = raw;
           state.nonUtf8 = nonUtf8;
           state.fileHandle = fileHandle;
           state.fileContents = fileContents;
           state.dirty = false;
           state.editMode = false;
+          if (fileContext) {
+            refs.xmlInput.value = raw;
+            refs.sourceLine.textContent = `${filename} · ${formatBytes(fileContext.file.size)}${fileHandle ? ' · Editable' : ''}`;
+          }
           refs.filterInput.value = '';
           renderInitial();
           const total = state.params.length + state.vars.length + state.scripts.length;
@@ -4244,10 +4335,12 @@
           setStatus(message, total || state.flow.main.nodes.length ? 'ok' : 'warn');
           resolve(true);
         } catch (error) {
-          refs.results.hidden = true;
-          refs.emptyState.hidden = false;
-          refs.emptyMessage.textContent = 'No current results. Correct the XML error above and parse again.';
-          setStatus(error instanceof InspectorError ? error.message : 'The package could not be inspected because of an unexpected browser parsing error.', 'error');
+          if (!fileContext || committed) {
+            refs.results.hidden = true;
+            refs.emptyState.hidden = false;
+            refs.emptyMessage.textContent = 'No current results. Correct the XML error above and parse again.';
+          }
+          fileStatus(error instanceof InspectorError ? error.message : 'The package could not be inspected because of an unexpected browser parsing error.', 'error');
           resolve(false);
         } finally {
           setBusy(false);
@@ -4269,17 +4362,21 @@
       return { raw: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes), nonUtf8: false };
     }
 
-    async function loadFile(file, fileHandle = null) {
+    async function loadFile(file, fileHandle = null, operation = null) {
       if (!file) return false;
       if (!extensionAllowed(file.name)) {
-        setStatus('Choose a .dtsx, .xml, or .txt file containing SSIS XML.', 'error');
+        fileStatus('Choose a .dtsx, .xml, or .txt file containing SSIS XML.', 'error');
         return false;
       }
       if (file.size > MAX_FILE_BYTES) {
-        setStatus(`“${file.name}” is larger than the 15 MB safety limit.`, 'error');
+        fileStatus(`“${file.name}” is larger than the 15 MB safety limit.`, 'error');
         return false;
       }
       const version = ++inputVersion;
+      const fileContext = {
+        file, handle: fileHandle,
+        editVersion: operation?.editVersion ?? packageEditVersion
+      };
       setBusy(true);
       let raw, nonUtf8;
       try {
@@ -4287,18 +4384,12 @@
       } catch {
         if (version === inputVersion) {
           setBusy(false);
-          setStatus('The browser could not read this file. Check that it is accessible and try again.', 'error');
+          fileStatus('The browser could not read this file. Check that it is accessible and try again.', 'error');
         }
         return false;
       }
       if (version !== inputVersion) return false;
-      state.filename = file.name;
-      state.fileHandle = /\.(dtsx|xml)$/i.test(file.name) ? fileHandle : null;
-      state.dirty = false;
-      refs.sourceLine.textContent = `${file.name} · ${formatBytes(file.size)}${state.fileHandle ? ' · Editable' : ''}`;
-      refs.xmlInput.value = raw;
-      state.fileContents = state.fileHandle ? raw : '';
-      return parseCurrentInput(raw, nonUtf8);
+      return parseCurrentInput(raw, nonUtf8, fileContext);
     }
 
     function formatBytes(bytes) {
@@ -4307,47 +4398,333 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
-    async function loadFileButtonClick() {
-      if (filePickerInProgress) return;
-      const version = ++inputVersion;
-      if (useStandardFilePicker || typeof window.showOpenFilePicker !== 'function') {
-        refs.fileInput.click();
+    // Folder locations contain display names and directory handles, never file contents or absolute paths.
+    const LOCATION_DB = 'dtsx-inspector-folders';
+    const LOCATION_STORE = 'settings';
+    const LOCATION_KEY = 'locations';
+    const MAX_CUSTOM_LOCATIONS = 20;
+    let customLocations = [];
+    let relativeLocationPaths = new Map();
+    let locationGeneration = 0;
+    let locationQueue = Promise.resolve();
+    let locationDatabase = null;
+    let locationsReady = false;
+    let locationStorageUnavailable = false;
+
+    function fileStatus(message, type = 'warn') {
+      setInputHidden(false);
+      setStatus(message, type);
+    }
+
+    function usableLocationHandle(handle) {
+      return handle?.kind === 'directory' && typeof handle.name === 'string' &&
+        handle.name.length > 0 && !/[\\/]/.test(handle.name) &&
+        typeof handle.getDirectoryHandle === 'function';
+    }
+
+    function setLocationMenu(open) {
+      refs.locationMenu.hidden = !open;
+      refs.locationToggle.setAttribute('aria-expanded', String(open));
+    }
+
+    // Directory handles expose their own name, not an absolute path. Resolve only relative
+    // to other saved directory handles, without enumerating directories or requesting permission.
+    async function refreshRelativeLocationPaths() {
+      const locations = customLocations.slice();
+      const paths = new Map();
+      await Promise.all(locations.map(async child => {
+        let best = null;
+        for (const parent of locations) {
+          if (parent === child || typeof parent.handle.resolve !== 'function') continue;
+          try {
+            const segments = await parent.handle.resolve(child.handle);
+            if (!Array.isArray(segments) || !segments.length ||
+                segments[segments.length - 1] !== child.name ||
+                segments.some(segment => typeof segment !== 'string' || !segment || segment === '.' || segment === '..' || /[\\/]/.test(segment))) continue;
+            const parts = [parent.name, ...segments];
+            if (!best || parts.length > best.length) best = parts;
+          } catch { /* A restricted or missing handle remains labeled by its own name. */ }
+        }
+        if (best) paths.set(child, best);
+      }));
+      relativeLocationPaths = paths;
+    }
+
+    function renderLocations() {
+      const native = typeof window.showOpenFilePicker === 'function';
+      const rows = customLocations.map((location, index) => {
+        const row = createElement('div', 'location-row');
+        const parts = relativeLocationPaths.get(location) || [location.name];
+        const label = parts.join('/');
+        const choose = actionButton('', () => {
+          setLocationMenu(false);
+          refs.locationToggle.focus({ preventScroll: true });
+          loadFileButtonClick(location);
+        }, 'location-choice');
+        const icon = svgElement('svg', { class: 'location-icon', viewBox: '0 0 20 20', 'aria-hidden': 'true', focusable: 'false' });
+        icon.append(svgElement('path', { d: 'M2 4h6l2 2h8v10H2zM2 8h16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linejoin': 'round' }));
+        const caption = createElement('span', 'location-label');
+        caption.append(createElement('span', 'location-name', location.name));
+        if (parts.length > 1) {
+          const parent = parts.slice(0, -1);
+          const path = parent.length > 3 ? ['…', ...parent.slice(-3)] : parent;
+          caption.append(createElement('span', 'location-parent', path.join('/') + '/'));
+        }
+        choose.append(icon, caption);
+        choose.title = label;
+        choose.setAttribute('aria-label', 'Open ' + label + (index === 0 ? ' · Load file default' : ''));
+        choose.disabled = !native;
+        const remove = actionButton('', () => {
+          removeLocation(location);
+          refs.addLocation.focus({ preventScroll: true });
+        }, 'remove-location');
+        remove.append(svgElement('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' }));
+        remove.firstChild.append(svgElement('path', { d: 'M4 4l8 8M12 4l-8 8', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round' }));
+        remove.setAttribute('aria-label', 'Remove ' + label);
+        remove.title = 'Remove ' + label + ' from locations';
+        row.append(choose, remove);
+        return row;
+      });
+      refs.customLocations.replaceChildren(...rows);
+      refs.customLocationSection.hidden = !customLocations.length;
+      refs.loadFileBtn.title = native && customLocations.length && !useStandardFilePicker
+        ? 'Load file from ' + customLocations[0].name : 'Load file';
+      refs.addLocation.disabled = !locationsReady || typeof window.showDirectoryPicker !== 'function';
+      refs.resetLocations.disabled = !locationsReady;
+    }
+
+    function openLocationDatabase() {
+      if (locationDatabase) return locationDatabase;
+      locationDatabase = new Promise(resolve => {
+        let request;
+        let settled = false;
+        const finish = db => {
+          if (settled) { db?.close(); return; }
+          settled = true;
+          resolve(db);
+        };
+        try {
+          request = window.indexedDB.open(LOCATION_DB, 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(LOCATION_STORE)) {
+              request.result.createObjectStore(LOCATION_STORE);
+            }
+          };
+          request.onerror = request.onblocked = () => finish(null);
+          request.onsuccess = () => {
+            const db = request.result;
+            db.onversionchange = () => { db.close(); locationDatabase = null; };
+            finish(db);
+          };
+        } catch { finish(null); }
+      });
+      locationDatabase = locationDatabase.then(db => {
+        if (!db) locationDatabase = null;
+        return db;
+      });
+      return locationDatabase;
+    }
+
+    function locationTransaction(db, mode, action) {
+      return new Promise((resolve, reject) => {
+        let transaction, request;
+        try {
+          transaction = db.transaction(LOCATION_STORE, mode);
+          transaction.oncomplete = () => resolve(request.result);
+          transaction.onabort = () => reject(transaction.error || new Error('Location transaction aborted'));
+          request = action(transaction.objectStore(LOCATION_STORE));
+        } catch (error) {
+          try { transaction?.abort(); } catch {}
+          reject(error);
+        }
+      });
+    }
+
+    function queueLocation(action) {
+      locationQueue = locationQueue.then(action, action).catch(() => {});
+      return locationQueue;
+    }
+
+    function validLocations(entries) {
+      if (!Array.isArray(entries)) return [];
+      return entries.filter(entry => usableLocationHandle(entry?.handle)
+        && entry.name === entry.handle.name)
+        .slice(0, MAX_CUSTOM_LOCATIONS).map(entry => ({ name: entry.name, handle: entry.handle }));
+    }
+
+    function restoreLocations() {
+      renderLocations();
+      return queueLocation(async () => {
+        try {
+          const db = await openLocationDatabase();
+          if (!db) throw new Error('No location storage');
+          const record = await locationTransaction(db, 'readonly', store => store.get(LOCATION_KEY));
+          // Keep the explicitly saved folder handles; discard obsolete file-based history.
+          customLocations = validLocations(record?.custom ?? record?.folders);
+          if (record && (Object.hasOwn(record, 'recent') || Object.hasOwn(record, 'folders') || (Array.isArray(record.custom) && record.custom.some(entry => entry && (Object.hasOwn(entry, 'label') || Object.hasOwn(entry, 'addedAt') || Object.hasOwn(entry, 'lastUsed')))))) {
+            await locationTransaction(db, 'readwrite', store => store.put({ custom: customLocations }, LOCATION_KEY));
+          }
+          locationStorageUnavailable = false;
+        } catch {
+          locationStorageUnavailable = true;
+        } finally {
+          locationsReady = true;
+          renderLocations();
+          await refreshRelativeLocationPaths();
+          renderLocations();
+        }
+      });
+    }
+
+    async function persistLocations(version = inputVersion, reportFailure = true) {
+      try {
+        const db = await openLocationDatabase();
+        if (!db) throw new Error('No location storage');
+        const record = { custom: customLocations };
+        await locationTransaction(db, 'readwrite', store => store.put(record, LOCATION_KEY));
+        locationStorageUnavailable = false;
+      } catch {
+        locationStorageUnavailable = true;
+        if (reportFailure && version === inputVersion) fileStatus('Location changes are available for this session only; browser storage could not save them.');
+      } finally {
+        renderLocations();
+      }
+    }
+
+    async function sameLocationHandle(a, b) {
+      if (a === b) return true;
+      try { return typeof a.isSameEntry === 'function' && await a.isSameEntry(b); }
+      catch { return false; }
+    }
+
+    function removeLocation(location) {
+      ++locationGeneration;
+      return queueLocation(async () => {
+        customLocations = customLocations.filter(entry => entry !== location);
+        await refreshRelativeLocationPaths();
+        renderLocations();
+        await persistLocations();
+      });
+    }
+
+    function resetSavedLocations() {
+      ++locationGeneration;
+      return queueLocation(async () => {
+        customLocations = [];
+        relativeLocationPaths.clear();
+        renderLocations();
+        await persistLocations();
+        if (!locationStorageUnavailable) showToast('Saved locations cleared.');
+      });
+    }
+
+    async function addCustomLocation() {
+      if (filePickerInProgress || parsingBusy || !locationsReady) return;
+      setLocationMenu(false);
+      refs.locationToggle.focus({ preventScroll: true });
+      if (typeof window.showDirectoryPicker !== 'function') {
+        fileStatus('This browser does not support custom folders. Use Load file.');
         return;
       }
-
       filePickerInProgress = true;
+      refreshFileControls();
+      const generation = locationGeneration;
+      const version = inputVersion;
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'read', id: 'dtsx-inspector-custom' });
+        if (!usableLocationHandle(handle) || generation !== locationGeneration || version !== inputVersion) return;
+        await queueLocation(async () => {
+          if (generation !== locationGeneration || version !== inputVersion) return;
+          const matches = await Promise.all(customLocations.map(location => sameLocationHandle(location.handle, handle)));
+          if (generation !== locationGeneration || version !== inputVersion) return;
+          if (!matches.includes(true) && customLocations.length >= MAX_CUSTOM_LOCATIONS) {
+            fileStatus('You have 20 custom folders. Remove one before adding another.');
+            return;
+          }
+          const entry = { name: handle.name, handle };
+          customLocations = [entry, ...customLocations.filter((_, index) => !matches[index])];
+          await refreshRelativeLocationPaths();
+          useStandardFilePicker = false;
+          renderLocations();
+          await persistLocations(version);
+          if (!locationStorageUnavailable && version === inputVersion) showToast('Load file will open ' + handle.name);
+        });
+      } catch (error) {
+        if (version === inputVersion && error?.name !== 'AbortError') {
+          fileStatus('The folder could not be added. Choose a project subfolder inside Documents or Downloads.');
+        }
+      } finally {
+        finishFileOperation();
+      }
+    }
+
+    function beginFileOperation() {
+      if (filePickerInProgress || parsingBusy) return null;
+      if (activeSaves.has(state)) {
+        fileStatus('Wait for the current save to finish, then try again.');
+        return null;
+      }
+      filePickerInProgress = true;
+      refreshFileControls();
+      return { version: ++inputVersion, editVersion: packageEditVersion };
+    }
+
+    function finishFileOperation() {
+      filePickerInProgress = false;
+      refreshFileControls();
+    }
+
+    async function loadFileButtonClick(location = null) {
+      const fromMenu = Boolean(location);
+      location ||= customLocations[0];
+      const operation = beginFileOperation();
+      if (!operation) return;
+      const current = () => operation.version === inputVersion;
+      // An explicit location click retries the native picker; the fallback cannot set startIn.
+      if (fromMenu && typeof window.showOpenFilePicker === 'function') useStandardFilePicker = false;
+      if (useStandardFilePicker || typeof window.showOpenFilePicker !== 'function') {
+        standardPickerOperation = operation;
+        try { refs.fileInput.click(); }
+        catch {
+          standardPickerOperation = null;
+          finishFileOperation();
+          if (current()) fileStatus('The browser could not open the standard file picker. Try Load file again.');
+        }
+        return;
+      }
       let handle;
       try {
         [handle] = await window.showOpenFilePicker({
           id: 'dtsx-inspector',
+          ...(location ? { startIn: location.handle } : {}),
           multiple: false,
           types: [{ description: 'SSIS package', accept: { 'application/xml': ['.dtsx', '.xml'], 'text/plain': ['.txt'] } }]
         });
-        if (!handle || version !== inputVersion) return;
+        if (!handle || !current()) return;
         const file = await handle.getFile();
-        if (version === inputVersion) await loadFile(file, handle);
+        if (current()) await loadFile(file, handle, operation);
       } catch (error) {
-        if (version !== inputVersion || error?.name === 'AbortError') return;
-        useStandardFilePicker = true;
-        setInputHidden(false);
-        setStatus(handle
-          ? 'The selected file could not be read. Click Load file again to use the standard picker.'
-          : 'The browser could not use the native picker. Click Load file again to use the standard picker.', 'warn');
+        if (!current() || error?.name === 'AbortError') return;
+        if (location && !handle && error?.name !== 'SecurityError') {
+          useStandardFilePicker = true;
+          fileStatus('The saved folder is unavailable. Click Load file again for the standard picker, or add the folder again.');
+        } else {
+          useStandardFilePicker = true;
+          fileStatus(handle
+            ? 'The selected file could not be read. Click Load file again to use the standard picker.'
+            : 'The browser could not use the native picker. Click Load file again to use the standard picker.');
+        }
       } finally {
-        filePickerInProgress = false;
+        finishFileOperation();
+        renderLocations();
       }
     }
 
-    function clearLegacyFileReference() {
-      try {
-        window.localStorage.removeItem('dtsx-inspector.last-file');
-      } catch {
-        // Storage can be restricted for local HTML files.
-      }
-      try {
-        window.indexedDB.deleteDatabase('dtsx-inspector');
-      } catch {
-        // The old file handle is never read, even when its storage is unavailable.
+    function cleanObsoleteFileStorage() {
+      // Retain the existing folder database, theme, and all unrelated browser storage.
+      try { window.localStorage.removeItem('dtsx-inspector.last-file'); } catch {}
+      for (const obsolete of ['dtsx-inspector-last-file', 'dtsx-inspector']) {
+        try { window.indexedDB.deleteDatabase(obsolete); } catch {}
       }
     }
 
@@ -4838,6 +5215,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     }
 
     function reset() {
+      setLocationMenu(false);
       refs.changes.close();
       inputVersion += 1;
       resetPrompt();
@@ -4864,7 +5242,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     function setInputHidden(hidden) {
       refs.inputPanelBody.hidden = hidden;
       refs.inputPanel.classList.toggle('is-input-collapsed', hidden);
-      refs.hideInputBtn.textContent = hidden ? 'Show input ↓' : 'Hide input ↑';
+      refs.hideInputText.textContent = hidden ? 'Show input' : 'Hide input';
       refs.hideInputBtn.setAttribute('aria-expanded', String(!hidden));
       refs.hideInputBtn.setAttribute('aria-label', hidden ? 'Show package input' : 'Hide package input');
       refs.hideInputBtn.title = hidden ? 'Show package input' : 'Hide package input';
@@ -4897,14 +5275,43 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     refs.parseBtn.addEventListener('click', parseCurrentInput);
     refs.hideInputBtn.addEventListener('click', () => setInputHidden(!refs.inputPanelBody.hidden));
     refs.clearBtn.addEventListener('click', reset);
-    refs.loadFileBtn.addEventListener('click', loadFileButtonClick);
-    refs.fileInput.addEventListener('change', event => {
+    refs.loadFileBtn.addEventListener('click', () => loadFileButtonClick());
+    refs.locationToggle.addEventListener('click', () => {
+      if (refs.locationMenu.hidden) renderLocations();
+      setLocationMenu(refs.locationMenu.hidden);
+    });
+    refs.addLocation.addEventListener('click', addCustomLocation);
+    refs.resetLocations.addEventListener('click', resetSavedLocations);
+    refs.locationMenu.addEventListener('keydown', event => {
+      if (event.target.matches('input') || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      const buttons = Array.from(refs.locationMenu.querySelectorAll('button:not(:disabled)')).filter(button => !button.closest('[hidden]'));
+      if (!buttons.length) return;
+      const index = buttons.indexOf(event.target);
+      const next = index < 0 ? (event.key === 'ArrowDown' ? 0 : buttons.length - 1)
+        : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next].focus();
+      event.preventDefault();
+    });
+    refs.fileInput.addEventListener('cancel', () => {
+      if (!standardPickerOperation) return;
+      standardPickerOperation = null;
+      finishFileOperation();
+    });
+    refs.fileInput.addEventListener('change', async event => {
       const file = event.target.files[0];
       event.target.value = '';
-      loadFile(file);
+      const operation = standardPickerOperation;
+      standardPickerOperation = null;
+      if (!operation) return;
+      try {
+        if (operation.version === inputVersion) await loadFile(file, null, operation);
+      } finally {
+        finishFileOperation();
+      }
     });
     refs.editParamsBtn.addEventListener('click', () => setEditMode(!state.editMode));
     refs.xmlInput.addEventListener('input', () => {
+      ++packageEditVersion;
       inputVersion += 1;
       setBusy(false);
       if (state.filename) {
@@ -4923,7 +5330,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     refs.xmlInput.addEventListener('keydown', event => {
       if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
         event.preventDefault();
-        parseCurrentInput();
+        if (!filePickerInProgress && !parsingBusy) parseCurrentInput();
       }
     });
     refs.filterInput.addEventListener('input', () => {
@@ -5086,6 +5493,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
         : state.params.find(parameter => parameter.sourceIndex === Number(input.dataset.parameterIndex));
       if (!item || input.value === item.value) return;
       if (activeSaves.has(state)) return;
+      ++packageEditVersion;
       changeValue(item, input.value);
       updateChanges();
       if (state.query) applyFilter();
@@ -5153,6 +5561,9 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       setMoreActionsOpen(open);
     });
     document.addEventListener('click', event => {
+      if (!refs.locationMenu.hidden && !refs.locationToggle.contains(event.target) && !event.composedPath().includes(refs.locationMenu)) {
+        setLocationMenu(false);
+      }
       if (!refs.problems.hidden && !refs.problems.contains(event.target) && !refs.problemsBtn.contains(event.target)) {
         setProblemsOpen(false);
       }
@@ -5162,6 +5573,11 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !event.defaultPrevented) {
+        if (!refs.locationMenu.hidden) {
+          setLocationMenu(false);
+          refs.locationToggle.focus({ preventScroll: true });
+          return;
+        }
         const card = event.target.closest('.script-card');
         const expanded = card?.querySelector('.task-problem[aria-expanded="true"]');
         if (expanded) {
@@ -5206,27 +5622,36 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     refs.inputPanel.addEventListener('drop', async event => {
       const dataTransfer = event.dataTransfer;
       if (!dataTransfer) return;
-      const version = ++inputVersion;
       const item = dataTransfer.items && Array.from(dataTransfer.items).find(entry => entry.kind === 'file');
       const droppedFile = dataTransfer.files[0];
-      if (item && typeof item.getAsFileSystemHandle === 'function') {
-        try {
-          const handle = await item.getAsFileSystemHandle();
-          if (handle && handle.kind === 'file') {
-            const file = await handle.getFile();
-            if (version === inputVersion) loadFile(file, handle);
-            return;
+      if (!item && !droppedFile) return;
+      const operation = beginFileOperation();
+      if (!operation) return;
+      const current = () => operation.version === inputVersion;
+      try {
+        if (item && typeof item.getAsFileSystemHandle === 'function') {
+          try {
+            const handle = await item.getAsFileSystemHandle();
+            if (!current()) return;
+            if (handle && handle.kind === 'file') {
+              const file = await handle.getFile();
+              if (current()) await loadFile(file, handle, operation);
+              return;
+            }
+          } catch {
+            // Fall back to the standard file object if a handle cannot be read.
           }
-        } catch {
-          // Use the read-only file object below when a writable handle is unavailable.
         }
+        if (droppedFile && current()) await loadFile(droppedFile, null, operation);
+      } finally {
+        finishFileOperation();
       }
-      if (droppedFile && version === inputVersion) loadFile(droppedFile);
     });
     let storedTheme;
     try { storedTheme = window.localStorage.getItem(THEME_KEY); } catch {}
     setTheme(storedTheme);
-    clearLegacyFileReference();
+    cleanObsoleteFileStorage();
+    restoreLocations();
   })();
   </script>
 </body>
