@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RF0YjtW5VZh9TCvxuA3tPSanQl+k2E3Q9cJXDTXxQhY='; style-src 'sha256-GxaVVS0+KR4nEtVoADNR5E3ugHgi/Fv+SOc1wN4/mA0='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0OrvOGQ/fCHO/KzZNlgpODg8JfkLFfQIK/YOaZEs63g='; style-src 'sha256-+DDjsZnfKMjIbvGP+PQJ1LEPaUp87FtYcGVkxcoZQmU='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -378,7 +378,7 @@
       font-family: var(--font-mono);
       font-size: 11.5px;
     }
-    .toolbar-actions { align-items: flex-start; }
+    .toolbar-actions { position: relative; align-items: flex-start; }
     .more-actions {
       display: flex;
       justify-content: flex-end;
@@ -593,7 +593,104 @@
       font-family: var(--font-mono);
       font-size: 12.5px;
     }
+    #problemsBtn { position: relative; }
+    #problemsBtn[data-count]::after {
+      content: attr(data-count);
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      padding: 0 4px;
+      font: 600 10px/15px var(--font-mono);
+      background: var(--surface);
+      border: 1px solid currentColor;
+    }
+    #problems {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 5;
+      width: min(400px, 100%);
+      border: 1px solid var(--control-border);
+      background: var(--surface);
+      box-shadow: 0 8px 22px #0003;
+      font-size: 12px;
+    }
+    #problemCount { padding: 9px 12px; font-weight: 600; }
+    #problemRows { max-height: min(340px, 50vh); overflow: auto; }
+    #changes {
+      width: min(940px, 94vw);
+      max-height: 86dvh;
+      padding: 0;
+      border: 1px solid var(--control-border);
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: 0 24px 70px #0005;
+      overflow: hidden;
+    }
+    #changes[open] { display: flex; flex-direction: column; }
+    #changes::backdrop { background: #080b12a8; }
+    @media (prefers-reduced-motion: no-preference) {
+      #changes[open], #changes[open]::backdrop { animation: review-fade var(--motion-enter) ease-out; }
+      @keyframes review-fade { from { opacity: 0; } }
+    }
+    .review-header, .review-footer { display: flex; align-items: center; gap: 10px; padding: 14px 20px; }
+    .review-header { border-bottom: 1px solid var(--border); }
+    .review-header h2 { margin: 0; font-size: 17px; }
+    .review-header .btn { margin-left: auto; min-height: 30px; padding: 3px 10px; }
+    .review-footer { justify-content: flex-end; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .review-content { min-height: 0; overflow: auto; padding: 0 20px 20px; }
+    .review-content h3 { margin: 20px 0 9px; font-size: 13px; font-weight: 600; }
+    .change-table-wrap { overflow-x: auto; border: 1px solid var(--border); }
+    .review-content section + section { border-top: 1px solid var(--border-soft); margin-top: 18px; }
+    #reviewError { margin-right: auto; font-size: 12px; }
+    #reviewError:empty { display: none; }
+    body:has(#changes[open]) { overflow: hidden; }
+    .change-table { min-width: 440px; table-layout: fixed; }
+    .change-table th, .change-table td { padding: 5px 10px; }
+    .change-table thead th { background: var(--surface-2); }
+    .change-table thead th:first-child { width: 28%; }
+    .change-table tbody th { font: 600 11.5px var(--font-mono); text-transform: none; letter-spacing: normal; color: var(--text); }
+    .change-table tbody th, .change-table td { white-space: pre-wrap; overflow-wrap: anywhere; max-width: none; }
+    .change-table tbody tr + tr { border-top: 1px solid var(--border-soft); }
+    .change-table td { vertical-align: top; }
+    .change-table td:last-child { color: var(--text); }
+    .change-table .problem-error { display: block; }
+    .problem-row { padding: 8px 12px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+    .problem-row { width: 100%; text-align: left; color: var(--text); background: transparent; border-inline: 0; border-bottom: 0; font: inherit; }
+    button.problem-row { cursor: pointer; }
+    button.problem-row:hover, button.problem-row:focus-visible { background: var(--surface-2); }
+    .problem-row span { display: block; margin-top: 2px; color: var(--text-dim); }
+    .problem-row strong { font-family: var(--font-mono); font-size: 11.5px; }
+    .problem-error, .code-line-number.problem-line { color: var(--red); }
+    .code-line-number.problem-line { position: relative; font-weight: bold; background: var(--surface-3); }
+    .line-alert {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2ch;
+      height: 100%;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: var(--red);
+      opacity: .62;
+      font: inherit;
+      cursor: pointer;
+    }
+    .line-alert::before { content: "!"; }
+    .line-alert:is(:hover, :focus-visible) { opacity: 1; }
+    .task-findings { margin: 0 14px 10px; border: 1px solid var(--border); background: var(--bg); }
+    .task-findings .problem-row { display: flex; gap: 12px; align-items: baseline; font-size: 12px; }
+    .task-findings .problem-row:first-child { border-top: 0; }
+    .task-findings .problem-row span { margin: 0; }
+    .task-findings strong { flex: 0 0 auto; }
+    .task-problem[aria-expanded="true"] { background: var(--surface-3); }
+    .choice-btn.has-errors { border-left-color: var(--red); }
+    .problem-warning { color: var(--accent); }
+    .problem-unknown { color: var(--text-faint); }
+    .parameter-editor textarea { resize: vertical; min-height: 64px; }
     .parameter-value-input.is-dirty { border-color: var(--accent); }
+    .parameter-value-input[aria-invalid=true] { border-color: var(--red); }
     .parameter-copy { min-height: 38px; }
     .btn-save { min-width: 132px; }
     .row-meta {
@@ -626,6 +723,10 @@
       flex-wrap: wrap;
     }
     .script-head { gap: 9px; flex-wrap: wrap; }
+    .task-problem { background: transparent; color: var(--text-faint); cursor: pointer; }
+    .task-problem.problem-error { color: var(--red); border-color: var(--red); }
+    .task-problem.problem-warning { color: var(--accent); border-color: var(--warning-border); }
+    .task-problem:hover { background: var(--surface-3); }
     .task-kind-script { border-color: var(--warning-border); color: var(--warning-text); }
     .task-kind-sql { border-color: var(--info-border); color: var(--info-text); }
     .task-tabs {
@@ -673,6 +774,7 @@
       gap: 8px;
       margin-bottom: 10px;
     }
+    @media (min-width: 900px) { .task-config-grid.sql-config { grid-template-columns: 2fr 1fr 1fr; } }
     .task-config-item { min-width: 0; padding: 8px 10px; border: 1px solid var(--border-soft); background: var(--bg); }
     .task-config-label {
       display: block;
@@ -1305,14 +1407,20 @@
             </button>
           </div>
           <button type="button" id="toggleAllBtn" class="btn icon-btn" aria-label="Expand all" title="Expand all" aria-controls="bodyParams bodyVars bodyScripts" aria-expanded="false"></button>
+          <button type="button" id="problemsBtn" class="btn icon-btn" aria-controls="problems" aria-expanded="false"></button>
           <button type="button" id="exportBtn" class="btn icon-btn" aria-label="Export JSON" title="Export JSON"></button>
           <button type="button" id="openPromptBtn" class="btn icon-btn" aria-controls="promptPanel" aria-expanded="false"></button>
           <button type="button" id="moreActionsBtn" class="btn icon-btn" aria-controls="moreActions" aria-expanded="false"></button>
+          <section id="problems" aria-labelledby="problemCount" hidden>
+            <div id="problemCount" tabindex="-1"></div>
+            <div id="problemRows"></div>
+          </section>
         </div>
       </div>
       <div class="more-actions" id="moreActions" role="group" aria-label="More options" hidden>
         <button type="button" id="copyAllBtn" class="btn icon-btn" aria-label="Copy visible" title="Copy visible"></button>
         <button type="button" id="editParamsBtn" class="btn icon-btn" aria-label="Edit parameters" title="Edit parameters" aria-pressed="false" disabled></button>
+        <button type="button" id="undoAll" class="btn icon-btn" disabled></button>
         <button type="button" id="saveDtsxBtn" class="btn btn-save icon-btn" aria-label="Download DTSX" title="Download DTSX" disabled></button>
       </div>
       <div id="promptPanel" class="prompt-panel" inert>
@@ -1406,6 +1514,19 @@
     </footer>
   </main>
 
+  <dialog id="changes" aria-labelledby="reviewHeading">
+    <header class="review-header">
+      <h2 id="reviewHeading">Review changes</h2>
+      <span id="changeCount" class="count"></span>
+      <button type="button" id="closeReview" class="btn" aria-label="Close review">×</button>
+    </header>
+    <div class="review-content" id="changeRows"></div>
+    <footer class="review-footer">
+      <span id="reviewError" role="alert" class="problem-error"></span>
+      <button type="button" class="btn" id="cancelReview">Back to editing</button>
+      <button type="button" class="btn btn-primary" id="saveChanges">Download DTSX</button>
+    </footer>
+  </dialog>
   <dialog id="designDialog" aria-label="Expanded control flow diagram"></dialog>
   <div id="jumpScrollSpace" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1479,6 +1600,7 @@
     const copyValues = new WeakMap();
     const sourceElements = new WeakMap();
     const scriptReferences = new WeakMap();
+    const scriptEvidence = new WeakMap();
     const usageRows = new WeakMap();
     const pendingCodeViews = new WeakMap();
     const activeSaves = new WeakSet();
@@ -1489,7 +1611,7 @@
       'filterSuggest', 'designSearch', 'designSuggest', 'designSearchStatus', 'otherTaskDetails', 'jumpScrollSpace',
       'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate',
       'openPromptBtn', 'promptPanel', 'promptForm', 'promptUseCase', 'promptError',
-      'promptStatus', 'promptManual', 'promptOutput', 'closePromptBtn', 'copyPromptBtn', 'moreActionsBtn', 'moreActions'
+      'promptStatus', 'promptManual', 'promptOutput', 'closePromptBtn', 'copyPromptBtn', 'moreActionsBtn', 'moreActions', 'problemsBtn', 'problems', 'changes', 'changeRows', 'undoAll', 'saveChanges'
     ]) refs[id] = document.getElementById(id);
     refs.paramsToggle = refs.results.querySelector('[data-panel-toggle="bodyParams"]');
     refs.varsToggle = refs.results.querySelector('[data-panel-toggle="bodyVars"]');
@@ -1739,6 +1861,7 @@
           debugDump: field(element, 'IncludeInDebugDump'),
           dtsid
         };
+        item.originalValue = value;
         item.searchText = [item.name, item.qualifiedName, item.namespace, item.scope, item.value, item.expression, typeLabel(item.dataType), item.dtsid, item.readOnly ? 'read only' : ''].join(' ').toLocaleLowerCase();
         sourceElements.set(item, element);
         results.push(item);
@@ -1831,9 +1954,14 @@
 
     function staticScriptReferences(sources, language) {
       const references = new Map();
+      const evidence = [];
+      scriptEvidence.set(references, evidence);
       const directAccess = /\bDts\s*\.\s*(?:Variables\s*(?:\[\s*"([^"\r\n]+)"\s*\]|\(\s*"([^"\r\n]+)"\s*\))|VariableDispenser\s*\.\s*LockFor(Read|Write)\s*\(\s*"([^"\r\n]+)"\s*\))/;
       const ignored = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\r\n])'/;
       for (const { name, code } of sources) {
+        const lines = code.split('\n');
+        let line = 1;
+        let nextLine = lines[0].length;
         const isVb = /\.vb$/i.test(name) || /visual\s*basic|^vb/i.test(language);
         const pattern = new RegExp(directAccess.source + (isVb ? "|'[^\\r\\n]*|" : '|') + ignored.source, 'gi');
         for (const match of code.matchAll(pattern)) {
@@ -1844,16 +1972,17 @@
           if (match[3]) {
             modes.add('Read');
             if (match[3].toLowerCase() === 'write') modes.add('Write');
-          } else if (!isVb) {
+          } else {
             const after = code.slice(match.index + match[0].length, match.index + match[0].length + 256);
             const value = /^\s*\.\s*Value\b\s*/.exec(after);
-            if (!value) continue;
-            const operation = after.slice(value[0].length);
-            if (/^=(?!=|>)/.test(operation)) modes.add('Write');
-            else {
-              modes.add('Read');
-              if (/^(?:[+\-*/%&|^]=|\+\+|--|\?\?=|<<=|>>=)/.test(operation)) modes.add('Write');
+            const operation = value ? after.slice(value[0].length) : '';
+            while (match.index > nextLine && line < lines.length) {
+              nextLine += lines[line++].length + 1;
             }
+            const write = (!isVb || /^\s*Dts\b/i.test(lines[line - 1])) && (/^=(?!=|>)/.test(operation) || /^(?:[+\-*/%&|^]=|\+\+|--|\?\?=|<<=|>>=)/.test(operation));
+            evidence.push({ binding, write, file: name, line, excerpt: lines[line - 1].trim().slice(0, 220) });
+            if (!write || !/^=(?!=|>)/.test(operation)) modes.add('Read');
+            if (write) modes.add('Write');
           }
         }
       }
@@ -1946,7 +2075,8 @@
           const name = field(binding, 'DtsVariableName') || field(binding, 'VariableName');
           if (!name) continue;
           const direction = (field(binding, 'ParameterDirection') || 'Input').toLowerCase();
-          const entry = { name, direction, sqlParameter: field(binding, 'ParameterName') || '', via: 'SQL parameter mapping' };
+          const entry = { name, direction, sqlParameter: field(binding, 'ParameterName') || '', via: 'SQL parameter mapping',
+            dataType: field(binding, 'DataType'), size: field(binding, 'ParameterSize') };
           if (['input', 'inputoutput', 'input/output', 'inout'].includes(direction)) item.readOnly.push(entry);
           if (direction !== 'input') item.readWrite.push(entry);
         }
@@ -2114,6 +2244,136 @@
       }
       data.usageByTask = usageByTask;
       data.tasksByItem = tasksByItem;
+    }
+
+    function connectionDetails(manager) {
+      const inner = directChild(directChild(manager, 'ObjectData'), 'ConnectionManager');
+      const expressions = [manager, inner].flatMap(element => directChildren(element, 'PropertyExpression'))
+        .filter(property => /^(?:ConnectionString|ServerName|InitialCatalog|DatabaseName)$/i.test(attribute(property, 'Name')));
+      const details = { manager: displayName(manager, 'Unnamed connection'), type: field(manager, 'CreationName') };
+      if (expressions.length) {
+        const names = expressions.flatMap(property => expressionReferences(property.textContent));
+        details.expression = [...new Set(names)].join(', ') || 'Dynamic expression';
+        details.endpoint = 'Resolved at runtime';
+        return details;
+      }
+      const raw = field(inner, 'ConnectionString', true) || field(manager, 'ConnectionString', true) || '';
+      const fields = new Map();
+      // Only allowlisted fields leave this function. Quoted passwords can contain semicolons.
+      const pair = /\s*([^;=]+)\s*=\s*(?:"((?:[^"]|"")*)"|'((?:[^']|'')*)'|\{([^}]*)\}|([^;'\"{}]*))\s*(?:;|$)/y;
+      let offset = 0;
+      while (offset < raw.length) {
+        if (!raw.slice(offset).trim()) break;
+        pair.lastIndex = offset;
+        const match = pair.exec(raw);
+        if (!match) return details;
+        fields.set(match[1].trim().toLowerCase(), (match[2] ?? match[3] ?? match[4] ?? match[5]).trim());
+        offset = pair.lastIndex;
+      }
+      details.provider = fields.get('provider') || fields.get('driver');
+      details.server = fields.get('data source') || fields.get('server') || fields.get('address');
+      details.database = fields.get('initial catalog') || fields.get('database');
+      return details;
+    }
+
+    function inspectPackage(documentNode, data) {
+      const root = topLevelPackage(documentNode);
+      const managers = scopeMembers(root, 'ConnectionManagers', 'ConnectionManager');
+      const connections = new Map();
+      const key = value => (value || '').toLowerCase().replace(/^\{|\}$/g, '');
+      const problems = [];
+      const byTask = new Map();
+      const report = (task, level, message, evidence) => {
+        const problem = { task, level, message, evidence };
+        problems.push(problem);
+        if (!task) return;
+        if (!byTask.has(task)) byTask.set(task, []);
+        byTask.get(task).push(problem);
+      };
+      for (const task of data.scripts) {
+        const usage = data.usageByTask.get(task);
+        const declared = new Set(task.readOnly.map(entry => entry.name));
+        const writable = new Set(task.readWrite.map(entry => entry.name));
+        if (task.taskType === 'script') {
+          if (!task.sources.length) report(task, 'unknown', 'Source unavailable. Script access cannot be checked.');
+          for (const name of writable) {
+            if (declared.has(name)) report(task, 'error', name + ' appears in both variable lists.');
+          }
+          const seen = new Set();
+          for (const evidence of scriptEvidence.get(scriptReferences.get(task)) || []) {
+            const { binding, write } = evidence;
+            if (seen.has(binding + write)) continue;
+            seen.add(binding + write);
+            if (write && /^\$(?:Package|Project)::/i.test(binding)) {
+              report(task, 'error', binding + ' is a read-only parameter.', evidence);
+            } else if (!writable.has(binding) && (write || !declared.has(binding))) {
+              const required = write ? 'ReadWriteVariables' : 'ReadOnlyVariables or ReadWriteVariables';
+              const caseMatch = [...writable, ...declared].find(name => name !== binding && name.toLowerCase() === binding.toLowerCase());
+              report(task, 'error', caseMatch ? binding + ' differs in case from ' + caseMatch + '.'
+                : write && declared.has(binding) ? binding + ' is read-only. Move it to ReadWriteVariables before writing.'
+                : binding + ' is missing from ' + required + '.', evidence);
+            }
+          }
+        } else {
+          const reference = task.config.connection;
+          const dynamic = directChildren(sourceElements.get(task), 'PropertyExpression')
+            .some(property => /^(?:Connection|ConnectionName|ConnectionManager)$/i.test(attribute(property, 'Name')));
+          const matches = reference === 'Not available' ? [] : managers.filter(manager =>
+            ['refId', 'DTSID', 'ObjectName'].some(name => key(field(manager, name)) === key(reference)));
+          if (dynamic) {
+            task.config.connectionDetails = { endpoint: 'Resolved at runtime' };
+            report(task, 'unknown', 'A task expression determines the SQL connection at runtime.');
+          } else if (matches.length === 1) {
+            const manager = matches[0];
+            if (!connections.has(manager)) connections.set(manager, connectionDetails(manager));
+            task.config.connectionDetails = connections.get(manager);
+            const connectionText = Object.values(task.config.connectionDetails).join(' ').toLocaleLowerCase();
+            task.baseSearchText += ' ' + connectionText;
+            task.searchText += ' ' + connectionText;
+          } else if (reference === 'Not available') {
+            report(task, root ? 'error' : 'unknown', 'No SQL connection is specified.');
+          } else {
+            report(task, 'unknown', matches.length ? 'Ambiguous connection manager.' : 'Connection manager unavailable in this XML. Check project connections.');
+          }
+          const sql = ownedDescendantByLocalNames(sourceElements.get(task), ['SqlTaskData']);
+          if (sql) {
+            for (const mapping of [...elementsByLocalName(sql, 'ParameterBinding'), ...elementsByLocalName(sql, 'ResultBinding')]) {
+              if (!field(mapping, 'DtsVariableName') && !field(mapping, 'VariableName')) {
+                report(task, 'error', 'A SQL mapping has no variable or parameter target.');
+              }
+            }
+          }
+          const slots = new Set();
+          for (const entry of new Set([...task.readOnly, ...task.readWrite])) {
+            if (entry.sqlParameter === undefined) continue;
+            const slot = entry.sqlParameter.toLowerCase();
+            if (!slot) report(task, 'warning', 'Missing SQL parameter name for ' + entry.name + '.');
+            if (slot && slots.has(slot)) report(task, 'warning', 'Duplicate SQL parameter mapping ' + slot + '.');
+            slots.add(slot);
+            if (!/^(?:input|output|inputoutput|input\/output|inout|returnvalue|return)$/.test(entry.direction)) {
+              report(task, 'warning', 'Check the SQL direction for ' + entry.name + '.');
+            }
+          }
+          if (/none/i.test(task.config.resultType) && task.readWrite.some(entry => entry.sqlResult !== undefined)) {
+            report(task, 'warning', 'Result mappings exist but the result type is None.');
+          }
+        }
+        for (const entry of usage.values()) {
+          if (!entry.item) {
+            const external = /^(?:System|\$Project)::/i.test(entry.name);
+            report(task, !root || external ? 'unknown' : 'warning', entry.name + ' could not be resolved in this scope.');
+          } else if (entry.access.has('Write') && (entry.item.readOnly || entry.item.evaluateAsExpression || !entry.item.qualifiedName)) {
+            report(task, 'error', entry.name + ' is a write target with a read-only value.');
+          }
+        }
+      }
+      for (const scope of data.flow.scopes) {
+        for (const edge of scope.constraints) {
+          if (!edge.from || !edge.to) report(null, 'warning', 'Unresolved constraint ' + edge.fromRef + ' → ' + edge.toRef);
+        }
+      }
+      data.problems = problems;
+      data.problemsByTask = byTask;
     }
 
     function scopeMembers(element, collection, member) {
@@ -2331,6 +2591,7 @@
       data.detailTasks = [...scripts];
       data.flow = buildControlFlow(documentNode, data);
       mapTaskUsage(data);
+      inspectPackage(documentNode, data);
       data.taskNameCounts = new Map();
       for (const task of data.detailTasks) {
         const name = task.name.toLowerCase();
@@ -2453,9 +2714,11 @@
       copy: 'M6 6h8v8H6zM3 10H2V2h8v1',
       edit: 'M2 14l.8-3.5L11 2.3l2.7 2.7-8.2 8.2L2 14zM9.7 3.7l2.6 2.6',
       done: 'M2.5 8l3.4 3.5 7.6-7.7',
+      undo: 'M6 3L2 7l4 4M2 7h8a4 4 0 0 1 0 8H7',
       save: 'M2 2h9.8L14 4.2V14H2zM5 2v4h6V2M5 14V9h6v5',
       download: 'M8 2v8m-3-3 3 3 3-3M2 10v4h12v-4',
       prompt: 'M5 2H2V14H5 M5 5H11 M5 8H9 M8 12H14 M11.5 9.5L14 12L11.5 14.5',
+      problems: 'M8 1.5L15 14H1zM8 5.5v4M8 11v1',
       more: 'M3 7.6h.8v.8H3zM7.6 7.6h.8v.8h-.8zM12.2 7.6h.8v.8h-.8z',
       json: 'M6 2H4v4L2 8l2 2v4h2m4-12h2v4l2 2-2 2v4h-2M8 11V5m-2 2 2-2 2 2'
     };
@@ -2481,6 +2744,7 @@
     }
 
     function setView(tab, focus = false) {
+      if (tab === 'design') setProblemsOpen(false);
       if (tab !== 'design' && refs.designDialog.open) setDiagramExpanded(false, false);
       if (activeTab !== tab) refs.jumpScrollSpace.style.height = '';
       activeTab = tab;
@@ -2799,6 +3063,15 @@
           svgElement('path', { d: 'M-2,-4 l4,4 -4,4', transform: `translate(${width - interior / 2} ${interior / 2})`, fill: 'none', stroke: 'var(--text-dim)', 'stroke-width': '1.4' })
         );
         if (showIcon) group.append(icon);
+        const problems = state.problemsByTask.get(node.task) || [];
+        const level = problems.some(issue => issue.level === 'error') ? 'error'
+          : problems.some(issue => issue.level === 'warning') ? 'warning' : '';
+        if (level) {
+          const marker = svgElement('text', { x: width - interior / 2, y: height - 5, 'text-anchor': 'middle',
+            'font-size': 14, 'font-weight': 'bold', fill: level === 'error' ? 'var(--red)' : 'var(--accent)' }, '!');
+          marker.append(svgElement('title', {}, problems.map(issue => issue.message).join('\n')));
+          group.append(marker);
+        }
         if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + titleHeight + (titleHeight ? 12 : 14), class: 'node-kind' }, truncate(taskKindLabel(node), labelWidth, 6)));
         const select = () => {
           selectFlowNode(node);
@@ -2879,6 +3152,12 @@
         () => openTaskSource(node.task), 'btn choice-btn');
       source.append(createElement('span', '', node.task.taskType ? 'Open the task in Details' : node.kind));
       choices.append(related, source);
+      const issues = state.problemsByTask.get(node.task);
+      if (issues) {
+        const problems = actionButton('Problems · ' + issues.length, () => showProblems(node.task), 'btn choice-btn');
+        problems.classList.toggle('has-errors', issues.some(issue => issue.level === 'error'));
+        choices.append(problems);
+      }
       refs.designSide.append(header, choices);
       appendScopeLinks(node.childScope ? [node.childScope] : [], 'Container');
       appendScopeLinks(node.handlers, 'Event handlers');
@@ -3164,7 +3443,7 @@
       return card;
     }
 
-    function openTaskSource(task) {
+    function openTaskSource(task, config = false) {
       setView('details');
       refs.filterInput.value = '';
       applyFilter();
@@ -3173,7 +3452,7 @@
       if (card) {
         setPanelCollapsed(refs.results.querySelector('[aria-controls="bodyScripts"][data-panel-toggle]'), false);
         updateToggleAllButton();
-        target = card.querySelector('[data-task-tab$="-code"]');
+        target = card.querySelector(config ? '[data-task-tab$="-config"]' : '[data-task-tab$="-code"]');
         selectTaskTab(target);
       } else {
         card = renderOtherTask(task);
@@ -3206,16 +3485,31 @@
       return meta.childElementCount ? meta : null;
     }
 
-    function parameterEditor(item) {
+    function editableScalar(item) {
+      return /^(?:2|3|4|5|6|8|11|14|16|17|18|19|20|21)$/.test(item.dataType);
+    }
+
+    function editableVariable(item) {
+      const element = sourceElements.get(item);
+      const value = directChild(element, 'VariableValue');
+      return !item.readOnly && !item.evaluateAsExpression && !/^system$/i.test(item.namespace)
+        && !isTrue(field(element, 'Sensitive')) && value && !value.children.length
+        && editableScalar(item);
+    }
+
+    function parameterEditor(item, variable = false) {
+      if (!editableScalar(item)) return parameterValueDisplay(item);
       const editor = createElement('div', 'parameter-editor');
-      const input = createElement('input', 'parameter-value-input');
-      input.type = 'text';
+      const multiline = /[\r\n]/.test(item.value) || variable && item.dataType === '8';
+      const input = createElement(multiline ? 'textarea' : 'input', 'parameter-value-input');
+      if (!multiline) input.type = 'text';
       input.value = item.value;
       input.classList.toggle('is-dirty', item.value !== item.originalValue);
-      input.dataset.parameterIndex = String(item.sourceIndex);
+      if (variable) input.dataset.variableIndex = String(state.vars.indexOf(item));
+      else input.dataset.parameterIndex = String(item.sourceIndex);
       input.autocomplete = 'off';
       input.spellcheck = false;
-      input.setAttribute('aria-label', `Edit value for parameter ${item.name}`);
+      input.setAttribute('aria-label', `Edit value for ${variable ? 'variable ' + item.qualifiedName + ' in ' + item.scope : 'parameter ' + item.name}`);
       input.title = `Edit value for ${item.name}`;
       const copy = copyButton(item.value, `Copy value for ${item.name}`, 'btn parameter-copy', 'Copy');
       item.inputNode = input;
@@ -3285,6 +3579,8 @@
 
       if (kind === 'parameter') {
         row.append(state.editMode ? parameterEditor(item) : parameterValueDisplay(item));
+      } else if (state.editMode && editableVariable(item)) {
+        row.append(parameterEditor(item, true));
       } else {
         const shownValue = item.expression || item.value;
         const valueLabel = item.expression ? `Copy expression for ${item.qualifiedName}` : `Copy value for ${item.name}`;
@@ -3362,9 +3658,17 @@
 
     function renderCode(pre, file, task) {
       const source = file.code;
+      const errors = new Map();
+      for (const issue of state.problemsByTask?.get(task) || []) {
+        if (issue.level !== 'error' || issue.evidence?.file !== file.name) continue;
+        const line = issue.evidence.line;
+        if (!errors.has(line)) errors.set(line, []);
+        errors.get(line).push(issue.message);
+      }
       const language = task.taskType === 'sql' ? 'sql' : /\.cs$/i.test(file.name) ? 'cs' : '';
       // Keep very large embedded sources readable without creating thousands of token or line elements.
-      if (source.length > 120000 || (source.match(/\r\n?|\n/g)?.length || 0) >= 5000) {
+      const large = source.length > 120000 || (source.match(/\r\n?|\n/g)?.length || 0) >= 5000;
+      if (large && !errors.size) {
         pre.textContent = source;
         return;
       }
@@ -3373,7 +3677,15 @@
       function numberLine() {
         const number = createElement('span', 'code-line-number');
         number.dataset.line = String(++line);
-        number.setAttribute('aria-hidden', 'true');
+        if (errors.has(line)) {
+          number.classList.add('problem-line');
+          const marker = actionButton('', () => showTaskFindings(task, 'error', true), 'line-alert');
+          marker.title = errors.get(line).join('\n');
+          marker.setAttribute('aria-label', 'Line ' + line + ' · ' + marker.title);
+          number.append(marker);
+        } else {
+          number.setAttribute('aria-hidden', 'true');
+        }
         body.append(number);
       }
       function appendText(text, kind = '') {
@@ -3389,7 +3701,7 @@
       }
 
       numberLine();
-      const tokens = CODE_TOKENS[language];
+      const tokens = large ? null : CODE_TOKENS[language];
       let end = 0;
       if (tokens) {
         for (const match of source.matchAll(tokens)) {
@@ -3412,6 +3724,17 @@
       head.append(createElement('span', 'script-name', item.name));
       head.append(badge(item.kind, item.taskType === 'sql' ? 'task-kind-sql' : 'task-kind-script'));
       if (item.language) head.append(badge(item.language));
+      const issues = state.problemsByTask.get(item) || [];
+      for (const level of ['error', 'warning', 'unknown']) {
+        const count = issues.filter(issue => issue.level === level).length;
+        if (!count) continue;
+        const link = actionButton(problemLabel(level, count), () => showTaskFindings(item, level), 'badge task-problem problem-' + level);
+        link.dataset.level = level;
+        link.setAttribute('aria-expanded', 'false');
+        link.setAttribute('aria-controls', 'findings-' + index);
+        link.title = 'View findings for ' + item.name;
+        head.append(link);
+      }
       const flowNode = state.flow.nodeByTask.get(item);
 
       const configId = `task-${index}-config`;
@@ -3425,6 +3748,12 @@
       controls.append(tabs);
       cardHead.append(head, controls);
       card.append(cardHead);
+      if (issues.length) {
+        const list = createElement('div', 'task-findings');
+        list.id = 'findings-' + index;
+        list.hidden = true;
+        card.append(list);
+      }
 
       const configPanel = createElement('div', 'task-tab-panel');
       configPanel.id = configId;
@@ -3433,13 +3762,16 @@
       configPanel.dataset.taskPanel = 'config';
       const configGrid = createElement('div', 'task-config-grid');
       if (item.taskType === 'sql') {
+        const connection = item.config.connectionDetails;
+        configGrid.classList.add('sql-config');
+        const location = [connection?.server, connection?.database].filter(Boolean).join(' / ');
+        const manager = connection?.manager || connection?.endpoint || item.config.connection;
+        const source = item.config.sourceReference || item.config.sourceType;
         configGrid.append(
-          taskConfigItem('Connection', item.config.connection),
-          taskConfigItem('Result type', item.config.resultType),
-          taskConfigItem('SQL source', item.config.sourceType),
-          taskConfigItem('Timeout', item.config.timeout)
+          taskConfigItem('Connection', [...new Set([manager, location || connection?.endpoint])].filter(Boolean).join(' · ')),
+          taskConfigItem('SQL source', source),
+          taskConfigItem('Result type', item.config.resultType)
         );
-        if (item.config.sourceReference) configGrid.append(taskConfigItem('SQL source reference', item.config.sourceReference));
       } else {
         configGrid.append(
           taskConfigItem('Project', item.config.project),
@@ -3466,12 +3798,12 @@
       if (item.code || item.sources?.length) {
         const codeToolbar = createElement('div', 'task-code-toolbar');
         const files = item.sources?.length ? item.sources : [{ name: 'SQL query', code: item.code }];
-        const copy = copyButton(files[0].code, `Copy code for ${item.name}`, 'btn task-code-copy', item.taskType === 'sql' ? 'Copy query' : 'Copy code');
+        const copy = copyButton(files[0].code, 'Copy code for ' + item.name, 'btn task-code-copy', item.taskType === 'sql' ? 'Copy query' : 'Copy code');
         const code = createElement('pre', 'task-code');
         pendingCodeViews.set(codePanel, () => renderCode(code, files[0], item));
         if (files.length > 1) {
           const select = createElement('select', 'btn');
-          select.setAttribute('aria-label', `Source file for ${item.name}`);
+          select.setAttribute('aria-label', 'Source file for ' + item.name);
           for (const [index, file] of files.entries()) {
             const option = createElement('option', '', file.name);
             option.value = String(index);
@@ -3488,7 +3820,7 @@
         }
         codeToolbar.append(copy);
         code.tabIndex = 0;
-        code.setAttribute('aria-label', `${item.name} code`);
+        code.setAttribute('aria-label', item.name + ' code');
         codePanel.append(codeToolbar, code);
       } else {
         codePanel.append(createElement('div', 'task-code-empty', item.codeStatus));
@@ -3589,7 +3921,105 @@
       updateToggleAllButton();
     }
 
+    function showTaskFindings(task, level, force = false) {
+      const card = task.node;
+      const list = card.querySelector('.task-findings');
+      const open = force || list.hidden || list.dataset.level !== level;
+      list.hidden = !open;
+      list.dataset.level = level;
+      for (const badge of card.querySelectorAll('.task-problem')) {
+        badge.setAttribute('aria-expanded', String(open && badge.dataset.level === level));
+      }
+      if (!open) return;
+      const issues = state.problemsByTask.get(task).filter(issue => issue.level === level);
+      const rows = issues.map(issue => {
+        const row = actionButton('', () => jumpToFinding(issue), 'problem-row');
+        const location = issue.evidence ? issue.evidence.file + ':' + issue.evidence.line : 'Config';
+        row.append(createElement('strong', 'problem-' + level, location), createElement('span', '', issue.message));
+        return row;
+      });
+      list.replaceChildren(...rows);
+    }
+
+    function jumpToFinding(issue) {
+      const { task, evidence } = issue;
+      if (!refs.problems.hidden || !evidence || task.node.querySelector('[data-task-panel="code"]').hidden) {
+        setProblemsOpen(false);
+        openTaskSource(task, !evidence);
+      }
+      if (!evidence) return;
+      const select = task.node.querySelector('select');
+      if (select) {
+        const index = task.sources.findIndex(file => file.name === evidence.file);
+        if (index >= 0 && select.value !== String(index)) {
+          select.value = String(index);
+          select.dispatchEvent(new Event('change'));
+        }
+      }
+      const code = task.node.querySelector('.task-code');
+      const line = code.querySelector('[data-line="' + evidence.line + '"]');
+      if (line) {
+        code.scrollTop += line.getBoundingClientRect().top - code.getBoundingClientRect().top - code.clientHeight / 3;
+        if (line.getBoundingClientRect().bottom > window.innerHeight) scrollPageTo(line, .5);
+      }
+      code.focus({ preventScroll: true });
+    }
+
+    function showProblems(task) {
+      setView('details');
+      renderProblems(task);
+      setProblemsOpen(true);
+      document.getElementById('problemCount').focus({ preventScroll: true });
+      scrollPageTo(refs.problemsBtn, .2);
+    }
+
+    function setProblemsOpen(open) {
+      refs.problems.hidden = !open;
+      refs.problemsBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        setPromptOpen(false);
+        setMoreActionsOpen(false);
+      }
+    }
+
+    function problemLabel(level, count) {
+      return count + ' ' + (level === 'unknown' ? 'unverified' : level + (count === 1 ? '' : 's'));
+    }
+
+    function renderProblems(task = null) {
+      const problems = task ? state.problemsByTask.get(task) : state.problems;
+      const counts = ['error', 'warning', 'unknown'].map(level => {
+        const count = problems.filter(issue => issue.level === level).length;
+        return count ? problemLabel(level, count) : '';
+      }).filter(Boolean);
+      document.getElementById('problemCount').textContent = 'Problems · ' + (counts.join(' · ') || 'No issues found');
+      document.getElementById('problemCount').classList.toggle('problem-error', problems.some(issue => issue.level === 'error'));
+      const rows = [];
+      if (!problems.length) rows.push(createElement('div', 'problem-row', 'No issues found in the available script bindings, SQL mappings or control flow references.'));
+      if (task) rows.push(actionButton('Show all problems', () => renderProblems(), 'btn'));
+      for (const issue of problems) {
+        const { level, message, evidence, task: owner } = issue;
+        const label = level === 'unknown' ? 'Unverified' : level === 'error' ? 'Error' : 'Warning';
+        const row = owner ? actionButton('', () => jumpToFinding(issue), 'problem-row') : createElement('div', 'problem-row');
+        const node = state.flow.nodeByTask.get(owner);
+        const title = owner ? owner.scope + (node?.enabled === false ? ' · Disabled' : '') : 'Control flow';
+        row.append(createElement('strong', 'problem-' + level, label + ' · ' + title), createElement('span', '', message));
+        if (evidence) row.append(createElement('span', '', evidence.file + ':' + evidence.line));
+        rows.push(row);
+      }
+      document.getElementById('problemRows').replaceChildren(...rows);
+    }
+
     function renderInitial() {
+      refs.changes.close();
+      updateChanges();
+      setProblemsOpen(false);
+      const count = state.problems.length;
+      const level = ['error', 'warning', 'unknown'].find(key => state.problems.some(issue => issue.level === key));
+      setButtonIcon(refs.problemsBtn, 'problems', 'Problems · ' + count);
+      refs.problemsBtn.className = 'btn icon-btn' + (level ? ' problem-' + level : '');
+      if (count) refs.problemsBtn.dataset.count = count > 99 ? '99+' : String(count);
+      else delete refs.problemsBtn.dataset.count;
       renderFacts(state.metadata);
       renderNotices(state.notices);
       renderParameters();
@@ -3738,7 +4168,7 @@
       state.matchedTasks = task?.matches || null;
       refs.otherTaskDetails.replaceChildren();
       refs.otherTaskDetails.hidden = true;
-      if (state.query) setAllPanelsCollapsed(false, compactDetails);
+      if (state.query) setAllPanelsCollapsed(false, compactDetails && !state.editMode);
       const visibleParams = updateParameterVisibility(Boolean(task));
       const visibleVars = updateCollectionVisibility(state.vars, refs.countVars, refs.bodyVars, task ? 'No variables found for this task selection.' : 'No variables match this filter.');
       const visibleScripts = updateScriptVisibility();
@@ -3782,9 +4212,9 @@
       refs.parseBtn.textContent = busy ? 'Parsing…' : 'Parse ▸';
     }
 
-    function parseCurrentInput() {
+    function parseCurrentInput(loadedXml, nonUtf8 = state.nonUtf8) {
       resetPrompt();
-      const raw = refs.xmlInput.value;
+      const raw = typeof loadedXml === 'string' ? loadedXml : state.rawXml || refs.xmlInput.value;
       const filename = state.filename;
       const fileHandle = state.fileHandle;
       const fileContents = state.fileContents;
@@ -3800,6 +4230,7 @@
           const documentNode = parseXml(raw);
           state = extractData(documentNode, filename);
           state.rawXml = raw;
+          state.nonUtf8 = nonUtf8;
           state.fileHandle = fileHandle;
           state.fileContents = fileContents;
           state.dirty = false;
@@ -3828,13 +4259,14 @@
       return /\.(dtsx|xml|txt)$/i.test(filename);
     }
 
-    function readFileText(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(reader.error);
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.readAsText(file);
-      });
+    async function readFileText(file) {
+      const bytes = await file.arrayBuffer();
+      const prefix = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+      if (prefix[0] === 255 && prefix[1] === 254 || prefix[0] === 254 && prefix[1] === 255) {
+        const encoding = prefix[0] === 255 ? 'utf-16le' : 'utf-16be';
+        return { raw: new TextDecoder(encoding, { fatal: true }).decode(bytes), nonUtf8: true };
+      }
+      return { raw: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes), nonUtf8: false };
     }
 
     async function loadFile(file, fileHandle = null) {
@@ -3849,9 +4281,9 @@
       }
       const version = ++inputVersion;
       setBusy(true);
-      let raw;
+      let raw, nonUtf8;
       try {
-        raw = await readFileText(file);
+        ({ raw, nonUtf8 } = await readFileText(file));
       } catch {
         if (version === inputVersion) {
           setBusy(false);
@@ -3865,8 +4297,8 @@
       state.dirty = false;
       refs.sourceLine.textContent = `${file.name} · ${formatBytes(file.size)}${state.fileHandle ? ' · Editable' : ''}`;
       refs.xmlInput.value = raw;
-      state.fileContents = state.fileHandle ? refs.xmlInput.value : '';
-      return parseCurrentInput();
+      state.fileContents = state.fileHandle ? raw : '';
+      return parseCurrentInput(raw, nonUtf8);
     }
 
     function formatBytes(bytes) {
@@ -3920,22 +4352,31 @@
     }
 
     function updateSaveButton() {
-      const canSave = Boolean(state.rawXml && state.params.length && state.dirty && !activeSaves.has(state));
-      refs.saveDtsxBtn.disabled = !canSave;
-      setButtonIcon(refs.saveDtsxBtn, state.fileHandle ? 'save' : 'download', state.fileHandle ? 'Save DTSX' : 'Download DTSX');
+      const busy = activeSaves.has(state);
+      const canReview = Boolean(state.rawXml && state.dirty && !busy);
+      const action = state.fileHandle ? 'Save DTSX' : 'Download DTSX';
+      refs.undoAll.disabled = !canReview;
+      refs.saveDtsxBtn.disabled = !canReview;
+      refs.saveChanges.disabled = !canReview || state.invalidEdit;
+      refs.saveChanges.textContent = action;
+      const label = 'Review changes and ' + action;
+      if (refs.saveDtsxBtn.title !== label) setButtonIcon(refs.saveDtsxBtn, state.fileHandle ? 'save' : 'download', label);
     }
 
     function updateEditControls() {
-      const hasParams = Boolean(state.params.length);
-      refs.editParamsBtn.disabled = !hasParams;
+      const hasEditableValues = state.params.some(editableScalar) || state.vars.some(editableVariable);
+      refs.editParamsBtn.disabled = !hasEditableValues;
       refs.editParamsBtn.setAttribute('aria-pressed', String(state.editMode));
-      setButtonIcon(refs.editParamsBtn, state.editMode ? 'done' : 'edit', state.editMode ? 'Done editing' : 'Edit parameters');
+      setButtonIcon(refs.editParamsBtn, state.editMode ? 'done' : 'edit', state.editMode ? 'Done editing' : 'Edit parameters and variables');
     }
 
     function setEditMode(enabled) {
-      if (!state.params.length) return;
+      if (refs.editParamsBtn.disabled) return;
       state.editMode = enabled;
       renderParameters();
+      renderCollection(refs.bodyVars, state.vars, item => resultRow(item, 'variable'), 'No variables found.');
+      if (enabled && state.vars.some(editableVariable)) setPanelCollapsed(refs.varsToggle, false);
+      else if (!enabled && compactDetails) setPanelCollapsed(refs.varsToggle, true);
       updateEditControls();
       if (enabled) {
         if (refs.paramsToggle.getAttribute('aria-expanded') === 'false') {
@@ -3943,6 +4384,7 @@
           updateToggleAllButton();
         }
       }
+      updateToggleAllButton();
       applyFilter();
     }
 
@@ -3956,40 +4398,144 @@
       return documentNode;
     }
 
-    function setParameterElementValue(element, value) {
-      const valueElement = directChildren(element, 'Property').find(item => attribute(item, 'Name') === 'ParameterValue');
-      if (valueElement) {
-        valueElement.textContent = value;
-        return;
+    // The XML parser validates the document. This pass only locates existing tokens.
+    function xmlRanges(raw, documentNode) {
+      const elements = documentNode.getElementsByTagName('*');
+      const ranges = new Map();
+      const stack = [];
+      let index = 0;
+      let start = raw.indexOf('<');
+      while (start >= 0) {
+        const delimiter = raw.startsWith('<!--', start) ? '-->' : raw.startsWith('<![CDATA[', start) ? ']]>'
+          : raw.startsWith('<?', start) ? '?>' : '';
+        if (delimiter) {
+          const end = raw.indexOf(delimiter, start + 2);
+          if (end < 0) throw new InspectorError('Incomplete XML markup.');
+          start = raw.indexOf('<', end + delimiter.length);
+          continue;
+        }
+        let end = start + 1;
+        while (end < raw.length && raw[end] !== '>') {
+          if (raw[end] === '"' || raw[end] === "'") end = raw.indexOf(raw[end], end + 1);
+          if (end < 0) throw new InspectorError('Incomplete XML attribute.');
+          end++;
+        }
+        const tag = raw.slice(start, end + 1);
+        if (tag.startsWith('</')) {
+          stack.pop().end = start;
+        } else {
+          const element = elements[index++];
+          if (!element || tag.slice(1).split(/[\s/>]/, 1)[0] !== element.nodeName) {
+            throw new InspectorError('Could not match the original XML elements.');
+          }
+          const range = { start, content: end + 1, empty: tag.endsWith('/>') };
+          ranges.set(element, range);
+          if (!range.empty) stack.push(range);
+        }
+        start = raw.indexOf('<', end + 1);
       }
-      const valueAttribute = Array.from(element.attributes || []).find(item => localName(item) === 'Value');
-      if (valueAttribute) {
-        valueAttribute.value = value;
-        return;
+      if (index !== elements.length || stack.length) throw new InspectorError('Incomplete XML element mapping.');
+      return ranges;
+    }
+
+    function validateEditedValue(item) {
+      const type = Number(item.dataType);
+      if (!editableScalar(item)) throw new InspectorError('Editing ' + typeLabel(item.dataType) + ' values is unsupported.');
+      const value = item.value.trim();
+      const bits = { 2: 16, 3: 32, 16: 8, 17: 8, 18: 16, 19: 32, 20: 64, 21: 64 }[type];
+      let valid = true;
+      if (bits) {
+        const signed = [2, 3, 16, 20].includes(type);
+        const limit = 1n << BigInt(signed ? bits - 1 : bits);
+        valid = /^[+-]?\d{1,20}$/.test(value) && BigInt(value) >= (signed ? -limit : 0n) && BigInt(value) < limit;
+      } else if (type === 11) {
+        valid = /^(?:true|false|-1|0|1)$/i.test(value);
+      } else if ([4, 5, 6, 14].includes(type)) {
+        valid = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value) && Number.isFinite(Number(value));
       }
-      if (element.namespaceURI && element.prefix) {
-        element.setAttributeNS(element.namespaceURI, `${element.prefix}:Value`, value);
-      } else {
-        element.setAttribute('Value', value);
+      if (!valid) throw new InspectorError(item.name + ' requires a valid ' + typeLabel(type) + ' value.');
+    }
+
+    function valuePatch(raw, ranges, element, item) {
+      const variable = Boolean(item.qualifiedName);
+      const target = variable ? directChild(element, 'VariableValue')
+        : directChildren(element, 'Property').find(child => attribute(child, 'Name') === 'ParameterValue');
+      const attr = !target && !variable && Array.from(element.attributes).find(a => localName(a) === 'Value');
+      if (isTrue(field(target, 'Encrypted')) || isTrue(field(element, 'Encrypted'))) {
+        throw new InspectorError('Protected value for ' + item.name + '.');
       }
+      const range = ranges.get(target || element);
+      const value = item.value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+        .replaceAll('\r', '&#13;').replaceAll('\n', '&#10;');
+      if (attr) {
+        const tag = raw.slice(range.start, range.content);
+        for (const match of tag.matchAll(/([^\s=<>/]+)\s*=\s*("[^"]*"|'[^']*')/g)) {
+          if (match[1] !== attr.name) continue;
+          const start = range.start + match.index + match[0].length - match[2].length + 1;
+          const text = value.replaceAll('"', '&quot;').replaceAll("'", '&apos;').replaceAll('\t', '&#9;');
+          return { start, end: start + match[2].length - 2, text };
+        }
+      }
+      if (!target || Array.from(target.childNodes).some(node => node.nodeType !== 3 && node.nodeType !== 4)) {
+        throw new InspectorError('Unsupported or protected value for ' + item.name + '.');
+      }
+      if (range.empty) return { start: range.content - 2, end: range.content, text: '>' + value + '</' + target.nodeName + '>' };
+      const cdata = target.firstChild?.nodeType === 4 && Array.from(target.childNodes).every(node => node.nodeType === 4);
+      const text = cdata && !item.value.includes('\r') ? '<![CDATA[' + item.value.replaceAll(']]>', ']]]]><![CDATA[>') + ']]>' : value;
+      return { start: range.content, end: range.end, text };
+    }
+
+    function originalElement(documentNode, item) {
+      const path = [];
+      let source = sourceElements.get(item);
+      while (source.parentElement?.parentElement) {
+        path.unshift(Array.prototype.indexOf.call(source.parentElement.children, source));
+        source = source.parentElement;
+      }
+      const element = path.reduce((parent, index) => parent.children[index], documentNode.documentElement);
+      if (element.nodeName !== sourceElements.get(item).nodeName) throw new InspectorError('Could not match ' + item.name + '.');
+      return element;
     }
 
     function buildUpdatedDtsx() {
-      const documentNode = editableDocument(state.rawXml);
-      const parameterElements = elementsByLocalName(documentNode, 'PackageParameter')
-        .filter(element => element.parentElement && localName(element.parentElement) === 'PackageParameters');
-      for (const item of state.params) {
-        if (item.value === item.originalValue) continue;
-        const element = parameterElements[item.sourceIndex];
-        if (!element) throw new InspectorError(`Parameter ${item.name} could not be mapped back to the source document.`);
-        setParameterElementValue(element, item.value);
+      const raw = state.rawXml;
+      const documentNode = editableDocument(raw);
+      const root = documentNode.documentElement;
+      const packageType = field(root, 'ExecutableType') || field(root, 'CreationName') || '';
+      const isPackage = /(?:^|[.:])Package(?:,|$)/i.test(packageType) ||
+        attribute(root, 'refId') === 'Package' || field(root, 'PackageFormatVersion') !== null;
+      if (localName(root) !== 'Executable' || !isPackage) {
+        throw new InspectorError('Saving requires a complete DTSX package.');
       }
-      let updated = new XMLSerializer().serializeToString(documentNode);
-      const declaration = String(state.rawXml).match(/^\uFEFF?(<\?xml[\s\S]*?\?>)/i);
-      if (declaration && !/^<\?xml/i.test(updated)) updated = `${declaration[1]}\n${updated}`;
-      if (String(state.rawXml).includes('\r\n')) updated = updated.replace(/\r?\n/g, '\r\n');
-      if (String(state.rawXml).startsWith('\uFEFF')) updated = `\uFEFF${updated}`;
-      parseXml(updated);
+      const encoding = raw.match(/^\uFEFF?<\?xml\s+[^?]*?encoding\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (state.nonUtf8 || (encoding && !/^utf-8$/i.test(encoding)) ||
+          ['EncryptedData', 'Signature'].some(name => elementsByLocalName(documentNode, name).length)) {
+        throw new InspectorError('Saving requires an unsigned, unencrypted UTF-8 package.');
+      }
+      const ranges = xmlRanges(raw, documentNode);
+      const updatedItems = [...state.params, ...state.vars].filter(item => item.value !== item.originalValue);
+      const patches = updatedItems.map(item => {
+        validateEditedValue(item);
+        if (item.qualifiedName && !editableVariable(item)) throw new InspectorError('Variable is read only.');
+        const element = originalElement(documentNode, item);
+        const label = field(element, 'ObjectName') || field(element, 'Name');
+        if (label !== item.name) throw new InspectorError('Cannot locate ' + item.name + ' in the source XML.');
+        return valuePatch(raw, ranges, element, item);
+      });
+      let updated = raw;
+      let boundary = raw.length;
+      for (const patch of patches.sort((a, b) => b.start - a.start)) {
+        if (patch.end > boundary) throw new InspectorError('Overlapping XML changes.');
+        updated = updated.slice(0, patch.start) + patch.text + updated.slice(patch.end);
+        boundary = patch.start;
+      }
+      if (new Blob([updated]).size > MAX_FILE_BYTES) throw new InspectorError('The edited file exceeds the 15 MB limit.');
+      const checked = editableDocument(updated);
+      const matches = (current, parsed) => current.length === parsed.length &&
+        current.every((item, index) => item.name === parsed[index].name && item.value === parsed[index].value);
+      if (!matches(state.params, extractParameters(checked)) || !matches(state.vars, extractVariables(checked))) {
+        throw new InspectorError('The edited values could not be verified. No file was written.');
+      }
       return updated;
     }
 
@@ -4009,20 +4555,20 @@
     function commitParameterChanges(updated, savedValues) {
       state.rawXml = updated;
       refs.xmlInput.value = updated;
-      for (const item of state.params) {
-        item.originalValue = savedValues.get(item);
-        item.searchText = parameterSearchText(item);
-        item.inputNode?.classList.toggle('is-dirty', item.value !== item.originalValue);
+      refs.changes.close();
+      for (const [item, value] of savedValues) {
+        item.originalValue = value;
+        item.inputNode?.classList.toggle('is-dirty', item.value !== value);
       }
-      state.dirty = state.params.some(item => item.value !== item.originalValue);
+      updateChanges();
     }
 
     async function saveUpdatedDtsx() {
-      if (!state.dirty || activeSaves.has(state)) return;
+      if (!state.dirty || state.invalidEdit || activeSaves.has(state)) return;
       const packageState = state;
       const { rawXml, fileHandle, fileContents, filename } = packageState;
       const isCurrent = () => state === packageState && state.rawXml === rawXml && state.fileHandle === fileHandle;
-      const savedValues = new Map(state.params.map(item => [item, item.value]));
+      const savedValues = new Map([...state.params, ...state.vars].map(item => [item, item.value]));
       const changedSensitive = state.params.some(item => item.sensitive && item.value !== item.originalValue);
       activeSaves.add(packageState);
       updateSaveButton();
@@ -4033,7 +4579,7 @@
           let writable;
           try {
             const diskFile = await fileHandle.getFile();
-            const diskXml = diskFile.size <= MAX_FILE_BYTES ? (await readFileText(diskFile)).replace(/\r\n?/g, '\n') : null;
+            const diskXml = diskFile.size <= MAX_FILE_BYTES ? (await readFileText(diskFile)).raw : null;
             if (!isCurrent()) return;
             if (diskXml !== fileContents) {
               downloadReason = 'The original DTSX changed on disk. Your edits were downloaded as a separate copy.';
@@ -4049,11 +4595,11 @@
                 await writable.close();
                 writable = null;
                 if (!isCurrent()) return;
-                state.fileContents = updated.replace(/\r\n?/g, '\n');
+                state.fileContents = updated;
                 commitParameterChanges(updated, savedValues);
                 const sensitiveNote = changedSensitive ? ' Review the package protection settings because a sensitive value changed.' : '';
-                setStatus(`Saved parameter changes to ${filename}. Visual Studio may ask you to reload the externally changed file.${sensitiveNote}`, changedSensitive ? 'warn' : 'ok');
-                showToast('DTSX parameter changes saved');
+                setStatus(`Saved changes to ${filename}. Visual Studio may ask you to reload the externally changed file.${sensitiveNote}`, changedSensitive ? 'warn' : 'ok');
+                showToast('DTSX changes saved');
                 return;
               }
             }
@@ -4072,7 +4618,12 @@
         const message = downloadReason || 'Updated DTSX downloaded. Replace or reopen the project file in Visual Studio after reviewing it.';
         setStatus(message + sensitiveNote, downloadReason || changedSensitive ? 'warn' : 'ok');
       } catch (error) {
-        if (isCurrent()) setStatus(error instanceof InspectorError ? error.message : 'The edited DTSX could not be created.', 'error');
+        if (isCurrent()) {
+          const message = error instanceof InspectorError ? error.message : 'The edited DTSX could not be created.';
+          setStatus(message, 'error');
+          showToast(message);
+          if (refs.changes.open) document.getElementById('reviewError').textContent = message;
+        }
       } finally {
         activeSaves.delete(packageState);
         updateSaveButton();
@@ -4205,7 +4756,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
 
     function exportData() {
       const cleanParams = state.params.map(({ node, searchText, inputNode, copyNode, originalValue, sourceIndex, ...item }) => item);
-      const cleanVars = state.vars.map(({ node, searchText, ...item }) => item);
+      const cleanVars = state.vars.map(({ node, searchText, inputNode, copyNode, originalValue, ...item }) => item);
       const cleanScripts = state.scripts.map(task => {
         const { node, searchText, ...item } = task;
         const flowNode = state.flow.nodeByTask.get(task);
@@ -4221,6 +4772,9 @@ Finish this review even if answers are pending. Wait for my answers or an explic
         variables: cleanVars,
         tasks: cleanScripts,
         notices: state.notices,
+        problems: state.problems.map(({ task, ...issue }) => ({
+          ...issue, task: task?.name, flowId: state.flow.nodeByTask.get(task)?.id, enabled: state.flow.nodeByTask.get(task)?.enabled
+        })),
         controlFlow: exportControlFlow(state.flow)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -4284,6 +4838,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     }
 
     function reset() {
+      refs.changes.close();
       inputVersion += 1;
       resetPrompt();
       setBusy(false);
@@ -4359,6 +4914,8 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       state.fileHandle = null;
       state.fileContents = '';
       state.rawXml = '';
+      state.nonUtf8 = false;
+      refs.changes.close();
       state.dirty = false;
       updateSaveButton();
       if (!refs.results.hidden) setStatus('Input changed. Parse again to refresh the results.', 'warn');
@@ -4432,22 +4989,105 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     setButtonIcon(refs.openPromptBtn, 'prompt', 'Copy prompt');
     setButtonIcon(refs.copyPromptBtn, 'prompt', 'Copy prompt');
     setButtonIcon(refs.moreActionsBtn, 'more', 'More options');
+    setButtonIcon(refs.undoAll, 'undo', 'Undo all changes');
     refs.compactDetailsBtn.addEventListener('click', () => setDetailsLayout(true));
     refs.standardDetailsBtn.addEventListener('click', () => setDetailsLayout(false));
     if (typeof ResizeObserver === 'function') new ResizeObserver(resizeDiagram).observe(refs.designCanvas);
     else window.addEventListener('resize', resizeDiagram);
-    refs.results.addEventListener('input', event => {
-      const input = event.target.closest('[data-parameter-index]');
-      if (!input) return;
-      const sourceIndex = Number.parseInt(input.dataset.parameterIndex, 10);
-      const item = state.params.find(parameter => parameter.sourceIndex === sourceIndex);
-      if (!item) return;
-      item.value = input.value;
-      item.searchText = parameterSearchText(item);
-      input.classList.toggle('is-dirty', item.value !== item.originalValue);
-      if (item.copyNode) copyValues.set(item.copyNode, item.value);
-      state.dirty = state.params.some(parameter => parameter.value !== parameter.originalValue);
+    function updateChanges() {
+      state.dirty = false;
+      state.invalidEdit = false;
+      for (const item of [...state.params, ...state.vars]) {
+        if (item.value === item.originalValue) continue;
+        state.dirty = true;
+        try {
+          validateEditedValue(item);
+          item.inputNode?.removeAttribute('aria-invalid');
+        } catch {
+          state.invalidEdit = true;
+          item.inputNode?.setAttribute('aria-invalid', 'true');
+        }
+      }
       updateSaveButton();
+    }
+
+    function reviewTable(title, items) {
+      const section = createElement('section');
+      section.append(createElement('h3', '', title));
+      const wrap = createElement('div', 'change-table-wrap');
+      const table = createElement('table', 'package-table change-table');
+      table.setAttribute('aria-label', title);
+      const header = table.createTHead().insertRow();
+      for (const label of ['Name', 'Before', 'After']) {
+        const cell = createElement('th', '', label);
+        cell.scope = 'col';
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      for (const item of items) {
+        const row = body.insertRow();
+        row.className = 'change-row';
+        const label = item.qualifiedName ? item.scope + ' / ' + item.qualifiedName : item.name;
+        const name = createElement('th', '', label);
+        name.scope = 'row';
+        row.append(name);
+        try {
+          validateEditedValue(item);
+        } catch (error) {
+          name.append(createElement('span', 'problem-error', error.message));
+        }
+        for (const value of [item.originalValue, item.value]) {
+          row.append(createElement('td', '', item.sensitive ? '••••••' : value || '(empty)'));
+        }
+      }
+      wrap.append(table);
+      section.append(wrap);
+      return section;
+    }
+
+    function openReview() {
+      if (!state.dirty || !state.rawXml || activeSaves.has(state) || refs.changes.open) return;
+      const params = state.params.filter(item => item.value !== item.originalValue);
+      const vars = state.vars.filter(item => item.value !== item.originalValue);
+      const sections = [];
+      if (params.length) sections.push(reviewTable('Package Parameters', params));
+      if (vars.length) sections.push(reviewTable('Variables', vars));
+      document.getElementById('changeCount').textContent = String(params.length + vars.length);
+      document.getElementById('reviewError').textContent = state.invalidEdit ? 'Fix invalid values before saving.' : '';
+      refs.changeRows.replaceChildren(...sections);
+      refs.changeRows.scrollTop = 0;
+      setMoreActionsOpen(false);
+      refs.changes.showModal();
+    }
+
+    function changeValue(item, value) {
+      item.value = value;
+      item.inputNode?.removeAttribute('aria-invalid');
+      item.searchText = item.qualifiedName ? [item.name, item.qualifiedName, item.scope, value, typeLabel(item.dataType), item.dtsid].join(' ').toLowerCase() : parameterSearchText(item);
+      item.inputNode?.classList.toggle('is-dirty', value !== item.originalValue);
+      if (item.copyNode) copyValues.set(item.copyNode, value);
+    }
+
+    function undoAllChanges() {
+      if (!state.rawXml || !state.dirty || activeSaves.has(state)) return;
+      for (const item of [...state.params, ...state.vars]) changeValue(item, item.originalValue);
+      setEditMode(state.editMode);
+      updateChanges();
+    }
+
+    refs.saveChanges.addEventListener('click', saveUpdatedDtsx);
+    refs.undoAll.addEventListener('click', undoAllChanges);
+    document.getElementById('closeReview').addEventListener('click', () => refs.changes.close());
+    document.getElementById('cancelReview').addEventListener('click', () => refs.changes.close());
+    refs.results.addEventListener('input', event => {
+      const input = event.target.closest('[data-parameter-index], [data-variable-index]');
+      if (!input || !state.rawXml) return;
+      const item = input.hasAttribute('data-variable-index') ? state.vars[Number(input.dataset.variableIndex)]
+        : state.params.find(parameter => parameter.sourceIndex === Number(input.dataset.parameterIndex));
+      if (!item || input.value === item.value) return;
+      if (activeSaves.has(state)) return;
+      changeValue(item, input.value);
+      updateChanges();
       if (state.query) applyFilter();
     });
     refs.results.addEventListener('click', event => {
@@ -4493,7 +5133,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       const sections = ['params', 'vars', 'scripts'].map(section => sectionText(section)).filter(text => text.split('\n').length > 1);
       copyText(sections.join('\n\n'));
     });
-    refs.saveDtsxBtn.addEventListener('click', saveUpdatedDtsx);
+    refs.saveDtsxBtn.addEventListener('click', openReview);
     refs.exportBtn.addEventListener('click', exportData);
     refs.openPromptBtn.addEventListener('click', () => {
       setMoreActionsOpen(false);
@@ -4503,18 +5143,37 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     refs.closePromptBtn.addEventListener('click', () => setPromptOpen(false, true));
     refs.promptForm.addEventListener('input', clearPromptFeedback);
     refs.promptForm.addEventListener('submit', copyReviewPrompt);
+    refs.problemsBtn.addEventListener('click', () => {
+      if (refs.problems.hidden) renderProblems();
+      setProblemsOpen(refs.problems.hidden);
+    });
     refs.moreActionsBtn.addEventListener('click', () => {
       const open = refs.moreActions.hidden;
       if (open) setPromptOpen(false);
       setMoreActionsOpen(open);
     });
     document.addEventListener('click', event => {
+      if (!refs.problems.hidden && !refs.problems.contains(event.target) && !refs.problemsBtn.contains(event.target)) {
+        setProblemsOpen(false);
+      }
       if (!refs.moreActions.hidden && !refs.moreActions.contains(event.target) && !refs.moreActionsBtn.contains(event.target)) {
         setMoreActionsOpen(false);
       }
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !event.defaultPrevented) {
+        const card = event.target.closest('.script-card');
+        const expanded = card?.querySelector('.task-problem[aria-expanded="true"]');
+        if (expanded) {
+          expanded.click();
+          expanded.focus({ preventScroll: true });
+          return;
+        }
+        if (!refs.problems.hidden) {
+          setProblemsOpen(false);
+          refs.problemsBtn.focus({ preventScroll: true });
+          return;
+        }
         if (!refs.moreActions.hidden && (refs.moreActions.contains(event.target) || refs.moreActionsBtn.contains(event.target))) {
           setMoreActionsOpen(false);
           refs.moreActionsBtn.focus({ preventScroll: true });
@@ -4527,7 +5186,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLocaleLowerCase() === 's' && state.dirty) {
         event.preventDefault();
-        saveUpdatedDtsx();
+        if (!refs.changes.open) openReview();
       }
     });
 
