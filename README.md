@@ -14,7 +14,7 @@
 
 ## Quick start
 
-1. Download [`index.html`](./index.html) and open it locally in Chrome or Edge. A single HTML file contains the inspector.
+1. Download [`index.html`](./index.html) and open it locally in Chrome or Edge. The inspector runs offline from this single file.
 2. Choose **Load file** or drag a package onto the XML input. The inspector parses `.dtsx`, `.xml`, and `.txt` files that contain SSIS XML.
 3. To inspect pasted XML, choose **Parse** or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (<kbd>Cmd</kbd> + <kbd>Enter</kbd> on macOS).
 4. Open **Design** to explore control flow or **Details** to inspect values, bindings, and code. Use **System**, **Light**, or **Dark** to switch themes.
@@ -28,28 +28,39 @@
 ## Details
 
 - **Compact** is the default. It shows parameters in a table with full, wrapping values and collapses the Variables section. **Standard** shows parameter cards in a wider column beside scoped variables.
-- Filter parameters, variables, bindings, task configuration, and source. A search like `@ST_Validate_Order_Payload` shows the selected tasks references and their read/write indicators.
+- Filter parameters, variables, bindings, task configuration, and source. A search like `@ST_Validate_Order_Payload` shows the selected task’s references and their read/write indicators.
 - Use **Config** to review task settings and declared bindings. Use **Code** to view or copy embedded Script Task source and inline SQL. C# and T-SQL have syntax highlighting and line numbers.
 
 <p align="center">
-  <a href="./docs/images/task-details-dark.png"><img src="./docs/images/task-details-dark-preview.png" width="380" alt="Dark-mode Details view with filtered parameters and syntax-highlighted C# source"></a>
+  <a href="./docs/images/task-details-dark-preview.png"><img src="./docs/images/task-details-dark-preview.png" width="380" alt="Dark-mode Details view with filtered parameters and syntax-highlighted C# source"></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="./docs/images/task-details.png"><img src="./docs/images/task-details-light-preview.png" width="380" alt="Light-mode Details view with the same filtered parameters and C# source"></a>
+  <a href="./docs/images/task-details-light-preview.png"><img src="./docs/images/task-details-light-preview.png" width="380" alt="Light-mode Details view with the same filtered parameters and C# source"></a>
 </p>
 
 <p align="center"><em>Task-filtered parameters and embedded C# source in Dark and Light themes.</em></p>
 
-## Edit package parameters
+## Check the package
 
-1. In **Details**, open **More options**, select **Edit parameters**, and change the values you need.
-2. Open **More options** again and select **Done editing** to return to the read-only view.
-3. From **More options**, select **Save DTSX** if the browser allows direct file access. Otherwise, select **Download DTSX** for an edited copy. If the inspector detects a change to the original on disk, it downloads a separate copy.
+- Select the **Problems** icon in Details to see findings across the package. Select a finding to open the relevant task. The diagram marks errors in red and warnings in amber. Findings identify disabled tasks.
+- Select a task’s **Errors** badge to see its findings beside the code. Affected line numbers appear in red when the source opens. Hover over the **!** beside a line number for the message, or select a finding to jump to the line.
+- If a script writes to a variable declared in `ReadOnlyVariables`, move it to `ReadWriteVariables` in the task configuration. For a missing read binding, check that the name and capitalization match the declaration.
 
-Save any pending changes in Visual Studio before editing the same package externally. Visual Studio may prompt you to reload the file.
+The checker reads the package locally. It checks direct script references against the declared read and write lists. Dynamic calls, missing source and external project objects can limit what it can verify. It does not run the package or connect to a database.
+
+For Execute SQL tasks, **Config** shows the connection, SQL source and result type. The connection includes the manager name, server and database when available. Export JSON includes provider details, expression references and parameter and result mappings. The connection summary omits passwords and full connection strings.
+
+## Edit and review changes
+
+1. In **Details → More options**, choose **Edit parameters and variables**. Check the scope before editing a variable with a shared name. Select **Done editing** to return to the read-only view with your changes still pending.
+2. Select **Save DTSX** or **Download DTSX** in More options, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>Cmd</kbd> + <kbd>S</kbd> on macOS) to open the review dialog. It shows the original and proposed values for changed parameters and variables. Sensitive parameter values are masked in the review dialog.
+3. Confirm in the dialog to write the package or return to editing. **Undo all** in More options discards pending changes. If the original changed on disk, the inspector downloads a separate copy.
+
+Editing supports string, numeric and Boolean values in complete, unsigned, unencrypted UTF-8 packages. The editor leaves read-only, expression-driven, system and sensitive variables untouched. It patches the original XML at the selected values and verifies the result before writing. Save pending changes in Visual Studio first and validate the edited package in your target SSIS environment.
 
 ## Export and privacy
 
-- **Export JSON** includes all extracted parameters, variables, tasks, usage, and control flow data, including layout, even while a filter is active.
+- Review the JSON before sharing it. It can contain sensitive values and embedded source code.
+- **Export JSON** includes all extracted parameters, variables, tasks, checker findings, usage, and control flow data, including layout, even while a filter is active.
 - The **Copy prompt** icon reveals optional fields below the toolbar and is highlighted after JSON export. Add a use case, an error, or leave both blank for a general review. Paste the prompt and attach the JSON separately.
 - For enabled-flow analysis, filter tasks and control flow nodes to `enabled: true`. The `disabled` flag records the item's own setting, while `disabledByAncestor` identifies tasks under a disabled container or event handler. A constraint with `connectsEnabledTasks: true` links two enabled tasks. These flags describe package configuration. Precedence outcomes and expressions still determine what runs.
 - Package processing and export happen in the browser. The inspector makes no network requests and uses no uploads, analytics, cookies, or external dependencies.
