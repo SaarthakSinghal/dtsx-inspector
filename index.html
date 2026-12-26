@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b3+qhIsCQziMswRRGMv66aAsaDxA+NPlQx+P7eBRND8='; style-src 'sha256-EIOa5lTSf9B/aPL+dwoOXHlmxBN9yXuCr97qksJ0FoY='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FfApuf8b6luMBrdpMDeqdy6NIij++qILGv4K5MluuLw='; style-src 'sha256-GbNEyRbg9BAWj2pC2+Tvnfy7P+z4MqaVgK5RmrZTjds='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -707,6 +707,7 @@
     .problem-row span { display: block; margin-top: 2px; color: var(--text-dim); }
     .problem-row strong { font-family: var(--font-mono); font-size: 11.5px; }
     .problem-error, .code-line-number.problem-line { color: var(--red); }
+    .code-line-number.problem-warning, .line-alert.problem-warning { color: var(--accent); }
     .code-line-number.problem-line { position: relative; font-weight: bold; background: var(--surface-3); }
     .line-alert {
       position: absolute;
@@ -732,7 +733,6 @@
     .task-problem[aria-expanded="true"] { background: var(--surface-3); }
     .choice-btn.has-errors { border-left-color: var(--red); }
     .problem-warning { color: var(--accent); }
-    .problem-unknown { color: var(--text-faint); }
     .parameter-editor textarea { resize: vertical; min-height: 64px; }
     .parameter-value-input.is-dirty { border-color: var(--accent); }
     .parameter-value-input[aria-invalid=true] { border-color: var(--red); }
@@ -2362,15 +2362,20 @@
       };
       for (const task of data.scripts) {
         const usage = data.usageByTask.get(task);
+        const sourceLines = new Map();
+        const references = scriptEvidence.get(scriptReferences.get(task)) || [];
+        for (const evidence of references) {
+          const key = normalizedReference(evidence.binding);
+          if (!sourceLines.has(key)) sourceLines.set(key, evidence);
+        }
         const declared = new Set(task.readOnly.map(entry => entry.name));
         const writable = new Set(task.readWrite.map(entry => entry.name));
         if (task.taskType === 'script') {
-          if (!task.sources.length) report(task, 'unknown', 'Source unavailable. Script access cannot be checked.');
           for (const name of writable) {
             if (declared.has(name)) report(task, 'error', name + ' appears in both variable lists.');
           }
           const seen = new Set();
-          for (const evidence of scriptEvidence.get(scriptReferences.get(task)) || []) {
+          for (const evidence of references) {
             const { binding, write } = evidence;
             if (seen.has(binding + write)) continue;
             seen.add(binding + write);
@@ -2392,7 +2397,6 @@
             ['refId', 'DTSID', 'ObjectName'].some(name => key(field(manager, name)) === key(reference)));
           if (dynamic) {
             task.config.connectionDetails = { endpoint: 'Resolved at runtime' };
-            report(task, 'unknown', 'A task expression determines the SQL connection at runtime.');
           } else if (matches.length === 1) {
             const manager = matches[0];
             if (!connections.has(manager)) connections.set(manager, connectionDetails(manager));
@@ -2400,10 +2404,8 @@
             const connectionText = Object.values(task.config.connectionDetails).join(' ').toLocaleLowerCase();
             task.baseSearchText += ' ' + connectionText;
             task.searchText += ' ' + connectionText;
-          } else if (reference === 'Not available') {
-            report(task, root ? 'error' : 'unknown', 'No SQL connection is specified.');
-          } else {
-            report(task, 'unknown', matches.length ? 'Ambiguous connection manager.' : 'Connection manager unavailable in this XML. Check project connections.');
+          } else if (root && reference === 'Not available') {
+            report(task, 'error', 'No SQL connection is specified.');
           }
           const sql = ownedDescendantByLocalNames(sourceElements.get(task), ['SqlTaskData']);
           if (sql) {
@@ -2414,14 +2416,26 @@
             }
           }
           const slots = new Set();
+          const sqlLines = new Map();
+          let line = 1;
+          let offset = 0;
+          for (const token of task.code.matchAll(CODE_TOKENS.sql)) {
+            const variable = token.groups.variable?.toLowerCase();
+            if (!variable || sqlLines.has(variable)) continue;
+            line += task.code.slice(offset, token.index).split(/\r\n?|\n/).length - 1;
+            offset = token.index;
+            sqlLines.set(variable, { file: 'SQL query', line });
+          }
           for (const entry of new Set([...task.readOnly, ...task.readWrite])) {
             if (entry.sqlParameter === undefined) continue;
             const slot = entry.sqlParameter.toLowerCase();
+            const evidence = sqlLines.get(slot);
+            if (evidence) sourceLines.set(normalizedReference(entry.name), evidence);
             if (!slot) report(task, 'warning', 'Missing SQL parameter name for ' + entry.name + '.');
-            if (slot && slots.has(slot)) report(task, 'warning', 'Duplicate SQL parameter mapping ' + slot + '.');
+            if (slot && slots.has(slot)) report(task, 'warning', 'Duplicate SQL parameter mapping ' + slot + '.', evidence);
             slots.add(slot);
             if (!/^(?:input|output|inputoutput|input\/output|inout|returnvalue|return)$/.test(entry.direction)) {
-              report(task, 'warning', 'Check the SQL direction for ' + entry.name + '.');
+              report(task, 'warning', 'Check the SQL direction for ' + entry.name + '.', evidence);
             }
           }
           if (/none/i.test(task.config.resultType) && task.readWrite.some(entry => entry.sqlResult !== undefined)) {
@@ -2431,7 +2445,9 @@
         for (const entry of usage.values()) {
           if (!entry.item) {
             const external = /^(?:System|\$Project)::/i.test(entry.name);
-            report(task, !root || external ? 'unknown' : 'warning', entry.name + ' could not be resolved in this scope.');
+            if (root && !external) {
+              report(task, 'warning', entry.name + ' could not be resolved in this scope.', sourceLines.get(normalizedReference(entry.name)));
+            }
           } else if (entry.access.has('Write') && (entry.item.readOnly || entry.item.evaluateAsExpression || !entry.item.qualifiedName)) {
             report(task, 'error', entry.name + ' is a write target with a read-only value.');
           }
@@ -3728,17 +3744,17 @@
 
     function renderCode(pre, file, task) {
       const source = file.code;
-      const errors = new Map();
+      const findings = new Map();
       for (const issue of state.problemsByTask?.get(task) || []) {
-        if (issue.level !== 'error' || issue.evidence?.file !== file.name) continue;
+        if (issue.evidence?.file !== file.name) continue;
         const line = issue.evidence.line;
-        if (!errors.has(line)) errors.set(line, []);
-        errors.get(line).push(issue.message);
+        if (!findings.has(line)) findings.set(line, []);
+        findings.get(line).push(issue);
       }
       const language = task.taskType === 'sql' ? 'sql' : /\.cs$/i.test(file.name) ? 'cs' : '';
       // Keep very large embedded sources readable without creating thousands of token or line elements.
       const large = source.length > 120000 || (source.match(/\r\n?|\n/g)?.length || 0) >= 5000;
-      if (large && !errors.size) {
+      if (large && !findings.size) {
         pre.textContent = source;
         return;
       }
@@ -3747,10 +3763,12 @@
       function numberLine() {
         const number = createElement('span', 'code-line-number');
         number.dataset.line = String(++line);
-        if (errors.has(line)) {
-          number.classList.add('problem-line');
-          const marker = actionButton('', () => showTaskFindings(task, 'error', true), 'line-alert');
-          marker.title = errors.get(line).join('\n');
+        if (findings.has(line)) {
+          const issues = findings.get(line);
+          const level = issues.some(issue => issue.level === 'error') ? 'error' : 'warning';
+          number.classList.add('problem-line', 'problem-' + level);
+          const marker = actionButton('', () => showTaskFindings(task, level, true), 'line-alert problem-' + level);
+          marker.title = issues.map(issue => issue.message).join('\n');
           marker.setAttribute('aria-label', 'Line ' + line + ' · ' + marker.title);
           number.append(marker);
         } else {
@@ -3795,7 +3813,7 @@
       head.append(badge(item.kind, item.taskType === 'sql' ? 'task-kind-sql' : 'task-kind-script'));
       if (item.language) head.append(badge(item.language));
       const issues = state.problemsByTask.get(item) || [];
-      for (const level of ['error', 'warning', 'unknown']) {
+      for (const level of ['error', 'warning']) {
         const count = issues.filter(issue => issue.level === level).length;
         if (!count) continue;
         const link = actionButton(problemLabel(level, count), () => showTaskFindings(item, level), 'badge task-problem problem-' + level);
@@ -4030,7 +4048,7 @@
       const line = code.querySelector('[data-line="' + evidence.line + '"]');
       if (line) {
         code.scrollTop += line.getBoundingClientRect().top - code.getBoundingClientRect().top - code.clientHeight / 3;
-        if (line.getBoundingClientRect().bottom > window.innerHeight) scrollPageTo(line, .5);
+        if (line.getBoundingClientRect().bottom > window.innerHeight || line.getBoundingClientRect().top < 0) scrollPageTo(line, .5);
       }
       code.focus({ preventScroll: true });
     }
@@ -4053,12 +4071,12 @@
     }
 
     function problemLabel(level, count) {
-      return count + ' ' + (level === 'unknown' ? 'unverified' : level + (count === 1 ? '' : 's'));
+      return count + ' ' + level + (count === 1 ? '' : 's');
     }
 
     function renderProblems(task = null) {
       const problems = task ? state.problemsByTask.get(task) : state.problems;
-      const counts = ['error', 'warning', 'unknown'].map(level => {
+      const counts = ['error', 'warning'].map(level => {
         const count = problems.filter(issue => issue.level === level).length;
         return count ? problemLabel(level, count) : '';
       }).filter(Boolean);
@@ -4069,7 +4087,7 @@
       if (task) rows.push(actionButton('Show all problems', () => renderProblems(), 'btn'));
       for (const issue of problems) {
         const { level, message, evidence, task: owner } = issue;
-        const label = level === 'unknown' ? 'Unverified' : level === 'error' ? 'Error' : 'Warning';
+        const label = level === 'error' ? 'Error' : 'Warning';
         const row = owner ? actionButton('', () => jumpToFinding(issue), 'problem-row') : createElement('div', 'problem-row');
         const node = state.flow.nodeByTask.get(owner);
         const title = owner ? owner.scope + (node?.enabled === false ? ' · Disabled' : '') : 'Control flow';
@@ -4085,7 +4103,7 @@
       updateChanges();
       setProblemsOpen(false);
       const count = state.problems.length;
-      const level = ['error', 'warning', 'unknown'].find(key => state.problems.some(issue => issue.level === key));
+      const level = ['error', 'warning'].find(key => state.problems.some(issue => issue.level === key));
       setButtonIcon(refs.problemsBtn, 'problems', 'Problems · ' + count);
       refs.problemsBtn.className = 'btn icon-btn' + (level ? ' problem-' + level : '');
       if (count) refs.problemsBtn.dataset.count = count > 99 ? '99+' : String(count);
