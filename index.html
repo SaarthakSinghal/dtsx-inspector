@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FfApuf8b6luMBrdpMDeqdy6NIij++qILGv4K5MluuLw='; style-src 'sha256-GbNEyRbg9BAWj2pC2+Tvnfy7P+z4MqaVgK5RmrZTjds='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QK2enyxuOyEvXRw9xtoNExKBw3osRbJ9HGnAwLQdt6I='; style-src 'sha256-b8OkJB53vQ3tK37D3akrPFSR7OidM2yx6UQTNi9NmJo='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -1007,6 +1007,9 @@
       :is(.btn, .layout-choice, .view-tab, .task-tab, .task-design-link):not(:disabled):active {
         transform: translateY(1px);
       }
+      :is(.design-zoom, .file-actions, .layout-toggle, .view-tabs, .task-view-controls, .theme-control) button:active {
+        transform: none;
+      }
       #inputPanelBody:not([hidden]),
       #paneDesign:not([hidden]) .design-frame > :is(.design-bar, .design-footer),
       #paneDetails:not([hidden]) > .overview,
@@ -1118,10 +1121,51 @@
     .edge-completion { color: var(--blue); }
     .edge-expression { color: var(--accent); }
     .edge-other { color: var(--text-dim); }
+    .design-zoom .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      height: 30px;
+      min-height: 30px;
+      padding: 3px 9px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .design-zoom .btn[hidden] { display: none; }
     .design-zoom .btn + .btn { border-left: 0; }
-    .design-zoom .btn { min-height: 30px; padding: 3px 9px; }
-    #designExpand { display: grid; place-items: center; }
-    #designExpand svg { width: 15px; height: 15px; }
+    .design-zoom .btn svg { display: block; width: 15px; height: 15px; }
+    :is(.design-zoom, .file-actions) > .btn:hover { border-color: var(--control-border); }
+    :is(.design-zoom, .file-actions) > .btn[aria-pressed="true"] {
+      border-color: var(--control-border);
+      box-shadow: inset 0 -2px var(--accent);
+    }
+    :is(.design-zoom, .file-actions, .layout-toggle, .view-tabs, .task-view-controls, .theme-control) button:focus-visible {
+      outline-offset: -3px;
+    }
+    .design-zoom { max-width: 100%; overflow-x: auto; }
+    #designEdit[aria-pressed="true"] { color: var(--accent); }
+    #designCanvas.is-editing { background-attachment: local; touch-action: none; user-select: none; }
+    .design-zoom .edit-action { gap: 6px; padding-inline: 10px; }
+    .design-zoom .edit-action:not([hidden]) { margin-left: 6px; border-left: 1px solid var(--control-border); }
+    .design-zoom .edit-action:disabled { cursor: default; }
+    .design-zoom #designEdit[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+    .design-zoom #designEdit[aria-pressed="true"]:hover { background: var(--accent-hover); }
+    .is-editing .flow-node.is-movable { cursor: move; }
+    .is-editing .is-movable:is(:hover, :focus-visible) .node-box { stroke: var(--accent); }
+    .is-editing .flow-node.is-selected .node-box { stroke: var(--accent); stroke-width: 2; fill: var(--surface-3); }
+    .is-editing .flow-node.is-selected .resize-grip { fill: var(--accent); }
+    #changes.confirm-design { width: min(430px, 94vw); }
+    #changes.confirm-design .review-header { border-bottom: 0; padding-block: 22px; }
+    #changes.confirm-design .review-content { padding: 0; }
+    #changes.confirm-design .review-header h2 { font-size: 16px; }
+    .resize-grip { cursor: ew-resize; fill: var(--accent); }
+    .resize-grip rect { fill: transparent; }
+    .alignment-guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
+    .flow-node .node-arrow { fill: transparent; }
+    .flow-node:hover .node-arrow, .flow-node:focus-visible .node-arrow { fill: var(--surface-3); }
+    .flow-node.is-compact-node:not(:hover, :focus-visible, [aria-expanded="true"]) .node-action { opacity: 0; }
+    #designZoomOut, #designZoomIn, #designExpand, #designEdit[aria-pressed="false"] { width: 34px; }
     #designZoomReset { min-width: 52px; font-variant-numeric: tabular-nums; }
     .design-pan-help { flex: 0 0 auto; color: var(--text-faint); font-size: 11px; white-space: nowrap; }
     .design-wheel-help kbd {
@@ -1209,10 +1253,7 @@
     .flow-node:focus { outline: none; }
     .flow-node.is-disabled .node-name, .flow-node.is-disabled .node-kind { opacity: .65; }
     .node-box { fill: var(--surface); stroke: var(--control-border); transition: stroke var(--motion-fast) ease; }
-    .node-arrow { fill: var(--surface-3); }
-    .node-arrow-divider { fill: none; stroke: var(--control-border); }
-    .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-box,
-    .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-arrow-divider { stroke: var(--accent); }
+    .flow-node:is(:hover, :focus-visible, [aria-expanded="true"]) .node-box { stroke: var(--accent); }
     :root[data-theme="light"] .flow-node[aria-expanded="true"] .node-box { fill: var(--node-selected); }
     :root[data-theme="light"] .flow-node[aria-expanded="true"] .node-arrow { fill: var(--node-selected-arrow); }
     .node-name, .node-kind, .node-icon { font-family: var(--font-mono); }
@@ -1380,6 +1421,10 @@
               <button type="button" class="btn" id="designZoomReset" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><span id="designZoomLabel">100%</span></button>
               <button type="button" class="btn" id="designZoomIn" aria-label="Zoom in">+</button>
               <button type="button" class="btn" id="designZoomFit" aria-label="Fit diagram">Fit</button>
+              <button type="button" class="btn edit-action" id="designEdit" aria-pressed="false"></button>
+              <button type="button" class="btn edit-action" id="alignBranches" hidden>Align</button>
+              <button type="button" class="btn edit-action" id="designReset" hidden>Reset</button>
+              <button type="button" class="btn edit-action" id="designReview" hidden>Review</button>
               <button type="button" class="btn" id="designExpand" aria-label="Expand diagram" title="Expand diagram"></button>
             </div>
           </div>
@@ -1676,7 +1721,7 @@
     for (const id of [
       'locationToggle', 'locationMenu', 'customLocationSection', 'customLocations', 'addLocation', 'resetLocations', 'parseButtonText', 'parseButtonArrow', 'hideInputText',
       'tabDesign', 'tabDetails', 'paneDesign', 'paneDetails', 'designCrumbs', 'designCanvas', 'designSvg',
-      'designFrame', 'designDialog', 'designExpand',
+      'designFrame', 'designDialog', 'designExpand', 'designEdit', 'designReset', 'designReview', 'alignBranches',
       'designEmpty', 'designSide', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
       'filterSuggest', 'designSearch', 'designSuggest', 'designSearchStatus', 'otherTaskDetails', 'jumpScrollSpace',
       'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate',
@@ -2729,6 +2774,10 @@
         }
         y += Math.ceil(nodes.length / 3) * 116;
       }
+      for (const node of scope.nodes) {
+        const edit = state.layoutChanges?.get(node);
+        if (edit) positions.set(node, edit.position);
+      }
       return positions;
     }
 
@@ -2768,8 +2817,13 @@
     }
 
     let activeTab = 'design';
+    const GRID = 16;
+    let designEditing = false;
+    let layoutDrag = null;
+    const designSelection = new Set();
     let currentScope = null;
     let selectedNode = null;
+    let diagramWorkspace = null;
     let diagramWidth = 0;
     let diagramHeight = 0;
     let diagramZoom = 1;
@@ -2799,6 +2853,7 @@
       exitFullscreen: 'M2 6h4V2m4 0v4h4m0 4h-4v4m-4 0v-4H2',
       copy: 'M6 6h8v8H6zM3 10H2V2h8v1',
       edit: 'M2 14l.8-3.5L11 2.3l2.7 2.7-8.2 8.2L2 14zM9.7 3.7l2.6 2.6',
+      align: 'M8 1v14M1 4h5v8H1zM10 4h5v8h-5z',
       done: 'M2.5 8l3.4 3.5 7.6-7.7',
       undo: 'M6 3L2 7l4 4M2 7h8a4 4 0 0 1 0 8H7',
       save: 'M2 2h9.8L14 4.2V14H2zM5 2v4h6V2M5 14V9h6v5',
@@ -2831,6 +2886,7 @@
 
     function setView(tab, focus = false) {
       if (tab === 'design') setProblemsOpen(false);
+      if (tab !== 'design' && designEditing) toggleDesignEditing();
       if (tab !== 'design' && refs.designDialog.open) setDiagramExpanded(false, false);
       if (activeTab !== tab) refs.jumpScrollSpace.style.height = '';
       activeTab = tab;
@@ -2894,12 +2950,27 @@
         refs.designSvg.setAttribute('width', Math.max(1, Math.round(diagramWidth * diagramZoom)));
         refs.designSvg.setAttribute('height', Math.max(1, Math.round(diagramHeight * diagramZoom)));
       }
+      if (designEditing && diagramWidth) {
+        const box = refs.designSvg.viewBox.baseVal;
+        const gridSize = GRID * diagramZoom;
+        canvas.style.backgroundSize = gridSize + 'px ' + gridSize + 'px';
+        canvas.style.backgroundPosition = (-box.x * diagramZoom - gridSize / 2) + 'px ' + (-box.y * diagramZoom - gridSize / 2) + 'px';
+      } else {
+        canvas.style.removeProperty('background-size');
+        canvas.style.removeProperty('background-position');
+      }
       refs.designZoomLabel.textContent = `${Math.round(diagramZoom * 100)}%`;
       const pannable = Boolean(diagramWidth && (canvas.scrollWidth > canvas.clientWidth || canvas.scrollHeight > canvas.clientHeight));
       canvas.classList.toggle('is-pannable', pannable);
       refs.designPanHelp.hidden = !pannable;
       for (const button of [refs.designZoomOut, refs.designZoomIn, refs.designZoomFit, refs.designZoomReset]) button.disabled = !diagramWidth;
       refs.designExpand.disabled = !diagramWidth && !refs.designDialog.open;
+      refs.designEdit.disabled = !designEditing && !currentScope?.nodes.some(movableNode) || activeSaves.has(state);
+      refs.alignBranches.hidden = !designEditing;
+      refs.alignBranches.disabled = !designSelection.size || activeSaves.has(state);
+      refs.designReset.hidden = !designEditing && !state.layoutChanges?.size;
+      refs.designReset.disabled = !state.layoutChanges?.size || activeSaves.has(state);
+      refs.designReview.hidden = !state.layoutChanges?.size || designEditing;
     }
 
     function changeZoom(factor, pointer = null) {
@@ -2923,7 +2994,307 @@
       canvas.scrollTop = diagramY * svg.clientHeight - (pointer ? y : canvas.clientHeight / 2);
     }
 
+    function movableNode(node) {
+      return ['script', 'sql'].includes(node.task.taskType);
+    }
+
+    function branchPair() {
+      if (!currentScope || !designSelection.size || designSelection.size > 2) return null;
+      const [first, second] = designSelection;
+      const candidates = second ? currentScope.constraints.filter(edge => edge.to === first).map(edge => edge.from) : [first];
+      for (const parent of candidates) {
+        if (!parent) continue;
+        const edges = currentScope.constraints.filter(edge => edge.from === parent);
+        if (edges.length !== 2 || !edges.every(edge => edge.to && movableNode(edge.to))) continue;
+        const [a, b] = edges.map(edge => edge.to);
+        if (a === b || a === parent || b === parent || (second && !(designSelection.has(a) && designSelection.has(b)))) continue;
+        return { parent, children: [a, b] };
+      }
+      return null;
+    }
+
+    function alignBranches() {
+      if (activeSaves.has(state) || !state.rawXml || !designSelection.size) return;
+      const positions = positionScope(currentScope);
+      const center = box => box.x + box.width / 2;
+      const move = (node, x, y) => {
+        const box = positions.get(node);
+        const next = { ...box, x, y };
+        setTaskPosition(node, box, next);
+        positions.set(node, next);
+      };
+      const pair = branchPair();
+      const alignPair = pair => {
+        const parent = positions.get(pair.parent);
+        const [left, right] = pair.children.sort((a, b) => center(positions.get(a)) - center(positions.get(b)));
+        const a = positions.get(left), b = positions.get(right);
+        const minDistance = (a.width + b.width) / 4 + GRID;
+        const spacing = Math.max(minDistance, (center(b) - center(a)) / 2);
+        const midpoint = Math.max(center(parent), minDistance + a.width / 2, parent.width / 2);
+        const distance = Math.min(spacing, midpoint - a.width / 2);
+        const y = Math.max(parent.y + parent.height + GRID * 3, Math.min(a.y, b.y));
+        if (midpoint > center(parent)) move(pair.parent, midpoint - parent.width / 2, parent.y);
+        move(left, midpoint - distance - a.width / 2, y);
+        move(right, midpoint + distance - b.width / 2, y);
+      };
+      if (pair) {
+        alignPair(pair);
+        designSelection.clear();
+        for (const child of pair.children) designSelection.add(child);
+      } else if (designSelection.size === 1) {
+        const [task] = designSelection;
+        const box = positions.get(task);
+        const links = currentScope.constraints.filter(edge => edge.from && edge.to && (edge.to === task || edge.from === task));
+        const incoming = links.filter(edge => edge.to === task);
+        const neighbors = (incoming.length ? incoming : links).map(edge => positions.get(edge.to === task ? edge.from : edge.to));
+        if (neighbors.length) {
+          const middle = neighbors.reduce((sum, item) => sum + center(item), 0) / neighbors.length;
+          const y = incoming.length ? Math.max(box.y, ...neighbors.map(item => item.y + item.height + GRID * 2)) : box.y;
+          move(task, Math.max(0, middle - box.width / 2), y);
+        } else {
+          move(task, Math.max(0, Math.round(box.x / GRID) * GRID), Math.max(0, Math.round(box.y / GRID) * GRID));
+        }
+      } else {
+        const members = [...designSelection];
+        const branches = [];
+        for (const parent of currentScope.nodes) {
+          const edges = currentScope.constraints.filter(edge => edge.from === parent);
+          if (edges.length !== 2 || !edges.every(edge => designSelection.has(edge.to))) continue;
+          const children = edges.map(edge => edge.to);
+          if (children[0] !== children[1] && !children.includes(parent)) branches.push({ parent, children });
+        }
+        if (branches.length) {
+          branches.sort((a, b) => positions.get(a.parent).y - positions.get(b.parent).y);
+          for (const branch of branches) alignPair(branch);
+          updateChanges();
+          redrawDesign();
+          return;
+        }
+        const boxes = members.map(node => positions.get(node));
+        const span = axis => Math.max(...boxes.map(box => box[axis])) - Math.min(...boxes.map(box => box[axis]));
+        const connected = currentScope.constraints.some(edge => designSelection.has(edge.from) && designSelection.has(edge.to));
+        const horizontal = !connected && span('x') > span('y');
+        const axis = horizontal ? 'x' : 'y';
+        const length = horizontal ? 'width' : 'height';
+        const sorted = members.sort((a, b) => positions.get(a)[axis] - positions.get(b)[axis]);
+        const first = positions.get(sorted[0]);
+        const last = positions.get(sorted.at(-1));
+        const total = boxes.reduce((sum, box) => sum + box[length], 0);
+        const gap = Math.max(GRID, (last[axis] + last[length] - first[axis] - total) / (sorted.length - 1));
+        const cross = horizontal ? Math.min(...boxes.map(box => box.y)) : boxes.reduce((sum, box) => sum + center(box), 0) / boxes.length;
+        let cursor = first[axis];
+        for (const node of sorted) {
+          const box = positions.get(node);
+          move(node, horizontal ? cursor : Math.max(0, cross - box.width / 2), horizontal ? cross : cursor);
+          cursor += box[length] + gap;
+        }
+      }
+      updateChanges();
+      redrawDesign();
+    }
+
+    function selectForEditing(node, extend) {
+      if (!extend) designSelection.clear();
+      if (extend && designSelection.has(node)) designSelection.delete(node);
+      else if (node) designSelection.add(node);
+      for (const item of currentScope.nodes) {
+        const group = flowNodeElement(item);
+        if (!group || !movableNode(item)) continue;
+        group.classList.toggle('is-selected', designSelection.has(item));
+        group.setAttribute('aria-pressed', String(designSelection.has(item)));
+      }
+      refs.alignBranches.disabled = !designSelection.size || activeSaves.has(state);
+    }
+
+    function updateDesignControls() {
+      refs.designCanvas.classList.toggle('is-editing', designEditing);
+      refs.designCanvas.setAttribute('aria-label', designEditing ? 'Edit layout. Shift-click to select multiple tasks. Arrow keys move tasks. Shift plus left or right resizes.' : 'Package control flow');
+      refs.designEdit.setAttribute('aria-pressed', String(designEditing));
+      if (designEditing) {
+        setButtonIcon(refs.designEdit, 'done', 'Finish editing design');
+        refs.designEdit.append('Done');
+      } else {
+        setButtonIcon(refs.designEdit, 'edit', 'Edit design');
+      }
+    }
+
+    function redrawDesign() {
+      const canvas = refs.designCanvas;
+      const svg = refs.designSvg;
+      const previous = svg.viewBox.baseVal;
+      const x = previous.x + canvas.scrollLeft / diagramZoom;
+      const y = previous.y + canvas.scrollTop / diagramZoom;
+      diagramScale = 'manual';
+      drawFlow(currentScope);
+      const next = svg.viewBox.baseVal;
+      canvas.scrollLeft = (x - next.x) * diagramZoom;
+      canvas.scrollTop = (y - next.y) * diagramZoom;
+    }
+
+    function toggleDesignEditing() {
+      if (activeSaves.has(state) || !currentScope) return;
+      designEditing = !designEditing;
+      if (designEditing && !diagramWorkspace) {
+        const box = refs.designSvg.viewBox.baseVal;
+        diagramWorkspace = { x: box.x, y: box.y, width: box.width, height: box.height };
+      }
+      designSelection.clear();
+      if (designEditing && selectedNode && movableNode(selectedNode)) designSelection.add(selectedNode);
+      updateDesignControls();
+      redrawDesign();
+    }
+
+    function resetDesign() {
+      if (!state.layoutChanges?.size || activeSaves.has(state)) return;
+      state.layoutChanges.clear();
+      diagramWorkspace = null;
+      designSelection.clear();
+      updateChanges();
+      redrawDesign();
+    }
+
+    function alignTask(node, start, dx, dy, resize) {
+      const positions = positionScope(node.scope);
+      const snap = value => Math.round(value / GRID) * GRID;
+      const next = { ...start };
+      const guides = [];
+      const tolerance = Math.min(8, 6 / diagramZoom);
+      const center = (box, axis) => box[axis] + box[axis === 'x' ? 'width' : 'height'] / 2;
+      const choose = (axis, raw, size) => {
+        let result = snap(raw);
+        let distance = tolerance;
+        let guide = null;
+        const consider = (value, line) => {
+          const delta = Math.abs(value - raw);
+          if (delta <= distance) {
+            result = value;
+            guide = line;
+            distance = delta;
+          }
+        };
+        for (const [other, box] of positions) {
+          if (other === node) continue;
+          const length = box[axis === 'x' ? 'width' : 'height'];
+          for (const factor of [0, .5, 1]) {
+            const line = box[axis] + length * factor;
+            consider(line - size * factor, line);
+          }
+        }
+        const crossAxis = axis === 'x' ? 'y' : 'x';
+        const crossSize = axis === 'x' ? 'height' : 'width';
+        const crossStart = start[crossAxis] + (axis === 'x' ? dy : dx);
+        const dimension = axis === 'x' ? 'width' : 'height';
+        let before = null, after = null;
+        for (const [other, box] of positions) {
+          if (other === node || box[crossAxis] >= crossStart + start[crossSize] || box[crossAxis] + box[crossSize] <= crossStart) continue;
+          const end = box[axis] + box[dimension];
+          if (end <= raw && (before === null || end > before)) before = end;
+          if (box[axis] >= raw + size && (after === null || box[axis] < after)) after = box[axis];
+        }
+        if (before !== null && after !== null) {
+          const midpoint = (before + after - size) / 2;
+          if (Math.abs(midpoint - raw) <= tolerance) {
+            result = midpoint;
+            guide = midpoint + size / 2;
+            guides.push([axis, before], [axis, after]);
+          }
+        }
+        if (axis === 'x' && !resize) {
+          for (const edge of node.scope.constraints) {
+            if (edge.to !== node || !edge.from) continue;
+            const parent = positions.get(edge.from);
+            for (const sibling of node.scope.constraints) {
+              if (sibling.from !== edge.from || !sibling.to || sibling.to === node) continue;
+              const peer = positions.get(sibling.to);
+              const target = 2 * center(parent, 'x') - center(peer, 'x');
+              if (Math.abs(target - raw - size / 2) <= tolerance) {
+                result = target - size / 2;
+                guide = target;
+                guides.push(['x', center(parent, 'x')], ['x', center(peer, 'x')]);
+              }
+            }
+          }
+        }
+        if (guide !== null) guides.push([axis, guide]);
+        return Math.max(0, result);
+      };
+      if (resize) {
+        const raw = start.width + dx;
+        const minimum = Math.max(112, Math.ceil((node.name.length * 7.3 + 44) / GRID) * GRID);
+        const limit = Math.min(start.width, minimum);
+        next.width = Math.max(limit, snap(raw));
+        for (const [other, box] of positions) {
+          if (other !== node && Math.abs(box.width - raw) <= tolerance && box.width >= limit) {
+            next.width = box.width;
+            guides.push(['x', next.x + next.width]);
+            break;
+          }
+        }
+      } else {
+        next.x = choose('x', start.x + dx, start.width);
+        next.y = choose('y', start.y + dy, start.height);
+      }
+      return { next, guides };
+    }
+
+    function moveTask(node, start, dx, dy, resize, showGuides) {
+      if (!state.rawXml || activeSaves.has(state)) return;
+      const group = !resize && designSelection.has(node) && designSelection.size > 1;
+      if (group) {
+        const positions = layoutDrag?.positions || positionScope(node.scope);
+        const members = [...designSelection];
+        const minX = Math.min(...members.map(item => positions.get(item).x));
+        const minY = Math.min(...members.map(item => positions.get(item).y));
+        const offsetX = Math.max(-minX, Math.round(dx / GRID) * GRID);
+        const offsetY = Math.max(-minY, Math.round(dy / GRID) * GRID);
+        let changed = false;
+        for (const item of members) {
+          const box = positions.get(item);
+          if (setTaskPosition(item, box, { ...box, x: box.x + offsetX, y: box.y + offsetY })) changed = true;
+        }
+        if (!changed) return;
+        updateChanges();
+        redrawDesign();
+        return;
+      }
+      const { next, guides } = alignTask(node, start, dx, dy, resize);
+      if (!setTaskPosition(node, start, next)) return;
+      updateChanges();
+      redrawDesign();
+      if (!showGuides) return;
+      const svg = refs.designSvg;
+      const box = svg.viewBox.baseVal;
+      for (const [axis, value] of guides) {
+        const points = axis === 'x' ? { x1: value, x2: value, y1: box.y, y2: box.y + box.height }
+          : { y1: value, y2: value, x1: box.x, x2: box.x + box.width };
+        svg.append(svgElement('line', { ...points, class: 'alignment-guide' }));
+      }
+    }
+
+    function setTaskPosition(node, start, next) {
+      const current = state.layoutChanges.get(node);
+      const original = current?.original || start;
+      const previous = current?.position || start;
+      if (['x', 'y', 'width'].every(key => next[key] === previous[key])) return false;
+      if (['x', 'y', 'width'].every(key => next[key] === original[key])) state.layoutChanges.delete(node);
+      else state.layoutChanges.set(node, { original, position: next });
+      return true;
+    }
+
     function startDiagramPan(event) {
+      const group = event.target.closest('.is-movable');
+      if (group && event.isPrimary && event.button === 0 && !layoutDrag) {
+        const node = currentScope.nodes.find(node => node.id === group.dataset.flowNode);
+        const canvas = refs.designCanvas;
+        const positions = positionScope(currentScope);
+        layoutDrag = {
+          node, id: event.pointerId, positions, start: positions.get(node),
+          x: event.clientX + canvas.scrollLeft, y: event.clientY + canvas.scrollTop,
+          resize: Boolean(event.target.closest('.resize-grip')), previous: new Map(state.layoutChanges)
+        };
+        suppressDiagramClick = false;
+        return;
+      }
       const canvas = refs.designCanvas;
       if (diagramPan || !event.isPrimary || event.button !== 0) return;
       suppressDiagramClick = false;
@@ -2937,6 +3308,20 @@
     }
 
     function moveDiagramPan(event) {
+      if (layoutDrag?.id === event.pointerId) {
+        const canvas = refs.designCanvas;
+        const dx = event.clientX + canvas.scrollLeft - layoutDrag.x;
+        const dy = event.clientY + canvas.scrollTop - layoutDrag.y;
+        if (!layoutDrag.dragging && Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
+        if (!layoutDrag.dragging) {
+          canvas.setPointerCapture(event.pointerId);
+          if (!designSelection.has(layoutDrag.node)) selectForEditing(layoutDrag.node, false);
+          layoutDrag.dragging = true;
+        }
+        moveTask(layoutDrag.node, layoutDrag.start, dx / diagramZoom, dy / diagramZoom, layoutDrag.resize, true);
+        event.preventDefault();
+        return;
+      }
       if (diagramPan?.id !== event.pointerId) return;
       const canvas = refs.designCanvas;
       const dx = diagramPan.x - event.clientX;
@@ -2953,6 +3338,19 @@
     }
 
     function endDiagramPan(event) {
+      if (layoutDrag && (!event || event.pointerId === layoutDrag.id)) {
+        if (event?.type === 'lostpointercapture' && event.target !== refs.designCanvas) return;
+        const drag = layoutDrag;
+        layoutDrag = null;
+        suppressDiagramClick = Boolean(drag.dragging && event?.type === 'pointerup');
+        if (drag.dragging && !suppressDiagramClick) {
+          state.layoutChanges = drag.previous;
+          updateChanges();
+          redrawDesign();
+        }
+        refs.designSvg.querySelectorAll('.alignment-guide').forEach(line => line.remove());
+        if (refs.designCanvas.hasPointerCapture(drag.id)) refs.designCanvas.releasePointerCapture(drag.id);
+      }
       if (!diagramPan || event && event.pointerId !== diagramPan.id) return;
       const canvas = refs.designCanvas;
       if (event?.type === 'lostpointercapture' && event.target !== canvas) return;
@@ -2984,7 +3382,8 @@
         const pair = `${edge.from.id}:${edge.to.id}`;
         const index = edgePairs.get(pair) || 0;
         edgePairs.set(pair, index + 1);
-        const route = edge.layout || fallbackEdge(positions.get(edge.from), positions.get(edge.to), index);
+        const changed = state.layoutChanges?.has(edge.from) || state.layoutChanges?.has(edge.to);
+        const route = !changed && edge.layout || fallbackEdge(positions.get(edge.from), positions.get(edge.to), index);
         const path = route.commands.map(({ command, points }) => {
           points.forEach(include);
           return `${command}${points.map(point => point.join(',')).join(' ')}`;
@@ -2993,7 +3392,7 @@
         const labelAt = route.label || (edge.expression
           ? route.commands[Math.floor(route.commands.length / 2)].points[0] : null);
         let label = null;
-        if (labelAt && (edge.layout?.label || !edge.layout && edge.type !== 'success' || edge.expression)) {
+        if (labelAt && (edge.layout?.label || (!edge.layout || changed) && edge.type !== 'success' || edge.expression)) {
           include(labelAt);
           include([labelAt[0] + text.length * 6, labelAt[1] - 12]);
           label = { x: labelAt[0], y: labelAt[1], text };
@@ -3001,7 +3400,7 @@
         edges.push({
           constraintId: edge.id, fromId: edge.from.id, toId: edge.to.id,
           type: edge.type, logicalOr: edge.logicalOr, path, commands: route.commands, label,
-          layoutSource: edge.layout ? 'saved' : 'generated'
+          layoutSource: changed ? 'edited' : edge.layout ? 'saved' : 'generated'
         });
       }
       const nodes = scope.nodes.map(node => {
@@ -3009,7 +3408,7 @@
         const { x, y, width, height } = position;
         include([x, y]);
         include([x + width, y + height]);
-        return { nodeId: node.id, position, layoutSource: node.position ? 'saved' : 'generated' };
+        return { nodeId: node.id, position, layoutSource: state.layoutChanges?.has(node) ? 'edited' : node.position ? 'saved' : 'generated' };
       });
       return {
         viewBox: { x: extent.left - 24, y: extent.top - 24, width: Math.ceil(extent.right - extent.left) + 48, height: Math.ceil(extent.bottom - extent.top) + 48 },
@@ -3055,6 +3454,16 @@
     function drawFlow(scope) {
       const svg = refs.designSvg;
       const figure = figureForScope(scope);
+      if (figure.viewBox && (designEditing || diagramWorkspace)) {
+        const box = figure.viewBox;
+        const previous = diagramWorkspace;
+        const left = Math.min(previous?.x ?? box.x, box.x);
+        const top = Math.min(previous?.y ?? box.y, box.y);
+        const right = Math.max(previous ? previous.x + previous.width : 0, box.x + box.width);
+        const bottom = Math.max(previous ? previous.y + previous.height : 0, box.y + box.height);
+        diagramWorkspace = { x: left, y: top, width: right - left, height: bottom - top };
+        figure.viewBox = diagramWorkspace;
+      }
       svg.replaceChildren();
       refs.designEmpty.hidden = Boolean(figure.viewBox);
       refs.designEmpty.textContent = 'No control flow tasks are present in this scope.';
@@ -3101,10 +3510,17 @@
           return text.length > max ? `${text.slice(0, max - 1)}…` : text;
         };
         const compact = height < 34;
+        const movable = designEditing && movableNode(node);
+        if (movable) {
+          group.classList.add('is-movable');
+          group.classList.toggle('is-selected', designSelection.has(node));
+          group.setAttribute('aria-pressed', String(designSelection.has(node)));
+        }
+        if (compact) group.classList.add('is-compact-node');
         const interior = Math.max(1, Math.min(20, width / 3, height));
         const showIcon = width >= 84;
         const labelX = showIcon ? 36 : Math.min(6, width * .1);
-        const labelWidth = Math.max(1, width - labelX - interior - Math.min(7, width * .1));
+        const labelWidth = Math.max(1, width - labelX - Math.min(7, width * .1));
         const lineHeight = 12;
         const maxLines = Math.min(4, Math.max(1, Math.floor((height - 16) / lineHeight)));
         const lines = wrapDiagramName(node.name.replace(/[\t\r\n]/g, ' '), labelWidth, maxLines, measure);
@@ -3143,23 +3559,38 @@
         group.append(
           svgElement('title', {}, `${node.name} · ${taskKindLabel(node)}`),
           svgElement('rect', { width, height, class: 'node-box' }),
-          svgElement('rect', { x: width - interior, y: .5, width: interior - .5, height: interior - .5, class: 'node-arrow' }),
-          nameLabel,
-          svgElement('path', { d: `M${width - interior},0 V${interior} H${width}`, class: 'node-arrow-divider' }),
-          svgElement('path', { d: 'M-2,-4 l4,4 -4,4', transform: `translate(${width - interior / 2} ${interior / 2})`, fill: 'none', stroke: 'var(--text-dim)', 'stroke-width': '1.4' })
+          nameLabel
         );
+        const arrowY = compact ? height / 2 : height - 10;
+        const arrowX = width - interior;
+        const action = svgElement('g', { class: 'node-action' });
+        action.append(
+          svgElement('rect', { x: arrowX, y: arrowY - 9, width: interior, height: 18, class: 'node-arrow' }),
+          svgElement('path', { d: 'M-2,-4 l4,4 -4,4', transform: `translate(${arrowX + interior / 2} ${arrowY})`, fill: 'none', stroke: 'var(--text-dim)', 'stroke-width': '1.4' })
+        );
+        group.append(action);
+        if (movable) {
+          const grip = svgElement('g', { class: 'resize-grip' });
+          grip.append(svgElement('rect', { x: width - 5, y: 0, width: 10, height }),
+            svgElement('path', { d: 'M' + (width - 2) + ',' + (height / 2 - 6) + 'v12m4 -12v12', stroke: 'currentColor', color: 'var(--accent)' }));
+          group.append(grip);
+        }
         if (showIcon) group.append(icon);
         const problems = state.problemsByTask.get(node.task) || [];
         const level = problems.some(issue => issue.level === 'error') ? 'error'
           : problems.some(issue => issue.level === 'warning') ? 'warning' : '';
         if (level) {
-          const marker = svgElement('text', { x: width - interior / 2, y: height - 5, 'text-anchor': 'middle',
+          const marker = svgElement('text', { x: width - interior - 8, y: height - 5, 'text-anchor': 'middle',
             'font-size': 14, 'font-weight': 'bold', fill: level === 'error' ? 'var(--red)' : 'var(--accent)' }, '!');
           marker.append(svgElement('title', {}, problems.map(issue => issue.message).join('\n')));
           group.append(marker);
         }
-        if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + titleHeight + (titleHeight ? 12 : 14), class: 'node-kind' }, truncate(taskKindLabel(node), labelWidth, 6)));
-        const select = () => {
+        if (!compact) group.append(svgElement('text', { x: labelX, y: titleY + titleHeight + (titleHeight ? 12 : 14), class: 'node-kind' }, truncate(taskKindLabel(node), labelWidth - interior - (level ? 14 : 0), 6)));
+        const select = event => {
+          if (movable) {
+            selectForEditing(node, event.shiftKey);
+            if (event.shiftKey) return;
+          }
           selectFlowNode(node);
           if (selectedNode && window.matchMedia('(max-width: 899px)').matches) {
             refs.designSide.scrollIntoView({ block: 'nearest' });
@@ -3167,20 +3598,30 @@
         };
         group.addEventListener('click', select);
         group.addEventListener('keydown', event => {
-          if (['Enter', ' '].includes(event.key)) {
+          if (movable && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+            if (event.shiftKey && ['ArrowUp', 'ArrowDown'].includes(event.key)) return;
             event.preventDefault();
-            select();
+            const dx = event.key === 'ArrowLeft' ? -GRID : event.key === 'ArrowRight' ? GRID : 0;
+            const dy = event.key === 'ArrowUp' ? -GRID : event.key === 'ArrowDown' ? GRID : 0;
+            moveTask(node, figure.nodes[index].position, dx, dy, event.shiftKey, false);
+            flowNodeElement(node)?.focus({ preventScroll: true });
+          } else if (['Enter', ' '].includes(event.key)) {
+            event.preventDefault();
+            select(event);
           }
         });
         svg.append(group);
       }
+      if (selectedNode?.scope === scope) flowNodeElement(selectedNode)?.setAttribute('aria-expanded', 'true');
       svg.setAttribute('viewBox', `${figure.viewBox.x} ${figure.viewBox.y} ${diagramWidth} ${diagramHeight}`);
       resizeDiagram();
     }
 
     function renderDesignScope(scope) {
       endDiagramPan();
+      designSelection.clear();
       currentScope = scope;
+      diagramWorkspace = null;
       const scopes = [];
       for (let part = scope; part; part = part.parent) scopes.unshift(part);
       refs.designCrumbs.replaceChildren();
@@ -3209,6 +3650,7 @@
     }
 
     function selectFlowNode(node) {
+      if (designEditing && !node) selectForEditing(null, false);
       if (selectedNode) flowNodeElement(selectedNode)?.setAttribute('aria-expanded', 'false');
       selectedNode = node;
       refs.designSide.replaceChildren();
@@ -4100,6 +4542,11 @@
 
     function renderInitial() {
       refs.changes.close();
+      state.layoutChanges = new Map();
+      designEditing = false;
+      designSelection.clear();
+      layoutDrag = null;
+      updateDesignControls();
       updateChanges();
       setProblemsOpen(false);
       const count = state.problems.length;
@@ -4749,6 +5196,8 @@
     function updateSaveButton() {
       const busy = activeSaves.has(state);
       const canReview = Boolean(state.rawXml && state.dirty && !busy);
+      refs.designEdit.disabled = busy || !designEditing && !currentScope?.nodes.some(movableNode);
+      refs.designReset.disabled = busy || !state.layoutChanges?.size;
       const action = state.fileHandle ? 'Save DTSX' : 'Download DTSX';
       refs.undoAll.disabled = !canReview;
       refs.saveDtsxBtn.disabled = !canReview;
@@ -4892,6 +5341,123 @@
       return element;
     }
 
+    function layoutPatches(raw, documentNode, ranges) {
+      const patches = [];
+      const layouts = new Map();
+      const unsupported = () => {
+        throw new InspectorError('This diagram is preview only. Reset design to save other changes.');
+      };
+      for (const container of elementsByLocalName(documentNode, 'DesignTimeProperties')) {
+        const range = ranges.get(container);
+        const content = raw.slice(range.content, range.end);
+        const cdata = /^(\s*)<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(content);
+        if (!cdata || container.childNodes.length !== 1 || container.firstChild.nodeType !== 4) continue;
+        const text = cdata[2];
+        const xml = new DOMParser().parseFromString(text, 'application/xml');
+        if (parserMessage(xml)) continue;
+        const innerRanges = xmlRanges(text, xml);
+        const base = range.content + cdata[1].length + 9;
+        for (const element of xml.getElementsByTagName('*')) {
+          const kind = localName(element);
+          if (kind !== 'NodeLayout' && kind !== 'EdgeLayout') continue;
+          const key = kind + ':' + attribute(element, 'Id');
+          layouts.set(key, layouts.has(key) ? null : { element, innerRanges, base });
+        }
+      }
+      const find = (kind, id) => {
+        const record = layouts.get(kind + ':' + id);
+        if (!record || !id) unsupported();
+        return record;
+      };
+      const replaceAttr = (record, element, name, value) => {
+        const range = record.innerRanges.get(element);
+        const tag = raw.slice(record.base + range.start, record.base + range.content);
+        for (const match of tag.matchAll(/([^\s=<>/]+)\s*=\s*("[^"]*"|'[^']*')/g)) {
+          if (match[1] !== name) continue;
+          const start = record.base + range.start + match.index + match[0].length - match[2].length + 1;
+          patches.push({ start, end: start + match[2].length - 2, text: String(value) });
+          return;
+        }
+        unsupported();
+      };
+      const scopes = new Set();
+      for (const [node, edit] of state.layoutChanges) {
+        if (!node.position) unsupported();
+        const record = find('NodeLayout', node.refId);
+        const { x, y, width, height } = edit.position;
+        if (x !== edit.original.x || y !== edit.original.y) replaceAttr(record, record.element, 'TopLeft', [x, y]);
+        if (width !== edit.original.width) replaceAttr(record, record.element, 'Size', [width, height]);
+        scopes.add(node.scope);
+      }
+      for (const scope of scopes) {
+        const figure = figureForScope(scope);
+        for (const edge of scope.constraints) {
+          if (!state.layoutChanges.has(edge.from) && !state.layoutChanges.has(edge.to)) continue;
+          if (!edge.layout || !edge.from || !edge.to) unsupported();
+          const record = find('EdgeLayout', edge.id);
+          const route = figure.edges.find(item => item.constraintId === edge.id);
+          const curve = descendantByLocalNames(record.element, ['Curve']);
+          const collection = descendantByLocalNames(curve, ['SegmentCollection']);
+          const segments = Array.from(collection?.children || []);
+          if (!route || !segments.length || segments.some(item => !['LineSegment', 'CubicBezierSegment', 'QuadraticBezierSegment'].includes(localName(item))) ||
+              Array.from(collection.childNodes).some(item => item.nodeType !== 1 && item.textContent.trim())) unsupported();
+          const points = route.commands.map(command => command.points[0]);
+          const origin = points[0];
+          const relative = point => point.map((value, index) => value - origin[index]);
+          const tip = relative(points.at(-1));
+          const end = tip.slice();
+          if (attribute(curve, 'EndConnector') !== null) {
+            const previous = relative(points.at(-2));
+            const distance = Math.hypot(tip[0] - previous[0], tip[1] - previous[1]);
+            if (!distance) unsupported();
+            const length = Math.min(7.5, distance / 2);
+            for (const axis of [0, 1]) end[axis] -= (tip[axis] - previous[axis]) * length / distance;
+            replaceAttr(record, curve, 'EndConnector', tip);
+          }
+          replaceAttr(record, record.element, 'TopLeft', origin);
+          replaceAttr(record, curve, 'Start', '0,0');
+          replaceAttr(record, curve, 'End', end);
+          const tag = (collection.prefix ? collection.prefix + ':' : '') + 'LineSegment';
+          const lines = [...points.slice(1, -1).map(relative), end];
+          const range = record.innerRanges.get(collection);
+          const text = lines.map(point => '<' + tag + ' End="' + point.join(',') + '" />').join('');
+          patches.push({ start: record.base + range.content, end: record.base + range.end, text });
+          if (attribute(collection, 'Capacity') !== null && Number(attribute(collection, 'Capacity')) < lines.length) {
+            replaceAttr(record, collection, 'Capacity', lines.length);
+          }
+          const label = descendantByLocalNames(record.element, ['EdgeLabel']);
+          if (label) {
+            const bounds = layoutNumbers(attribute(label, 'BoundingBox'), 4);
+            if (!bounds || !route.label) unsupported();
+            replaceAttr(record, label, 'BoundingBox', [route.label.x - origin[0], route.label.y - origin[1] - bounds[3] * .85, bounds[2], bounds[3]]);
+          }
+        }
+      }
+      return patches;
+    }
+
+    function verifyLayout(documentNode) {
+      const layout = readDesignerLayout(documentNode);
+      const close = (a, b) => Math.abs(a - b) < .00001;
+      const scopes = new Set();
+      for (const [node, edit] of state.layoutChanges) {
+        const actual = layout.nodes.get(node.refId);
+        if (!actual || !['x', 'y', 'width', 'height'].every(key => close(actual[key], edit.position[key]))) {
+          throw new InspectorError('The edited task position could not be verified.');
+        }
+        scopes.add(node.scope);
+      }
+      for (const scope of scopes) {
+        for (const edge of figureForScope(scope).edges) {
+          if (edge.layoutSource !== 'edited') continue;
+          const actual = layout.edges.get(edge.constraintId);
+          if (!actual || ![0, -1].every(i => actual.commands.at(i).points[0].every((v, j) => close(v, edge.commands.at(i).points[0][j])))) {
+            throw new InspectorError('The edited connector could not be verified.');
+          }
+        }
+      }
+    }
+
     function buildUpdatedDtsx() {
       const raw = state.rawXml;
       const documentNode = editableDocument(raw);
@@ -4917,6 +5483,7 @@
         if (label !== item.name) throw new InspectorError('Cannot locate ' + item.name + ' in the source XML.');
         return valuePatch(raw, ranges, element, item);
       });
+      if (state.layoutChanges.size) patches.push(...layoutPatches(raw, documentNode, ranges));
       let updated = raw;
       let boundary = raw.length;
       for (const patch of patches.sort((a, b) => b.start - a.start)) {
@@ -4926,6 +5493,7 @@
       }
       if (new Blob([updated]).size > MAX_FILE_BYTES) throw new InspectorError('The edited file exceeds the 15 MB limit.');
       const checked = editableDocument(updated);
+      if (state.layoutChanges.size) verifyLayout(checked);
       const matches = (current, parsed) => current.length === parsed.length &&
         current.every((item, index) => item.name === parsed[index].name && item.value === parsed[index].value);
       if (!matches(state.params, extractParameters(checked)) || !matches(state.vars, extractVariables(checked))) {
@@ -4947,9 +5515,20 @@
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
     }
 
-    function commitParameterChanges(updated, savedValues) {
+    function commitPackageChanges(updated, savedValues) {
       state.rawXml = updated;
       refs.xmlInput.value = updated;
+      if (state.layoutChanges.size) {
+        const layout = readDesignerLayout(editableDocument(updated));
+        for (const scope of state.flow.scopes) {
+          for (const node of scope.nodes) if (state.layoutChanges.has(node)) node.position = layout.nodes.get(node.refId);
+          for (const edge of scope.constraints) {
+            if (state.layoutChanges.has(edge.from) || state.layoutChanges.has(edge.to)) edge.layout = layout.edges.get(edge.id);
+          }
+        }
+        state.layoutChanges.clear();
+        redrawDesign();
+      }
       refs.changes.close();
       for (const [item, value] of savedValues) {
         item.originalValue = value;
@@ -4991,7 +5570,7 @@
                 writable = null;
                 if (!isCurrent()) return;
                 state.fileContents = updated;
-                commitParameterChanges(updated, savedValues);
+                commitPackageChanges(updated, savedValues);
                 const sensitiveNote = changedSensitive ? ' Review the package protection settings because a sensitive value changed.' : '';
                 setStatus(`Saved changes to ${filename}. Visual Studio may ask you to reload the externally changed file.${sensitiveNote}`, changedSensitive ? 'warn' : 'ok');
                 showToast('DTSX changes saved');
@@ -5008,7 +5587,7 @@
         }
         if (!isCurrent()) return;
         downloadUpdatedDtsx(updated);
-        commitParameterChanges(updated, savedValues);
+        commitPackageChanges(updated, savedValues);
         const sensitiveNote = changedSensitive ? ' Review sensitive values in SSDT before running the package.' : '';
         const message = downloadReason || 'Updated DTSX downloaded. Replace or reopen the project file in Visual Studio after reviewing it.';
         setStatus(message + sensitiveNote, downloadReason || changedSensitive ? 'warn' : 'ok');
@@ -5196,20 +5775,28 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     function exportControlFlow(flow) {
       return {
         rootScopeId: flow.main.id,
-        scopes: flow.scopes.map(scope => ({
-          id: scope.id, refId: scope.refId, name: scope.name, parentScopeId: scope.parent?.id || null,
-          enabled: scope.enabled, disabled: scope.disabled, disabledByAncestor: scope.disabledByAncestor,
-          figure: figureForScope(scope),
-          eventHandlerIds: scope.handlers.map(handler => handler.id),
-          nodes: scope.nodes.map(({ id, refId, name, kind, enabled, disabled, disabledByAncestor, position, childScope, handlers, task }) => ({
-            id, refId, name, kind, enabled, disabled, disabledByAncestor, position, childScopeId: childScope?.id || null,
-            eventHandlerIds: handlers.map(handler => handler.id), usage: exportedUsage(task)
-          })),
-          constraints: scope.constraints.map(({ from, to, ...edge }) => ({
-            ...edge, fromId: from?.id || null, toId: to?.id || null,
-            connectsEnabledTasks: from && to ? from.enabled && to.enabled : null
-          }))
-        }))
+        scopes: flow.scopes.map(scope => {
+          const figure = figureForScope(scope);
+          const routes = new Map(figure.edges.filter(edge => edge.layoutSource === 'edited').map(edge => [edge.constraintId, edge]));
+          return {
+            id: scope.id, refId: scope.refId, name: scope.name, parentScopeId: scope.parent?.id || null,
+            enabled: scope.enabled, disabled: scope.disabled, disabledByAncestor: scope.disabledByAncestor,
+            figure,
+            eventHandlerIds: scope.handlers.map(handler => handler.id),
+            nodes: scope.nodes.map(({ id, refId, name, kind, enabled, disabled, disabledByAncestor, position, childScope, handlers, task }) => ({
+              id, refId, name, kind, enabled, disabled, disabledByAncestor, position: state.layoutChanges?.get(flow.nodeByTask.get(task))?.position || position, childScopeId: childScope?.id || null,
+              eventHandlerIds: handlers.map(handler => handler.id), usage: exportedUsage(task)
+            })),
+            constraints: scope.constraints.map(({ from, to, ...edge }) => ({
+              ...edge, fromId: from?.id || null, toId: to?.id || null,
+              layout: routes.has(edge.id) ? {
+                commands: routes.get(edge.id).commands,
+                label: routes.get(edge.id).label ? [routes.get(edge.id).label.x, routes.get(edge.id).label.y] : null
+              } : edge.layout,
+              connectsEnabledTasks: from && to ? from.enabled && to.enabled : null
+            }))
+          };
+        })
       };
     }
 
@@ -5235,6 +5822,10 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     function reset() {
       setLocationMenu(false);
       refs.changes.close();
+      designEditing = false;
+      designSelection.clear();
+      layoutDrag = null;
+      updateDesignControls();
       inputVersion += 1;
       resetPrompt();
       setBusy(false);
@@ -5392,6 +5983,14 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       refs.designCanvas.scrollTo(0, 0);
     });
     setButtonIcon(refs.designExpand, 'fullscreen', 'Expand diagram');
+    setButtonIcon(refs.alignBranches, 'align', 'Align selected tasks or branches');
+    refs.alignBranches.append('Align');
+    setButtonIcon(refs.designReset, 'undo', 'Reset design');
+    refs.designReset.append('Reset');
+    refs.designEdit.addEventListener('click', toggleDesignEditing);
+    refs.designReset.addEventListener('click', resetDesign);
+    refs.alignBranches.addEventListener('click', alignBranches);
+    refs.designReview.addEventListener('click', openReview);
     refs.designExpand.addEventListener('click', () => setDiagramExpanded(!refs.designDialog.open));
     refs.designDialog.addEventListener('cancel', event => {
       event.preventDefault();
@@ -5420,7 +6019,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     if (typeof ResizeObserver === 'function') new ResizeObserver(resizeDiagram).observe(refs.designCanvas);
     else window.addEventListener('resize', resizeDiagram);
     function updateChanges() {
-      state.dirty = false;
+      state.dirty = Boolean(state.layoutChanges?.size);
       state.invalidEdit = false;
       for (const item of [...state.params, ...state.vars]) {
         if (item.value === item.originalValue) continue;
@@ -5457,7 +6056,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
         name.scope = 'row';
         row.append(name);
         try {
-          validateEditedValue(item);
+          if (item.dataType !== undefined) validateEditedValue(item);
         } catch (error) {
           name.append(createElement('span', 'problem-error', error.message));
         }
@@ -5472,14 +6071,32 @@ Finish this review even if answers are pending. Wait for my answers or an explic
 
     function openReview() {
       if (!state.dirty || !state.rawXml || activeSaves.has(state) || refs.changes.open) return;
+      if (designEditing) toggleDesignEditing();
+      if (refs.designDialog.open) setDiagramExpanded(false, false);
       const params = state.params.filter(item => item.value !== item.originalValue);
       const vars = state.vars.filter(item => item.value !== item.originalValue);
       const sections = [];
       if (params.length) sections.push(reviewTable('Package Parameters', params));
       if (vars.length) sections.push(reviewTable('Variables', vars));
-      document.getElementById('changeCount').textContent = String(params.length + vars.length);
+      const hasDesign = state.layoutChanges.size > 0;
+      const designOnly = hasDesign && !sections.length;
+      refs.changes.classList.toggle('confirm-design', designOnly);
+      document.getElementById('reviewHeading').textContent = hasDesign ? 'Ready to save your changes?' : 'Review changes';
+      const count = document.getElementById('changeCount');
+      count.hidden = designOnly;
+      count.textContent = String(params.length + vars.length + state.layoutChanges.size);
+      document.getElementById('closeReview').hidden = designOnly;
       document.getElementById('reviewError').textContent = state.invalidEdit ? 'Fix invalid values before saving.' : '';
+      if (hasDesign && !state.invalidEdit) {
+        try {
+          buildUpdatedDtsx();
+        } catch (error) {
+          refs.saveChanges.disabled = true;
+          document.getElementById('reviewError').textContent = error.message;
+        }
+      }
       refs.changeRows.replaceChildren(...sections);
+      refs.changeRows.hidden = designOnly;
       refs.changeRows.scrollTop = 0;
       setMoreActionsOpen(false);
       refs.changes.showModal();
@@ -5496,6 +6113,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     function undoAllChanges() {
       if (!state.rawXml || !state.dirty || activeSaves.has(state)) return;
       for (const item of [...state.params, ...state.vars]) changeValue(item, item.originalValue);
+      resetDesign();
       setEditMode(state.editMode);
       updateChanges();
     }
@@ -5503,7 +6121,10 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     refs.saveChanges.addEventListener('click', saveUpdatedDtsx);
     refs.undoAll.addEventListener('click', undoAllChanges);
     document.getElementById('closeReview').addEventListener('click', () => refs.changes.close());
-    document.getElementById('cancelReview').addEventListener('click', () => refs.changes.close());
+    document.getElementById('cancelReview').addEventListener('click', () => {
+      refs.changes.close();
+      if (state.layoutChanges?.size && activeTab === 'design' && !designEditing) toggleDesignEditing();
+    });
     refs.results.addEventListener('input', event => {
       const input = event.target.closest('[data-parameter-index], [data-variable-index]');
       if (!input || !state.rawXml) return;
@@ -5591,6 +6212,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !event.defaultPrevented) {
+        if (layoutDrag) { endDiagramPan(); return; }
         if (!refs.locationMenu.hidden) {
           setLocationMenu(false);
           refs.locationToggle.focus({ preventScroll: true });
