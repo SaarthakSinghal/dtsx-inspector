@@ -35,6 +35,14 @@ If the browser blocks access to Documents or Downloads, choose a project subfold
 - Browse containers and event handlers. The diagram uses positions and connector paths saved by the SSIS designer when available.
 - Drag to pan, use <kbd>Shift</kbd> + scroll to pan sideways, or use <kbd>Alt</kbd> + scroll to zoom. Select **Fit** to see the whole diagram or **Expand diagram** to fill the browser tab. Press <kbd>Esc</kbd> to return.
 
+### Edit the diagram
+
+1. Select the pencil beside **Fit**. Drag an existing Script or Execute SQL task to move it, or drag its right edge to resize it. Shift-click tasks to add or remove them from the selection. Drag any selected task to move the group together. With a task focused, use the arrow keys to move it or <kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd> to resize.
+2. The grid follows pan and zoom. Alignment guides take priority over grid snapping near matching edges, centers, widths or equal gaps. Select a parent with two branches or Shift-click both children, then choose **Align** to place them on one row at equal center distances from the parent. The parent moves right if the left branch needs space. For a single task without a split, Align centers it on its connected tasks. For a selection containing several branch pairs, Align balances each pair. Task heights stay fixed.
+3. Select **Done**, then **Review** to confirm the layout changes before saving. **Reset** restores the last loaded or saved layout and keeps pending value edits.
+
+The editor reroutes connected arrows and preserves execution rules. Saving requires supported designer layout entries for the changed tasks and their connectors. If the review reports a preview-only layout, reset the design to save other edits.
+
 ## Details
 
 - **Compact** is the default. It shows parameters in a table with full, wrapping values and collapses the Variables section. **Standard** shows parameter cards in a wider column beside scoped variables.
@@ -52,17 +60,17 @@ If the browser blocks access to Documents or Downloads, choose a project subfold
 ## Check the package
 
 - Select the **Problems** icon in Details to see findings across the package. Select a finding to open the relevant task. The diagram marks errors in red and warnings in amber. Findings identify disabled tasks.
-- Select a task’s **Errors** badge to see its findings beside the code. Affected line numbers appear in red when the source opens. Hover over the **!** beside a line number for the message, or select a finding to jump to the line.
+- Select a task’s **Errors** or **Warnings** badge to see its findings. When the source opens, affected line numbers appear in red for errors and amber for warnings. Hover over the **!** for the message. Select a finding to jump to its source line or open **Config** for a setting with no source line.
 - If a script writes to a variable declared in `ReadOnlyVariables`, move it to `ReadWriteVariables` in the task configuration. For a missing read binding, check that the name and capitalization match the declaration.
 
-The checker reads the package locally. It checks direct script references against the declared read and write lists. Dynamic calls, missing source and external project objects can limit what it can verify. It does not run the package or connect to a database.
+The checker reads the package locally. It checks direct script references against the declared read and write lists. The checker reports errors and warnings. It skips unresolved system and project references, missing source and runtime connection details when the package lacks enough information to verify them. It does not run the package or connect to a database.
 
 For Execute SQL tasks, **Config** shows the connection, SQL source and result type. The connection includes the manager name, server and database when available. Export JSON includes provider details, expression references and parameter and result mappings. The connection summary omits passwords and full connection strings.
 
 ## Edit and review changes
 
 1. In **Details → More options**, choose **Edit parameters and variables**. Check the scope before editing a variable with a shared name. Select **Done editing** to return to the read-only view with your changes still pending.
-2. Select **Save DTSX** or **Download DTSX** in More options, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>Cmd</kbd> + <kbd>S</kbd> on macOS) to open the review dialog. It shows the original and proposed values for changed parameters and variables. Sensitive parameter values are masked in the review dialog.
+2. Select **Save DTSX** or **Download DTSX** in More options, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>Cmd</kbd> + <kbd>S</kbd> on macOS) to open the review dialog. It shows the original and proposed values for changed parameters and variables. Layout changes use a confirmation without coordinates. Sensitive parameter values are masked in the review dialog.
 3. Confirm in the dialog to write the package or return to editing. **Undo all** in More options discards pending changes. If the original changed on disk, the inspector downloads a separate copy.
 
 Editing supports string, numeric and Boolean values in complete, unsigned, unencrypted UTF-8 packages. The editor leaves read-only, expression-driven, system and sensitive variables untouched. It patches the original XML at the selected values and verifies the result before writing. Save pending changes in Visual Studio first and validate the edited package in your target SSIS environment.
