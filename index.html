@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QK2enyxuOyEvXRw9xtoNExKBw3osRbJ9HGnAwLQdt6I='; style-src 'sha256-b8OkJB53vQ3tK37D3akrPFSR7OidM2yx6UQTNi9NmJo='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bgsP3dBhOwulOfaJznrpziMxARCEc/n32qzo2HJr+zE='; style-src 'sha256-SHsETi8zv68EmZdzfBfVbe1/G3FVHrrn2UU/GzgiCBE='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%2308090b' stroke='%23f0aa42' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23f0aa42'/%3E%3C/svg%3E">
   <title>DTSX Inspector</title>
   <style>
@@ -431,6 +431,8 @@
       margin: -10px 0 12px;
     }
     .toolbar-actions .icon-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+    #problemsBtn.problem-error { color: var(--red); border-color: var(--red); background: var(--surface-3); }
+    #problemsBtn.problem-warning[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); background: var(--surface-3); }
     #openPromptBtn.is-export-ready { border-color: var(--accent); color: var(--accent); background: var(--surface-3); }
     .prompt-panel {
       display: grid;
@@ -660,10 +662,32 @@
       box-shadow: 0 8px 22px #0003;
       font-size: 12px;
     }
-    #problemCount { padding: 9px 12px; font-weight: 600; }
-    #problemRows { max-height: min(340px, 50vh); overflow: auto; }
+    #problemCount { padding: 11px 14px; font-weight: 600; }
+    .finding-totals { display: inline-flex; gap: 8px; align-items: center; color: var(--text-faint); }
+    .finding-group { border-top: 1px solid var(--border); }
+    .finding-group summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: var(--surface-2);
+    }
+    .finding-group summary:hover { background: var(--surface-3); }
+    .finding-group summary::before { content: "›"; color: var(--text-dim); font-size: 17px; }
+    .finding-group[open] summary::before { transform: rotate(90deg); }
+    .finding-group summary::-webkit-details-marker { display: none; }
+    .finding-heading { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 600 11.5px var(--font-mono); }
+    .finding-heading small { display: block; color: var(--text-faint); font-weight: 400; margin-top: 3px; }
+    .finding-group .problem-row { padding: 9px 14px 9px 29px; }
+    .finding-group .problem-row strong { display: block; }
+    .finding-group .problem-row span { line-height: 1.5; }
+    .finding-group .finding-totals { font-size: 11px; white-space: nowrap; }
+    .finding-group summary:focus-visible { outline-offset: -2px; }
+    #problemRows { max-height: min(380px, 50vh); overflow: auto; }
     #changes {
-      width: min(940px, 94vw);
+      width: min(760px, 94vw);
+      font: 14px/1.5 var(--font-ui);
       max-height: 86dvh;
       padding: 0;
       border: 1px solid var(--control-border);
@@ -737,7 +761,9 @@
     .parameter-value-input.is-dirty { border-color: var(--accent); }
     .parameter-value-input[aria-invalid=true] { border-color: var(--red); }
     .parameter-copy { min-height: 38px; }
-    .btn-save { min-width: 132px; }
+    #designReview.btn-primary { border-color: var(--accent); }
+    #designReview svg, #saveDtsxBtn svg { pointer-events: none; }
+    #designReview.btn-primary:hover { border-color: var(--accent-hover); }
     .row-meta {
       display: flex;
       gap: 8px 12px;
@@ -819,7 +845,13 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-    @media (min-width: 900px) { .task-config-grid.sql-config { grid-template-columns: 2fr 1fr 1fr; } }
+    @media (min-width: 900px) {
+      .task-config-grid.sql-config { grid-template-columns: 2fr 1fr 1fr; }
+      .task-config-grid.mail-config { grid-template-columns: 1fr 2fr 1fr; }
+    }
+    .mail-config { margin-bottom: 0; }
+    .mail-config .mail-attachments { grid-column: 1 / -1; }
+    .mail-config .task-config-value { white-space: pre-wrap; }
     .task-config-item { min-width: 0; padding: 8px 10px; border: 1px solid var(--border-soft); background: var(--bg); }
     .task-config-label {
       display: block;
@@ -1069,6 +1101,23 @@
     }
     .view-tab svg, .task-design-link svg { display: block; width: 15px; height: 15px; }
     .design-frame { border: 1px solid var(--border); background: var(--surface); }
+    #connectionManagers { border-top: 1px solid var(--border); }
+    #connectionManagers summary { cursor: pointer; padding: 9px 14px; font-weight: 600; font-size: 12px; }
+    #connectionManagers summary::marker { color: var(--text-dim); }
+    #connectionManagers .count { margin-left: 6px; }
+    #connectionList {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: 10px; padding: 0 14px 12px; overflow: auto; max-height: min(240px, 27vh);
+    }
+    .connection-card { min-width: 0; background: var(--surface-2); border: 1px solid var(--border); overflow-wrap: anywhere; }
+    .connection-card header { display: flex; gap: 9px; align-items: center; padding: 10px 12px; font-size: 12px; }
+    .connection-card svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+    .connection-card header strong { min-width: 0; overflow-wrap: anywhere; }
+    .connection-type { color: var(--text-dim); margin-left: auto; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+    .connection-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 15px; }
+    .connection-card :is(dl, p) { padding: 10px 12px; margin: 0; border-top: 1px solid var(--border); font-size: 12px; }
+    .connection-card :is(dt, p) { color: var(--text-dim); }
+    .connection-card dd { margin: 0; font-family: var(--font-mono); font-size: 11.5px; }
     #designDialog {
       position: fixed;
       inset: 0;
@@ -1084,7 +1133,7 @@
       color: var(--text);
     }
     :root:has(#designDialog[open]) { overflow: hidden; }
-    #designDialog .design-frame { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+    #designDialog .design-frame { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; height: 100%; }
     #designDialog :is(.design-canvas, .design-side) { height: 100%; min-height: 0; overscroll-behavior: contain; }
     .design-bar, .design-footer {
       display: flex;
@@ -1145,6 +1194,25 @@
     }
     .design-zoom { max-width: 100%; overflow-x: auto; }
     #designEdit[aria-pressed="true"] { color: var(--accent); }
+    #designCanvas { position: relative; }
+    #alignBranches {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      min-height: 0;
+      padding: 6px;
+      border-color: var(--text);
+      color: var(--text);
+      background: var(--surface);
+      z-index: 1;
+    }
+    #alignBranches svg { display: block; width: 14px; height: 14px; }
+    #alignBranches:hover { background: var(--surface-3); border-color: var(--text); color: var(--text); }
+    :root:not([data-theme="light"]) #alignBranches:hover { color: white; border-color: white; }
+    @media (prefers-reduced-motion: no-preference) {
+      #alignBranches:not([hidden]) { animation: align-appear 150ms ease-out; }
+      @keyframes align-appear { from { opacity: 0; } }
+    }
     #designCanvas.is-editing { background-attachment: local; touch-action: none; user-select: none; }
     .design-zoom .edit-action { gap: 6px; padding-inline: 10px; }
     .design-zoom .edit-action:not([hidden]) { margin-left: 6px; border-left: 1px solid var(--control-border); }
@@ -1155,17 +1223,40 @@
     .is-editing .is-movable:is(:hover, :focus-visible) .node-box { stroke: var(--accent); }
     .is-editing .flow-node.is-selected .node-box { stroke: var(--accent); stroke-width: 2; fill: var(--surface-3); }
     .is-editing .flow-node.is-selected .resize-grip { fill: var(--accent); }
-    #changes.confirm-design { width: min(430px, 94vw); }
-    #changes.confirm-design .review-header { border-bottom: 0; padding-block: 22px; }
-    #changes.confirm-design .review-content { padding: 0; }
-    #changes.confirm-design .review-header h2 { font-size: 16px; }
+    #changes.confirm-design { width: min(490px, 94vw); }
+    #changes .review-header h2 { font: 600 17px/1.4 var(--font-ui); }
+    #changes .review-content { padding: 0 20px 16px; }
+    #changes .change-table tbody :is(th, td) { font: 13px/1.5 var(--font-ui); padding: 8px 10px; }
+    #changes .change-table tbody th { font-weight: 600; }
+    .save-options { display: grid; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--border); }
+    .save-options label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .save-options input[type="checkbox"] { accent-color: var(--accent); margin: 0; width: 15px; height: 15px; }
+    .save-name { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+    #saveFilename { width: 100%; min-width: 0; padding: 8px 10px; color: var(--text); background: var(--bg); border: 1px solid var(--control-border); font: inherit; }
+    #saveFilename:disabled { color: var(--text-dim); border-color: var(--border); }
+    #saveDestination, #designChangeNote { margin: 0; color: var(--text-dim); font-size: 13px; overflow-wrap: anywhere; }
+    #designChangeNote { padding: 14px 20px; }
+    #designChangeNote:not([hidden]) + .review-content:not([hidden]) {
+      margin-inline: 20px;
+      border-top: 1px dotted var(--control-border);
+      padding-inline: 0;
+    }
+    #changes .review-content h3 { display: flex; align-items: center; gap: 9px; }
+    .review-content h3 .count { font-size: 11px; }
+    #reviewError { flex-basis: 100%; }
+    #changes .review-header, #changes .review-header .btn { flex-shrink: 0; }
+    #changes .review-footer .btn { font-family: var(--font-ui); }
+    #changes .review-content:empty { padding: 0; }
+    #changes .save-options, #changes .review-footer { flex-shrink: 0; }
+    #changes[open] { overflow-y: auto; }
     .resize-grip { cursor: ew-resize; fill: var(--accent); }
     .resize-grip rect { fill: transparent; }
     .alignment-guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
     .flow-node .node-arrow { fill: transparent; }
     .flow-node:hover .node-arrow, .flow-node:focus-visible .node-arrow { fill: var(--surface-3); }
     .flow-node.is-compact-node:not(:hover, :focus-visible, [aria-expanded="true"]) .node-action { opacity: 0; }
-    #designZoomOut, #designZoomIn, #designExpand, #designEdit[aria-pressed="false"] { width: 34px; }
+    #designZoomOut, #designZoomIn, #designExpand { width: 34px; }
+    .design-zoom :is(#designEdit, #designReview) { width: 34px; padding-inline: 0; }
     #designZoomReset { min-width: 52px; font-variant-numeric: tabular-nums; }
     .design-pan-help { flex: 0 0 auto; color: var(--text-faint); font-size: 11px; white-space: nowrap; }
     .design-wheel-help kbd {
@@ -1175,6 +1266,10 @@
       font: 10px var(--font-mono);
     }
     .design-main { --diagram-height: clamp(360px, 64vh, 760px); display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+    .design-main:has(.design-side[hidden]) { grid-template-columns: minmax(0, 1fr); }
+    #designDialog .design-main:has(.design-side[hidden]) { grid-template-rows: minmax(0, 1fr); }
+    .scope-events { display: flex; align-items: center; gap: 8px; font-size: 11px; white-space: nowrap; }
+    .scope-events .meta-link { padding: 4px 7px; border: 1px solid var(--border); }
     .design-canvas, .design-side {
       height: var(--diagram-height);
       overflow: auto;
@@ -1193,6 +1288,15 @@
       cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round' d='M8.5 21v-2l-4-4.7A1.8 1.8 0 0 1 7 11.8l1.8 1.4-1.5-3.5a1.6 1.6 0 0 1 2.9-1.3l.5 1.1-.8-2.3a1.6 1.6 0 0 1 3.1-1l.9 2.6-.4-1.7a1.5 1.5 0 0 1 2.9-.8l.9 2.9-.2-1a1.45 1.45 0 0 1 2.8-.7l.8 3.5c.7 3.2-.5 5.7-2.7 8v2Z'/%3E%3C/svg%3E") 12 12, grabbing;
     }
     #designSvg { display: block; }
+    #designCanvas.is-selecting, #designCanvas.is-selecting * { cursor: crosshair; }
+    .design-frame:has(.is-editing) .selection-hint { display: inline; }
+    .selection-hint { display: none; }
+    #selectionBox {
+      position: absolute;
+      pointer-events: none;
+      border: 1px solid var(--accent);
+      background: rgb(255 193 40 / 13%);
+    }
     .design-side { border-left: 1px solid var(--border); background: var(--surface); }
     .design-message, .side-section { padding: 13px 14px; color: var(--text-dim); font-size: 12px; }
     .design-message p { margin: 0 0 8px; }
@@ -1200,7 +1304,7 @@
     .side-title { margin: 0; color: var(--text); font: 600 12px var(--font-mono); overflow-wrap: anywhere; }
     .side-kind { display: block; margin-top: 5px; color: var(--text-dim); }
     .side-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .side-close { min-height: 28px; padding: 2px 8px; }
+    .side-close { min-height: 28px; padding: 2px 8px; margin-left: auto; }
     .choice-btn { display: block; text-align: left; width: 100%; margin-top: 8px; border-left: 3px solid var(--accent); }
     .choice-btn:first-child { margin-top: 0; }
     .choice-btn span { display: block; color: var(--text-dim); font-size: 11px; font-weight: 500; white-space: normal; }
@@ -1262,6 +1366,8 @@
     .node-icon { fill: var(--accent); font-size: 10px; font-weight: 700; }
     .node-icon-script { font-size: 12px; }
     .flow-edge { fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .align-connector { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
+    .align-connector:is(:hover, :focus-visible) { stroke: var(--text); stroke-opacity: .12; }
     .flow-edge.edge-or { stroke-dasharray: 5 4; }
     .edge-label { fill: currentColor; stroke: var(--canvas-bg, var(--bg)); stroke-width: 3px; paint-order: stroke; font: 10px var(--font-ui); }
     .filter-field { position: relative; }
@@ -1297,6 +1403,186 @@
     }
     :is(.toolbar-actions, .more-actions, .prompt-actions) .icon-btn svg { width: 17px; height: 17px; }
     #otherTaskDetails { margin-top: 16px; }
+/* Send Mail Task component — use the Inspector's existing theme variables.
+   This file contains only component styles, not application-wide styling. */
+.send-mail-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.send-mail-card *, .send-mail-card *::before, .send-mail-card *::after {
+  box-sizing: border-box;
+}
+.send-mail-card .mail-task-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.send-mail-card .mail-task-info { min-width: 0; }
+.send-mail-card .mail-task-name {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.send-mail-card .mail-task-scope {
+  margin: 3px 0 0;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+/* In the inspector, append its existing taskDesignButton(node) here. */
+.send-mail-card .mail-task-head .task-design-link {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-dim);
+}
+.send-mail-card .mail-task-head .task-design-link:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.send-mail-card .mail-task-head .task-design-link svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.send-mail-card .mail-envelope {
+  padding: 15px 16px 14px;
+}
+.send-mail-card .mail-fields {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 5px;
+  margin: 0;
+}
+.send-mail-card .mail-fields dt {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.send-mail-card .mail-fields dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.send-mail-card .mail-fields dd { line-height: 1.5; }
+.send-mail-card .mail-message {
+  margin: 0;
+  padding: 16px 16px 18px;
+  border-top: 1px solid var(--border-soft);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.send-mail-card .mail-message-source-note {
+  color: var(--text-dim);
+}
+.send-mail-card .mail-footer {
+  padding: 12px 16px 13px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+.send-mail-card .mail-configuration {
+  border-top: 1px solid var(--border-soft);
+}
+.send-mail-card .mail-configuration > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 16px;
+  color: var(--text-dim);
+  cursor: pointer;
+  list-style: none;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.send-mail-card .mail-configuration > summary::-webkit-details-marker { display: none; }
+.send-mail-card .mail-configuration > summary:hover { background: var(--surface-2); color: var(--text); }
+.send-mail-card .mail-configuration > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  transform: rotate(45deg);
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+.send-mail-card .mail-configuration[open] > summary::after { transform: rotate(225deg); }
+.send-mail-card .mail-configuration-inner { padding: 0 14px 14px; }
+.send-mail-card .mail-config-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.send-mail-card .mail-config-copy {
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid var(--control-border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.send-mail-card .mail-config-copy:hover { background: var(--surface-3); }
+.send-mail-card .mail-config-xml {
+  max-height: 260px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  background: var(--bg);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.send-mail-card :where(button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (max-width: 400px) {
+  .send-mail-card .mail-task-head { padding: 10px 12px; }
+  .send-mail-card .mail-envelope,
+  .send-mail-card .mail-footer,
+  .send-mail-card .mail-message { padding-inline: 12px; }
+  .send-mail-card .mail-fields { column-gap: 9px; }
+}
+
+
     @media (max-width: 899px) {
       .design-main { --diagram-height: clamp(280px, 56vh, 560px); grid-template-columns: minmax(0, 1fr); }
       .design-side { height: auto; border-left: 0; border-top: 1px solid var(--border); }
@@ -1332,7 +1618,7 @@
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13.9 9.5A6.1 6.1 0 1 1 6.6 2.2a5.5 5.5 0 0 0 7.3 7.3Z"/></svg>
           Dark
         </button>
-        <button type="button" class="layout-choice" data-theme-choice="system" aria-pressed="true" title="Follow the system theme">
+        <button type="button" class="layout-choice" data-theme-choice="system" aria-pressed="true">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2.5h13v9h-13zM8 11.5v3m-3 0h6"/></svg>
           System
         </button>
@@ -1346,7 +1632,7 @@
           <input type="file" id="fileInput" accept=".dtsx,.xml,.txt,application/xml,text/xml,text/plain" hidden>
           <div class="file-actions">
             <button type="button" id="loadFileBtn" class="btn">Load file</button>
-            <button type="button" id="locationToggle" class="btn" aria-label="Choose file location" title="Choose file location" aria-controls="locationMenu" aria-expanded="false"><svg class="toolbar-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4h7L6 8.5z" fill="currentColor"/></svg></button>
+            <button type="button" id="locationToggle" class="btn" aria-label="Choose file location" aria-controls="locationMenu" aria-expanded="false"><svg class="toolbar-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4h7L6 8.5z" fill="currentColor"/></svg></button>
             <div id="locationMenu" role="group" aria-label="File locations" hidden>
               <div id="customLocationSection" hidden>
                 <div class="location-heading" id="customLocationsHeading">Custom locations</div>
@@ -1357,7 +1643,7 @@
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>
                   Add folder
                 </button>
-                <button type="button" id="resetLocations" aria-label="Reset locations" title="Reset locations">
+                <button type="button" id="resetLocations" aria-label="Reset locations">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
                     <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"></path>
                     <path d="M3 3v5h5"></path>
@@ -1368,7 +1654,7 @@
           </div>
           <button type="button" id="clearBtn" class="btn">Clear</button>
           <button type="button" id="parseBtn" class="btn btn-primary"><span id="parseButtonText">Parse</span><svg id="parseButtonArrow" class="toolbar-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 2.5v7L9 6z" fill="currentColor"/></svg></button>
-          <button type="button" id="hideInputBtn" class="btn btn-input-toggle" aria-controls="inputPanelBody" aria-expanded="true" aria-label="Hide package input" title="Hide package input"><span id="hideInputText">Hide input</span><svg class="toolbar-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2v8M2.7 6.7 6 10l3.3-3.3"/></svg></button>
+          <button type="button" id="hideInputBtn" class="btn btn-input-toggle" aria-controls="inputPanelBody" aria-expanded="true" aria-label="Hide package input"><span id="hideInputText">Hide input</span><svg class="toolbar-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2v8M2.7 6.7 6 10l3.3-3.3"/></svg></button>
         </div>
       </div>
       <div id="inputPanelBody">
@@ -1411,6 +1697,7 @@
         <div class="design-frame" id="designFrame">
           <div class="design-bar">
             <nav id="designCrumbs" class="design-crumbs" aria-label="Control flow scope"></nav>
+            <div id="scopeEvents" class="scope-events" aria-label="Scope event handlers" hidden></div>
             <div class="filter-field design-search-field">
               <input type="search" id="designSearch" role="combobox" aria-label="Find a task in Design" aria-autocomplete="list" aria-controls="designSuggest" aria-expanded="false" placeholder="Find a task…" autocomplete="off" spellcheck="false">
               <div class="filter-suggest" id="designSuggest" role="listbox" aria-label="Matching diagram tasks" hidden></div>
@@ -1418,20 +1705,22 @@
             </div>
             <div class="design-zoom" role="group" aria-label="Diagram view controls">
               <button type="button" class="btn" id="designZoomOut" aria-label="Zoom out">−</button>
-              <button type="button" class="btn" id="designZoomReset" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><span id="designZoomLabel">100%</span></button>
+              <button type="button" class="btn" id="designZoomReset" aria-label="Reset zoom to 100%"><span id="designZoomLabel">100%</span></button>
               <button type="button" class="btn" id="designZoomIn" aria-label="Zoom in">+</button>
               <button type="button" class="btn" id="designZoomFit" aria-label="Fit diagram">Fit</button>
-              <button type="button" class="btn edit-action" id="designEdit" aria-pressed="false"></button>
-              <button type="button" class="btn edit-action" id="alignBranches" hidden>Align</button>
+              <button type="button" class="btn edit-action" id="arrangeDesign" hidden>Arrange</button>
               <button type="button" class="btn edit-action" id="designReset" hidden>Reset</button>
-              <button type="button" class="btn edit-action" id="designReview" hidden>Review</button>
-              <button type="button" class="btn" id="designExpand" aria-label="Expand diagram" title="Expand diagram"></button>
+              <button type="button" class="btn edit-action" id="designEdit" aria-pressed="false"></button>
+              <button type="button" class="btn btn-primary edit-action" id="designReview" hidden></button>
+              <button type="button" class="btn" id="designExpand" aria-label="Expand diagram"></button>
             </div>
           </div>
           <div class="design-main">
             <div class="design-canvas" id="designCanvas" tabindex="0" aria-label="Package control flow" aria-describedby="designWheelHelp">
               <p id="designEmpty" class="design-message" hidden></p>
               <svg id="designSvg" role="group" aria-label="Control flow diagram"></svg>
+              <div id="selectionBox" aria-hidden="true" hidden></div>
+              <button type="button" class="btn" id="alignBranches" hidden></button>
             </div>
             <aside class="design-side" id="designSide" aria-label="Task actions"></aside>
           </div>
@@ -1443,8 +1732,12 @@
               <span><i class="edge-expression"></i>Expression</span>
               <span><i class="edge-or"></i>Logical OR</span>
             </div>
-            <span class="design-pan-help design-wheel-help" id="designWheelHelp"><span id="designPanHelp" hidden>Drag to pan · </span><kbd>Shift</kbd> + scroll sideways · <kbd>Alt</kbd> + scroll to zoom</span>
+            <span class="design-pan-help design-wheel-help" id="designWheelHelp"><span id="designPanHelp" hidden>Drag to pan · </span><span class="selection-hint">Space + drag to select · </span><kbd>Shift</kbd> + scroll sideways · <kbd>Alt</kbd> + scroll to zoom</span>
           </div>
+          <details id="connectionManagers" hidden>
+            <summary>Connection managers <span class="count" id="managerCount"></span></summary>
+            <div id="connectionList"></div>
+          </details>
         </div>
       </div>
 
@@ -1506,20 +1799,18 @@
         </div>
         <div class="toolbar-actions">
           <div class="layout-toggle" role="group" aria-label="Details layout">
-            <button type="button" id="compactDetailsBtn" class="layout-choice" aria-pressed="true"
-              title="Show parameters as a table and collapse Variables">
+            <button type="button" id="compactDetailsBtn" class="layout-choice" aria-pressed="true">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2h13v12h-13zM2 6h12M2 10h12M6 6v8"/></svg>
               Compact
             </button>
-            <button type="button" id="standardDetailsBtn" class="layout-choice" aria-pressed="false"
-              title="Show Parameters and Variables as cards">
+            <button type="button" id="standardDetailsBtn" class="layout-choice" aria-pressed="false">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 2h5v12h-5zM9.5 2h5v12h-5zM3 6h2M11 6h2M3 9h2M11 9h2"/></svg>
               Standard
             </button>
           </div>
-          <button type="button" id="toggleAllBtn" class="btn icon-btn" aria-label="Expand all" title="Expand all" aria-controls="bodyParams bodyVars bodyScripts" aria-expanded="false"></button>
+          <button type="button" id="toggleAllBtn" class="btn icon-btn" aria-label="Expand all" aria-controls="bodyParams bodyVars bodyScripts" aria-expanded="false"></button>
           <button type="button" id="problemsBtn" class="btn icon-btn" aria-controls="problems" aria-expanded="false"></button>
-          <button type="button" id="exportBtn" class="btn icon-btn" aria-label="Export JSON" title="Export JSON"></button>
+          <button type="button" id="exportBtn" class="btn icon-btn" aria-label="Export JSON"></button>
           <button type="button" id="openPromptBtn" class="btn icon-btn" aria-controls="promptPanel" aria-expanded="false"></button>
           <button type="button" id="moreActionsBtn" class="btn icon-btn" aria-controls="moreActions" aria-expanded="false"></button>
           <section id="problems" aria-labelledby="problemCount" hidden>
@@ -1529,10 +1820,10 @@
         </div>
       </div>
       <div class="more-actions" id="moreActions" role="group" aria-label="More options" hidden>
-        <button type="button" id="copyAllBtn" class="btn icon-btn" aria-label="Copy visible" title="Copy visible"></button>
-        <button type="button" id="editParamsBtn" class="btn icon-btn" aria-label="Edit parameters" title="Edit parameters" aria-pressed="false" disabled></button>
+        <button type="button" id="copyAllBtn" class="btn icon-btn" aria-label="Copy visible"></button>
+        <button type="button" id="editParamsBtn" class="btn icon-btn" aria-label="Edit parameters" aria-pressed="false" disabled></button>
         <button type="button" id="undoAll" class="btn icon-btn" disabled></button>
-        <button type="button" id="saveDtsxBtn" class="btn btn-save icon-btn" aria-label="Download DTSX" title="Download DTSX" disabled></button>
+        <button type="button" id="saveDtsxBtn" class="btn btn-primary icon-btn" aria-label="Download DTSX" disabled></button>
       </div>
       <div id="promptPanel" class="prompt-panel" inert>
         <div class="prompt-clip">
@@ -1561,7 +1852,7 @@
             <h3 class="panel-title" id="paramsHeading">Package Parameters <span class="count" id="countParams">0</span></h3>
             <div class="panel-actions">
               <button type="button" class="btn" data-section-copy="params">Copy</button>
-              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyParams" data-panel-label="Package Parameters" aria-label="Expand Package Parameters" title="Expand Package Parameters" aria-controls="bodyParams" aria-expanded="false"><span aria-hidden="true">▸</span></button>
+              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyParams" data-panel-label="Package Parameters" aria-label="Expand Package Parameters" aria-controls="bodyParams" aria-expanded="false"><span aria-hidden="true">▸</span></button>
             </div>
           </div>
           <div id="bodyParams"></div>
@@ -1586,7 +1877,7 @@
             <h3 class="panel-title" id="varsHeading">Variables <span class="count" id="countVars">0</span></h3>
             <div class="panel-actions">
               <button type="button" class="btn" data-section-copy="vars">Copy</button>
-              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyVars" data-panel-label="Variables" aria-label="Expand Variables" title="Expand Variables" aria-controls="bodyVars" aria-expanded="false"><span aria-hidden="true">▸</span></button>
+              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyVars" data-panel-label="Variables" aria-label="Expand Variables" aria-controls="bodyVars" aria-expanded="false"><span aria-hidden="true">▸</span></button>
             </div>
           </div>
           <div id="bodyVars"></div>
@@ -1597,7 +1888,7 @@
             <h3 class="panel-title" id="scriptsHeading">Script &amp; SQL Tasks <span class="count" id="countScripts">0</span></h3>
             <div class="panel-actions">
               <button type="button" class="btn" data-section-copy="scripts">Copy</button>
-              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyScripts" data-panel-label="Script and SQL Tasks" aria-label="Expand Script and SQL Tasks" title="Expand Script and SQL Tasks" aria-controls="bodyScripts" aria-expanded="false"><span aria-hidden="true">▸</span></button>
+              <button type="button" class="btn btn-arrow" data-panel-toggle="bodyScripts" data-panel-label="Script and SQL Tasks" aria-label="Expand Script and SQL Tasks" aria-controls="bodyScripts" aria-expanded="false"><span aria-hidden="true">▸</span></button>
             </div>
           </div>
           <div id="bodyScripts"></div>
@@ -1627,11 +1918,19 @@
 
   <dialog id="changes" aria-labelledby="reviewHeading">
     <header class="review-header">
-      <h2 id="reviewHeading">Review changes</h2>
-      <span id="changeCount" class="count"></span>
+      <h2 id="reviewHeading">Save changes?</h2>
       <button type="button" id="closeReview" class="btn" aria-label="Close review">×</button>
     </header>
+    <p id="designChangeNote" hidden>Control flow layout changed.</p>
     <div class="review-content" id="changeRows"></div>
+    <div class="save-options">
+      <div class="save-name">
+        <label><input type="checkbox" id="saveAs"> Save as</label>
+        <input id="saveFilename" type="text" aria-label="DTSX filename" autocomplete="off" spellcheck="false" maxlength="180" disabled>
+      </div>
+      <p id="saveDestination" aria-live="polite"></p>
+      <label><input type="checkbox" id="skipSaveReview"> Don’t show this again</label>
+    </div>
     <footer class="review-footer">
       <span id="reviewError" role="alert" class="problem-error"></span>
       <button type="button" class="btn" id="cancelReview">Back to editing</button>
@@ -1708,6 +2007,9 @@
     let packageEditVersion = 0;
     let useStandardFilePicker = false;
     const THEME_KEY = 'dtsx-inspector.theme';
+    const SAVE_REVIEW_KEY = 'dtsx-inspector.skip-save-review';
+    let skipSaveReview = false;
+    try { skipSaveReview = localStorage.getItem(SAVE_REVIEW_KEY) === 'true'; } catch {}
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     const themeChoices = document.querySelectorAll('#themeControl [data-theme-choice]');
     let themePreference = 'system';
@@ -1721,12 +2023,12 @@
     for (const id of [
       'locationToggle', 'locationMenu', 'customLocationSection', 'customLocations', 'addLocation', 'resetLocations', 'parseButtonText', 'parseButtonArrow', 'hideInputText',
       'tabDesign', 'tabDetails', 'paneDesign', 'paneDetails', 'designCrumbs', 'designCanvas', 'designSvg',
-      'designFrame', 'designDialog', 'designExpand', 'designEdit', 'designReset', 'designReview', 'alignBranches',
-      'designEmpty', 'designSide', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
+      'designFrame', 'designDialog', 'designExpand', 'designEdit', 'designReset', 'designReview', 'alignBranches', 'arrangeDesign',
+      'designEmpty', 'designSide', 'scopeEvents', 'selectionBox', 'designZoomOut', 'designZoomFit', 'designZoomIn', 'designZoomLabel', 'designZoomReset', 'designPanHelp', 'designStats',
       'filterSuggest', 'designSearch', 'designSuggest', 'designSearchStatus', 'otherTaskDetails', 'jumpScrollSpace',
       'compactDetailsBtn', 'standardDetailsBtn', 'parameterTableTemplate',
       'openPromptBtn', 'promptPanel', 'promptForm', 'promptUseCase', 'promptError',
-      'promptStatus', 'promptManual', 'promptOutput', 'closePromptBtn', 'copyPromptBtn', 'moreActionsBtn', 'moreActions', 'problemsBtn', 'problems', 'changes', 'changeRows', 'undoAll', 'saveChanges'
+      'promptStatus', 'promptManual', 'promptOutput', 'closePromptBtn', 'copyPromptBtn', 'moreActionsBtn', 'moreActions', 'problemsBtn', 'problems', 'changes', 'changeRows', 'undoAll', 'saveChanges', 'saveAs', 'saveFilename', 'skipSaveReview', 'saveDestination', 'designChangeNote'
     ]) refs[id] = document.getElementById(id);
     refs.paramsToggle = refs.results.querySelector('[data-panel-toggle="bodyParams"]');
     refs.varsToggle = refs.results.querySelector('[data-panel-toggle="bodyVars"]');
@@ -2362,8 +2664,10 @@
     }
 
     function connectionDetails(manager) {
-      const inner = directChild(directChild(manager, 'ObjectData'), 'ConnectionManager');
-      const expressions = [manager, inner].flatMap(element => directChildren(element, 'PropertyExpression'))
+      const object = directChild(manager, 'ObjectData');
+      const inner = directChild(object, 'ConnectionManager') || directChild(object, 'SmtpConnectionManager')
+        || directChild(object, 'SMTPConnectionManager') || object;
+      const expressions = [...new Set([manager, inner])].flatMap(element => directChildren(element, 'PropertyExpression'))
         .filter(property => /^(?:ConnectionString|ServerName|InitialCatalog|DatabaseName)$/i.test(attribute(property, 'Name')));
       const details = { manager: displayName(manager, 'Unnamed connection'), type: field(manager, 'CreationName') };
       if (expressions.length) {
@@ -2372,30 +2676,48 @@
         details.endpoint = 'Resolved at runtime';
         return details;
       }
-      const raw = field(inner, 'ConnectionString', true) || field(manager, 'ConnectionString', true) || '';
+      const raw = field(inner, 'ConnectionString', true) || field(manager, 'ConnectionString', true)
+        || field(object, 'ConnectionString', true) || '';
       const fields = new Map();
       // Only allowlisted fields leave this function. Quoted passwords can contain semicolons.
       const pair = /\s*([^;=]+)\s*=\s*(?:"((?:[^"]|"")*)"|'((?:[^']|'')*)'|\{([^}]*)\}|([^;'\"{}]*))\s*(?:;|$)/y;
       let offset = 0;
       while (offset < raw.length) {
         if (!raw.slice(offset).trim()) break;
+        if (raw[offset] === ';') { offset++; continue; }
         pair.lastIndex = offset;
         const match = pair.exec(raw);
-        if (!match) return details;
+        if (!match) break;
         fields.set(match[1].trim().toLowerCase(), (match[2] ?? match[3] ?? match[4] ?? match[5]).trim());
         offset = pair.lastIndex;
       }
       details.provider = fields.get('provider') || fields.get('driver');
-      details.server = fields.get('data source') || fields.get('server') || fields.get('address');
-      details.database = fields.get('initial catalog') || fields.get('database');
+      details.server = fields.get('data source') || fields.get('server') || fields.get('address')
+        || fields.get('smtpserver') || field(inner, 'ServerName') || field(inner, 'SmtpServer');
+      if (/^smtp/i.test(details.type)) {
+        const ssl = fields.get('enablessl') || fields.get('ssl') || field(inner, 'EnableSsl');
+        if (ssl) details.ssl = isTrue(ssl) ? 'Enabled' : 'Disabled';
+      }
+      details.database = fields.get('initial catalog') || fields.get('database') || field(inner, 'InitialCatalog') || field(inner, 'DatabaseName');
       return details;
     }
 
     function inspectPackage(documentNode, data) {
       const root = topLevelPackage(documentNode);
       const managers = scopeMembers(root, 'ConnectionManagers', 'ConnectionManager');
-      const connections = new Map();
+      const connections = new Map(managers.map(manager => [manager, connectionDetails(manager)]));
       const key = value => (value || '').toLowerCase().replace(/^\{|\}$/g, '');
+      data.connections = [...connections.values()];
+      for (const task of data.detailTasks) {
+        if (task.kind !== 'Send Mail Task') continue;
+        const mail = ownedDescendantByLocalNames(sourceElements.get(task), ['SendMailTaskData']);
+        const smtp = field(mail, 'SMTPServer');
+        const manager = managers.find(item => smtp && ['DTSID', 'refId', 'ObjectName'].some(id => key(field(item, id)) === key(smtp)));
+        const connection = connections.get(manager);
+        const server = connection ? [connection.manager, connection.server || connection.endpoint].filter(Boolean).join(' · ') : smtp;
+        task.mailFields = [['SMTP', server], ...['From', 'To', 'CC', 'BCC', 'Subject', 'Attachments', 'MessageSourceType', 'MessageSource']
+          .map(name => [name === 'MessageSource' ? 'Message' : name, field(mail, name, true)])].filter(([, value]) => value);
+      }
       const problems = [];
       const byTask = new Map();
       const report = (task, level, message, evidence) => {
@@ -2444,7 +2766,6 @@
             task.config.connectionDetails = { endpoint: 'Resolved at runtime' };
           } else if (matches.length === 1) {
             const manager = matches[0];
-            if (!connections.has(manager)) connections.set(manager, connectionDetails(manager));
             task.config.connectionDetails = connections.get(manager);
             const connectionText = Object.values(task.config.connectionDetails).join(' ').toLocaleLowerCase();
             task.baseSearchText += ' ' + connectionText;
@@ -2829,6 +3150,8 @@
     let diagramZoom = 1;
     let diagramScale = 'auto';
     let diagramPan = null;
+    let selectingWithSpace = false;
+    let marquee = null;
     let inlineDiagramPageScroll = 0;
     let suppressDiagramClick = false;
 
@@ -2853,7 +3176,8 @@
       exitFullscreen: 'M2 6h4V2m4 0v4h4m0 4h-4v4m-4 0v-4H2',
       copy: 'M6 6h8v8H6zM3 10H2V2h8v1',
       edit: 'M2 14l.8-3.5L11 2.3l2.7 2.7-8.2 8.2L2 14zM9.7 3.7l2.6 2.6',
-      align: 'M8 1v14M1 4h5v8H1zM10 4h5v8h-5z',
+      arrange: 'M8 1v6M8 10v5M5 2.5h6M3 5h10M1 7h14v3H1zM4 12.5h8',
+      align: 'M8 1v14M1 4h4M1 8h4M1 12h4M11 4h4M11 8h4M11 12h4',
       done: 'M2.5 8l3.4 3.5 7.6-7.7',
       undo: 'M6 3L2 7l4 4M2 7h8a4 4 0 0 1 0 8H7',
       save: 'M2 2h9.8L14 4.2V14H2zM5 2v4h6V2M5 14V9h6v5',
@@ -2873,13 +3197,11 @@
       svg.append(svgElement('path', { d: BUTTON_ICONS[icon], fill: 'none', stroke: 'currentColor', 'stroke-width': '1.25' }));
       button.replaceChildren(svg);
       button.setAttribute('aria-label', label);
-      button.title = label;
     }
 
     function taskDesignButton(node) {
       const button = actionButton('', () => focusFlowNode(node), 'task-design-link');
-      button.title = 'Show in Design';
-      button.setAttribute('aria-label', button.title);
+      button.setAttribute('aria-label', 'Show in Design');
       button.append(refs.tabDesign.querySelector('svg').cloneNode(true));
       return button;
     }
@@ -2966,15 +3288,17 @@
       for (const button of [refs.designZoomOut, refs.designZoomIn, refs.designZoomFit, refs.designZoomReset]) button.disabled = !diagramWidth;
       refs.designExpand.disabled = !diagramWidth && !refs.designDialog.open;
       refs.designEdit.disabled = !designEditing && !currentScope?.nodes.some(movableNode) || activeSaves.has(state);
-      refs.alignBranches.hidden = !designEditing;
-      refs.alignBranches.disabled = !designSelection.size || activeSaves.has(state);
+      refs.arrangeDesign.hidden = !designEditing;
+      refs.arrangeDesign.disabled = activeSaves.has(state) || !state.rawXml;
+      positionAlignButton();
       refs.designReset.hidden = !designEditing && !state.layoutChanges?.size;
       refs.designReset.disabled = !state.layoutChanges?.size || activeSaves.has(state);
-      refs.designReview.hidden = !state.layoutChanges?.size || designEditing;
+      updateDesignAction();
     }
 
     function changeZoom(factor, pointer = null) {
-      if (!diagramWidth) return;
+      if (!diagramWidth || marquee) return;
+      refs.selectionBox.hidden = true;
       const previous = diagramZoom;
       const canvas = refs.designCanvas;
       const svg = refs.designSvg;
@@ -3001,7 +3325,8 @@
     function branchPair() {
       if (!currentScope || !designSelection.size || designSelection.size > 2) return null;
       const [first, second] = designSelection;
-      const candidates = second ? currentScope.constraints.filter(edge => edge.to === first).map(edge => edge.from) : [first];
+      const parents = currentScope.constraints.filter(edge => edge.to === first).map(edge => edge.from);
+      const candidates = second ? parents : [first, ...parents];
       for (const parent of candidates) {
         if (!parent) continue;
         const edges = currentScope.constraints.filter(edge => edge.from === parent);
@@ -3013,34 +3338,168 @@
       return null;
     }
 
+    function arrangeDesign() {
+      if (!designEditing || !state.rawXml || activeSaves.has(state)) return;
+      const { nodes, constraints } = currentScope;
+      const positions = positionScope(currentScope);
+      const children = new Map(nodes.map(node => [node, []]));
+      const incoming = new Map(nodes.map(node => [node, new Set()]));
+      for (const { from, to } of constraints) {
+        if (!from || !to || from === to) continue;
+        children.get(from).push(to);
+        incoming.get(to).add(from);
+      }
+      const center = node => positions.get(node).x + positions.get(node).width / 2;
+      const roots = nodes.filter(node => !incoming.get(node).size).sort((a, b) => center(a) - center(b));
+      const visited = new Set();
+      const order = [];
+      const depth = new Map();
+      const heights = [];
+      // Each node reserves space once, including joins and cycles.
+      for (const root of [...roots, ...nodes]) {
+        if (visited.has(root)) continue;
+        visited.add(root);
+        depth.set(root, 0);
+        const queue = [root];
+        for (let i = 0; i < queue.length; i++) {
+          const node = queue[i];
+          order.push(node);
+          const row = depth.get(node);
+          heights[row] = Math.max(heights[row] || 0, positions.get(node).height);
+          const next = children.get(node).sort((a, b) => center(a) - center(b)).filter(child => {
+            if (visited.has(child)) return false;
+            visited.add(child);
+            depth.set(child, row + 1);
+            queue.push(child);
+            return true;
+          });
+          children.set(node, next);
+        }
+      }
+      const rows = [GRID * 2];
+      for (const height of heights) rows.push(rows.at(-1) + Math.ceil(height / GRID) * GRID + GRID * 4);
+      const extents = new Map();
+      const offsets = new Map();
+      const gap = GRID * 3;
+      for (const node of order.slice().reverse()) {
+        const next = children.get(node);
+        let left = positions.get(node).width / 2;
+        let right = left;
+        let previous = null;
+        for (const child of next) {
+          const extent = extents.get(child);
+          const offset = previous ? offsets.get(previous) + extents.get(previous).right + gap + extent.left : 0;
+          offsets.set(child, offset);
+          previous = child;
+        }
+        const midpoint = previous ? offsets.get(previous) / 2 : 0;
+        for (const child of next) {
+          const offset = offsets.get(child) - midpoint;
+          offsets.set(child, offset);
+          left = Math.max(left, extents.get(child).left - offset);
+          right = Math.max(right, extents.get(child).right + offset);
+        }
+        extents.set(node, { left, right });
+      }
+      const centers = new Map();
+      let cursor = GRID * 2;
+      for (const node of order) {
+        if (!centers.has(node)) {
+          const extent = extents.get(node);
+          centers.set(node, cursor + extent.left);
+          cursor += extent.left + extent.right + gap * 2;
+        }
+        for (const child of children.get(node)) centers.set(child, centers.get(node) + offsets.get(child));
+      }
+      // Center joins between the outermost incoming tasks when that space is clear.
+      const arranged = new Map();
+      for (const node of order) {
+        const box = positions.get(node);
+        arranged.set(node, { ...box, x: centers.get(node) - box.width / 2, y: rows[depth.get(node)] });
+      }
+      for (const node of order) {
+        const parents = [...incoming.get(node)];
+        if (parents.length < 2) continue;
+        const box = arranged.get(node);
+        const xs = parents.map(parent => centers.get(parent));
+        const x = (Math.min(...xs) + Math.max(...xs) - box.width) / 2;
+        const occupied = nodes.some(other => {
+          const peer = arranged.get(other);
+          return other !== node && peer.y === box.y && x < peer.x + peer.width + GRID && x + box.width + GRID > peer.x;
+        });
+        if (!occupied) box.x = x;
+      }
+      for (const [node, box] of arranged) setTaskPosition(node, positions.get(node), box);
+      designSelection.clear();
+      diagramWorkspace = null;
+      updateChanges();
+      redrawDesign();
+      refs.designCanvas.scrollTo(0, 0);
+    }
+
     function alignBranches() {
       if (activeSaves.has(state) || !state.rawXml || !designSelection.size) return;
       const positions = positionScope(currentScope);
       const center = box => box.x + box.width / 2;
       const move = (node, x, y) => {
         const box = positions.get(node);
+        if (Math.abs(box.x - x) < .0001 && Math.abs(box.y - y) < .0001) return;
         const next = { ...box, x, y };
         setTaskPosition(node, box, next);
         positions.set(node, next);
       };
+      const original = new Map(state.layoutChanges);
       const pair = branchPair();
+      const successors = new Map(currentScope.nodes.map(node => [node, new Set()]));
+      const predecessors = new Map(currentScope.nodes.map(node => [node, new Set()]));
+      for (const { from, to } of currentScope.constraints) {
+        if (!from || !to || from === to) continue;
+        successors.get(from).add(to);
+        predecessors.get(to).add(from);
+      }
+      // Follow single-input chains, stopping at joins and cycles.
+      const pendingSplits = [];
+      const visited = new Set();
+      const follow = (start, visited) => {
+        let node = start;
+        while (successors.get(node).size === 1) {
+          const [child] = successors.get(node);
+          if (visited.has(child) || predecessors.get(child).size !== 1 || !movableNode(child)) break;
+          visited.add(child);
+          const box = positions.get(child);
+          const source = positions.get(node);
+          move(child, center(source) - box.width / 2, Math.max(box.y, source.y + source.height + GRID * 2));
+          node = child;
+        }
+        const children = [...successors.get(node)];
+        if (children.length === 2 && children.every(child => !visited.has(child) &&
+            predecessors.get(child).size === 1 && movableNode(child))) {
+          pendingSplits.push({ parent: node, children });
+        }
+      };
       const alignPair = pair => {
         const parent = positions.get(pair.parent);
         const [left, right] = pair.children.sort((a, b) => center(positions.get(a)) - center(positions.get(b)));
         const a = positions.get(left), b = positions.get(right);
+        const incoming = predecessors.get(pair.parent);
+        const anchor = designSelection.has(pair.parent) && incoming.size === 1
+          ? center(positions.get([...incoming][0])) : center(parent);
         const minDistance = (a.width + b.width) / 4 + GRID;
         const spacing = Math.max(minDistance, (center(b) - center(a)) / 2);
-        const midpoint = Math.max(center(parent), minDistance + a.width / 2, parent.width / 2);
-        const distance = Math.min(spacing, midpoint - a.width / 2);
+        const distance = Math.max(minDistance, Math.min(spacing, anchor - a.width / 2));
         const y = Math.max(parent.y + parent.height + GRID * 3, Math.min(a.y, b.y));
-        if (midpoint > center(parent)) move(pair.parent, midpoint - parent.width / 2, parent.y);
-        move(left, midpoint - distance - a.width / 2, y);
-        move(right, midpoint + distance - b.width / 2, y);
+        move(pair.parent, anchor - parent.width / 2, parent.y);
+        move(left, anchor - distance - a.width / 2, y);
+        move(right, anchor + distance - b.width / 2, y);
+        visited.add(pair.parent);
+        visited.add(left);
+        visited.add(right);
+        follow(left, visited);
+        follow(right, visited);
       };
       if (pair) {
         alignPair(pair);
-        designSelection.clear();
-        for (const child of pair.children) designSelection.add(child);
+        for (const split of pendingSplits) alignPair(split);
       } else if (designSelection.size === 1) {
         const [task] = designSelection;
         const box = positions.get(task);
@@ -3050,7 +3509,8 @@
         if (neighbors.length) {
           const middle = neighbors.reduce((sum, item) => sum + center(item), 0) / neighbors.length;
           const y = incoming.length ? Math.max(box.y, ...neighbors.map(item => item.y + item.height + GRID * 2)) : box.y;
-          move(task, Math.max(0, middle - box.width / 2), y);
+          const x = Math.max(0, middle - box.width / 2);
+          if (x !== box.x || y !== box.y) move(task, x, y);
         } else {
           move(task, Math.max(0, Math.round(box.x / GRID) * GRID), Math.max(0, Math.round(box.y / GRID) * GRID));
         }
@@ -3066,8 +3526,7 @@
         if (branches.length) {
           branches.sort((a, b) => positions.get(a.parent).y - positions.get(b.parent).y);
           for (const branch of branches) alignPair(branch);
-          updateChanges();
-          redrawDesign();
+          finishAlignment();
           return;
         }
         const boxes = members.map(node => positions.get(node));
@@ -3089,30 +3548,98 @@
           cursor += box[length] + gap;
         }
       }
-      updateChanges();
-      redrawDesign();
+      finishAlignment();
+
+      function finishAlignment() {
+        // Make room at the left edge without bending an aligned connection.
+        for (const [node, box] of positions) {
+          if (box.x >= 0) continue;
+          const component = new Set([node]);
+          for (const member of component) {
+            for (const neighbor of successors.get(member)) component.add(neighbor);
+            for (const neighbor of predecessors.get(member)) component.add(neighbor);
+          }
+          let offset = 0;
+          for (const member of component) offset = Math.max(offset, -positions.get(member).x);
+          for (const member of component) {
+            const item = positions.get(member);
+            move(member, item.x + offset, item.y);
+          }
+        }
+        for (const [node, box] of positions) {
+          if (state.layoutChanges.get(node) === original.get(node)) continue;
+          const occupied = [...positions].some(([other, peer]) => other !== node &&
+            box.x < peer.x + peer.width && box.x + box.width > peer.x &&
+            box.y < peer.y + peer.height && box.y + box.height > peer.y);
+          if (occupied) {
+            state.layoutChanges = original;
+            showToast('Alignment would overlap another task. Move it first or use Arrange.');
+            return;
+          }
+        }
+        updateChanges();
+        redrawDesign();
+      }
     }
 
     function selectForEditing(node, extend) {
+      refs.selectionBox.hidden = true;
       if (!extend) designSelection.clear();
+      refs.alignBranches.hidden = true;
       if (extend && designSelection.has(node)) designSelection.delete(node);
       else if (node) designSelection.add(node);
+      refreshSelection();
+    }
+
+    function refreshSelection() {
       for (const item of currentScope.nodes) {
         const group = flowNodeElement(item);
         if (!group || !movableNode(item)) continue;
         group.classList.toggle('is-selected', designSelection.has(item));
         group.setAttribute('aria-pressed', String(designSelection.has(item)));
       }
-      refs.alignBranches.disabled = !designSelection.size || activeSaves.has(state);
+      positionAlignButton();
+    }
+
+    function positionAlignButton() {
+      const button = refs.alignBranches;
+      const anchor = [...designSelection].at(-1);
+      const box = designEditing && anchor && flowNodeElement(anchor)?.querySelector('.node-box');
+      button.hidden = !box || activeSaves.has(state);
+      if (button.hidden) return;
+      const canvas = refs.designCanvas;
+      const bounds = canvas.getBoundingClientRect();
+      if (!refs.selectionBox.hidden) {
+        const selection = refs.selectionBox;
+        const x = selection.offsetLeft + (selection.offsetWidth - button.offsetWidth) / 2;
+        const y = selection.offsetTop - button.offsetHeight - 6;
+        button.style.left = Math.max(0, Math.min(x, canvas.scrollLeft + canvas.clientWidth - button.offsetWidth)) + 'px';
+        button.style.top = Math.max(canvas.scrollTop, y) + 'px';
+        return;
+      }
+      const rect = box.getBoundingClientRect();
+      const x = rect.right - bounds.left - canvas.clientLeft + canvas.scrollLeft + 13;
+      const y = rect.top - bounds.top - canvas.clientTop + canvas.scrollTop + (rect.height - 28) / 2;
+      button.style.left = Math.max(0, x) + 'px';
+      button.style.top = Math.max(0, y) + 'px';
+    }
+
+    function updateDesignAction() {
+      const ready = Boolean(state.dirty && !designEditing);
+      refs.designEdit.hidden = ready;
+      refs.designReview.hidden = !ready;
     }
 
     function updateDesignControls() {
+      updateDesignAction();
       refs.designCanvas.classList.toggle('is-editing', designEditing);
-      refs.designCanvas.setAttribute('aria-label', designEditing ? 'Edit layout. Shift-click to select multiple tasks. Arrow keys move tasks. Shift plus left or right resizes.' : 'Package control flow');
+      if (!designEditing) setSpaceSelection(false);
+      refs.selectionBox.hidden = true;
+      refs.alignBranches.hidden = true;
+      refs.designCanvas.setAttribute('aria-label', designEditing ? 'Edit layout. Hold Space and drag to select tasks, or Shift-click to select multiple tasks. Arrow keys move tasks. Shift plus left or right resizes.' : 'Package control flow');
       refs.designEdit.setAttribute('aria-pressed', String(designEditing));
       if (designEditing) {
         setButtonIcon(refs.designEdit, 'done', 'Finish editing design');
-        refs.designEdit.append('Done');
       } else {
         setButtonIcon(refs.designEdit, 'edit', 'Edit design');
       }
@@ -3122,17 +3649,19 @@
       const canvas = refs.designCanvas;
       const svg = refs.designSvg;
       const previous = svg.viewBox.baseVal;
-      const x = previous.x + canvas.scrollLeft / diagramZoom;
-      const y = previous.y + canvas.scrollTop / diagramZoom;
+      const x = previous.x + (canvas.scrollLeft) / diagramZoom;
+      const y = previous.y + (canvas.scrollTop) / diagramZoom;
       diagramScale = 'manual';
       drawFlow(currentScope);
       const next = svg.viewBox.baseVal;
       canvas.scrollLeft = (x - next.x) * diagramZoom;
       canvas.scrollTop = (y - next.y) * diagramZoom;
+      positionAlignButton();
     }
 
     function toggleDesignEditing() {
       if (activeSaves.has(state) || !currentScope) return;
+      const focusAction = document.activeElement === refs.designEdit;
       designEditing = !designEditing;
       if (designEditing && !diagramWorkspace) {
         const box = refs.designSvg.viewBox.baseVal;
@@ -3142,6 +3671,7 @@
       if (designEditing && selectedNode && movableNode(selectedNode)) designSelection.add(selectedNode);
       updateDesignControls();
       redrawDesign();
+      if (focusAction && !refs.designReview.hidden) refs.designReview.focus({ preventScroll: true });
     }
 
     function resetDesign() {
@@ -3281,7 +3811,75 @@
       return true;
     }
 
+    function setSpaceSelection(enabled) {
+      selectingWithSpace = enabled;
+      refs.designCanvas.classList.toggle('is-selecting', enabled || Boolean(marquee));
+    }
+
+    function marqueePoint(event) {
+      const canvas = refs.designCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left - canvas.clientLeft;
+      const y = event.clientY - rect.top - canvas.clientTop;
+      return {
+        x: canvas.scrollLeft + Math.max(0, Math.min(x, canvas.clientWidth)),
+        y: canvas.scrollTop + Math.max(0, Math.min(y, canvas.clientHeight))
+      };
+    }
+
+    function updateMarquee(event) {
+      const point = marqueePoint(event);
+      const left = Math.min(marquee.start.x, point.x);
+      const top = Math.min(marquee.start.y, point.y);
+      const right = Math.max(marquee.start.x, point.x);
+      const bottom = Math.max(marquee.start.y, point.y);
+      const box = refs.selectionBox;
+      box.style.left = left + 'px';
+      box.style.top = top + 'px';
+      box.style.width = right - left + 'px';
+      box.style.height = bottom - top + 'px';
+      box.hidden = false;
+      designSelection.clear();
+      for (const [node, rect] of marquee.targets) {
+        if (rect.x < right && rect.x + rect.width > left && rect.y < bottom && rect.y + rect.height > top) {
+          designSelection.add(node);
+        }
+      }
+      refreshSelection();
+    }
+
+    function startMarquee(event) {
+      const canvas = refs.designCanvas;
+      const targets = new Map();
+      const svg = refs.designSvg;
+      const view = svg.viewBox.baseVal;
+      const sx = svg.clientWidth / view.width;
+      const sy = svg.clientHeight / view.height;
+      for (const [node, box] of positionScope(currentScope)) {
+        if (!movableNode(node)) continue;
+        targets.set(node, {
+          x: (box.x - view.x) * sx,
+          y: (box.y - view.y) * sy,
+          width: box.width * sx, height: box.height * sy
+        });
+      }
+      marquee = { id: event.pointerId, start: marqueePoint(event), targets, previous: [...designSelection] };
+      canvas.focus({ preventScroll: true });
+      canvas.setPointerCapture(event.pointerId);
+      suppressDiagramClick = false;
+      updateMarquee(event);
+      event.preventDefault();
+    }
+
     function startDiagramPan(event) {
+      if (marquee) return;
+      if (selectingWithSpace && designEditing && !activeSaves.has(state) && event.isPrimary && event.button === 0) {
+        startMarquee(event);
+        return;
+      }
+      if (event.target.closest('#alignBranches, .align-connector')) return;
+      refs.selectionBox.hidden = true;
+      positionAlignButton();
       const group = event.target.closest('.is-movable');
       if (group && event.isPrimary && event.button === 0 && !layoutDrag) {
         const node = currentScope.nodes.find(node => node.id === group.dataset.flowNode);
@@ -3308,6 +3906,11 @@
     }
 
     function moveDiagramPan(event) {
+      if (marquee?.id === event.pointerId) {
+        updateMarquee(event);
+        event.preventDefault();
+        return;
+      }
       if (layoutDrag?.id === event.pointerId) {
         const canvas = refs.designCanvas;
         const dx = event.clientX + canvas.scrollLeft - layoutDrag.x;
@@ -3338,6 +3941,21 @@
     }
 
     function endDiagramPan(event) {
+      if (marquee && (!event || event.pointerId === marquee.id)) {
+        const drag = marquee;
+        const complete = event?.type === 'pointerup';
+        if (complete) updateMarquee(event);
+        marquee = null;
+        suppressDiagramClick = complete;
+        if (!complete) {
+          designSelection.clear();
+          for (const item of drag.previous) designSelection.add(item);
+        }
+        refs.selectionBox.hidden = !complete || !designSelection.size;
+        refreshSelection();
+        setSpaceSelection(selectingWithSpace);
+        if (refs.designCanvas.hasPointerCapture(drag.id)) refs.designCanvas.releasePointerCapture(drag.id);
+      }
       if (layoutDrag && (!event || event.pointerId === layoutDrag.id)) {
         if (event?.type === 'lostpointercapture' && event.target !== refs.designCanvas) return;
         const drag = layoutDrag;
@@ -3464,6 +4082,7 @@
         diagramWorkspace = { x: left, y: top, width: right - left, height: bottom - top };
         figure.viewBox = diagramWorkspace;
       }
+      refs.selectionBox.hidden = true;
       svg.replaceChildren();
       refs.designEmpty.hidden = Boolean(figure.viewBox);
       refs.designEmpty.textContent = 'No control flow tasks are present in this scope.';
@@ -3493,8 +4112,36 @@
           d: path, 'marker-end': `url(#arrow-${edge.type})`,
           'data-from': edge.from.refId || edge.from.id, 'data-to': edge.to.refId || edge.to.id
         });
-        line.append(svgElement('title', {}, `${edge.from.name} → ${edge.to.name} · ${flowEdgeLabel(edge)}`));
         svg.append(line);
+        if (designEditing && movableNode(edge.to) && edge.from !== edge.to) {
+          const action = 'Center ' + edge.to.name + ' under ' + edge.from.name;
+          const hit = svgElement('path', { class: 'align-connector', d: path, role: 'button', tabindex: 0, 'aria-label': action });
+          const align = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const positions = positionScope(scope);
+            const parent = positions.get(edge.from);
+            const box = positions.get(edge.to);
+            const x = parent.x + (parent.width - box.width) / 2;
+            const y = Math.max(box.y, parent.y + parent.height + GRID * 2);
+            if (x < 0 || [...positions].some(([node, peer]) => node !== edge.to &&
+                x < peer.x + peer.width && x + box.width > peer.x && y < peer.y + peer.height && y + box.height > peer.y)) {
+              showToast('There is no room to center this task. Use Arrange or move the nearby task first.');
+              return;
+            }
+            setTaskPosition(edge.to, box, { ...box, x, y });
+            selectForEditing(edge.to, false);
+            updateChanges();
+            redrawDesign();
+            selectFlowNode(edge.to);
+            if (event.type === 'keydown') flowNodeElement(edge.to)?.focus({ preventScroll: true });
+          };
+          hit.addEventListener('click', align);
+          hit.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') align(event);
+          });
+          svg.append(hit);
+        }
         if (label) svg.append(svgElement('text', { x: label.x, y: label.y, class: `edge-label edge-${edge.type}` }, label.text));
       }
       for (const [index, node] of scope.nodes.entries()) {
@@ -3557,7 +4204,6 @@
           }, isScript ? 'C#' : node.childScope ? '▣' : '▪');
         }
         group.append(
-          svgElement('title', {}, `${node.name} · ${taskKindLabel(node)}`),
           svgElement('rect', { width, height, class: 'node-box' }),
           nameLabel
         );
@@ -3636,6 +4282,15 @@
           refs.designCrumbs.append(actionButton(part.name, () => renderDesignScope(part), 'meta-link'));
         }
       }
+      refs.scopeEvents.replaceChildren();
+      for (const handler of scope.handlers) {
+        const link = actionButton(handler.name + ' →', () => {
+          renderDesignScope(handler);
+          refs.designCanvas.focus();
+        }, 'meta-link');
+        link.setAttribute('aria-label', 'Open ' + scope.name + ' / ' + handler.name);
+        refs.scopeEvents.append(link);
+      }
       refs.designStats.textContent = [[scope.nodes.length, 'task'], [scope.constraints.length, 'constraint'], [scope.handlers.length, 'event handler']]
         .map(([count, label]) => `${count} ${label}${count === 1 ? '' : 's'}`).join(' · ');
       refs.designStats.title = refs.designStats.textContent;
@@ -3649,28 +4304,41 @@
       return refs.designSvg.querySelector(`[data-flow-node="${node.id}"]`);
     }
 
-    function selectFlowNode(node) {
+    function closeSideButton() {
+      const close = actionButton('×', () => {
+        selectFlowNode(null, true);
+        refs.designCanvas.focus({ preventScroll: true });
+      }, 'btn side-close');
+      close.setAttribute('aria-label', 'Close task actions');
+      return close;
+    }
+
+    function selectFlowNode(node, collapse = false) {
       if (designEditing && !node) selectForEditing(null, false);
       if (selectedNode) flowNodeElement(selectedNode)?.setAttribute('aria-expanded', 'false');
       selectedNode = node;
       refs.designSide.replaceChildren();
+      refs.designSide.hidden = collapse;
+      refs.scopeEvents.hidden = !collapse || !currentScope.handlers.length;
+      if (collapse) {
+        diagramScale = 'manual';
+        resizeDiagram();
+        return;
+      }
       if (!node) {
-        const message = createElement('div', 'design-message');
-        if (currentScope.nodes.length) message.append(createElement('p', '', 'Select a task to see its bindings and source or configuration.'));
+        const message = createElement('div', 'design-message side-header');
+        message.append(closeSideButton());
+        if (currentScope.nodes.length) message.prepend(createElement('p', '', 'Select a task to see its bindings and source or configuration.'));
         refs.designSide.append(message);
         appendScopeLinks(currentScope.handlers, 'Event handlers');
         return;
       }
+      resizeDiagram();
       flowNodeElement(node)?.setAttribute('aria-expanded', 'true');
       const header = createElement('div', 'side-section side-header');
       const caption = createElement('div');
       caption.append(createElement('h3', 'side-title', node.name), createElement('span', 'side-kind', taskKindLabel(node)));
-      const close = actionButton('×', () => {
-        selectFlowNode(null);
-        flowNodeElement(node)?.focus();
-      }, 'btn side-close');
-      close.setAttribute('aria-label', 'Close task actions');
-      header.append(caption, close);
+      header.append(caption, closeSideButton());
       const choices = createElement('div', 'side-section');
       const related = actionButton('Parameters & variables →', () => openTaskBindings(node.task), 'btn choice-btn');
       const usageCount = state.usageByTask.get(node.task).size;
@@ -3718,7 +4386,7 @@
           const outcome = EDGE_LABELS[edge.type];
           const link = actionButton('', () => focusFlowNode(neighbor, node), 'constraint-link');
           link.dataset.direction = direction;
-          link.title = flowEdgeLabel(edge);
+          link.setAttribute('aria-description', flowEdgeLabel(edge));
           link.setAttribute('aria-label', `${heading} · ${neighbor.name} · ${outcome}`);
           const arrow = createElement('span', `constraint-arrow edge-${edge.type}`, before ? '←' : '→');
           arrow.setAttribute('aria-hidden', 'true');
@@ -3948,22 +4616,59 @@
     function renderOtherTask(task, showConfiguration = true) {
       const element = sourceElements.get(task);
       const flags = state.flow.nodeByTask.get(task) || executionFlags(element);
-      const card = createElement('article', 'script-card');
-      const head = createElement('div', 'task-card-head');
-      head.append(createElement('h3', 'side-title', task.name),
-        taskDesignButton(state.flow.nodeByTask.get(task)));
-      const config = createElement('div', 'task-tab-panel');
-      const grid = createElement('div', 'task-config-grid');
-      grid.append(taskConfigItem('Task type', task.kind), taskConfigItem('Scope', task.scope),
-        taskConfigItem('Executable type', field(element, 'ExecutableType') || field(element, 'CreationName')),
-        taskConfigItem('Disabled', flags.disabled ? 'Yes' : flags.disabledByAncestor ? 'Yes, by parent' : 'No'));
-      config.append(grid);
+      const mail = task.kind === 'Send Mail Task';
+      const card = createElement('article', mail ? 'send-mail-card mail-details' : 'script-card');
+      const head = createElement('header', mail ? 'mail-task-head' : 'task-card-head');
+      const config = createElement('div', mail ? 'mail-content' : 'task-tab-panel');
+      if (mail) {
+        const info = createElement('div', 'mail-task-info');
+        info.append(createElement('h3', 'mail-task-name', task.name),
+          createElement('p', 'mail-task-scope', task.scope.split(' / ').slice(0, -1).join(' / ')));
+        head.append(info);
+        const fields = new Map(task.mailFields);
+        const envelope = createElement('div', 'mail-envelope');
+        const addresses = createElement('dl', 'mail-fields');
+        for (const label of ['From', 'To', 'CC', 'BCC']) {
+          const value = fields.get(label)?.trim();
+          if (value) addresses.append(createElement('dt', '', label), createElement('dd', '', value.replace(/;\s*/g, '\n')));
+        }
+        addresses.append(createElement('dt', '', 'Subject'), createElement('dd', 'mail-subject', fields.get('Subject') || '(No subject)'));
+        envelope.append(addresses);
+        const source = fields.get('MessageSourceType') || 'Direct input';
+        const sourceName = /^(1|fileconnection|file)$/i.test(source) ? 'File connection'
+          : /^(2|variable)$/i.test(source) ? 'Variable' : /^(0|directinput|direct input)$/i.test(source) ? 'Direct input' : source;
+        const body = createElement('div', 'mail-message', fields.get('Message') || '(No message)');
+        if (sourceName !== 'Direct input') {
+          body.prepend(createElement('strong', 'mail-message-source-note', sourceName + ' · '));
+        }
+        const footer = createElement('footer', 'mail-footer');
+        footer.append(mailConfig(fields, flags, sourceName));
+        config.append(envelope, body, footer);
+      } else {
+        head.append(createElement('h3', 'side-title', task.name));
+        const grid = createElement('div', 'task-config-grid');
+        grid.append(taskConfigItem('Task type', task.kind), taskConfigItem('Scope', task.scope),
+          taskConfigItem('Executable type', field(element, 'ExecutableType') || field(element, 'CreationName')),
+          taskConfigItem('Disabled', flags.disabled ? 'Yes' : flags.disabledByAncestor ? 'Yes, by parent' : 'No'));
+        config.append(grid);
+      }
+      head.append(taskDesignButton(state.flow.nodeByTask.get(task)));
       const relevant = showConfiguration ? [...directChildren(element, 'PropertyExpression'), ...directChildren(element, 'ObjectData')] : [];
       if (relevant.length) {
         const serializer = new XMLSerializer();
         const content = relevant.map(node => serializer.serializeToString(node)).join('\n');
-        config.append(copyButton(content, `Copy task configuration for ${task.name}`, 'btn task-code-copy', 'Copy configuration'));
-        config.append(createElement('pre', 'task-code', content));
+        const copy = copyButton(content, 'Copy task configuration for ' + task.name,
+          mail ? 'mail-config-copy' : 'btn task-code-copy', 'Copy configuration');
+        const xml = createElement('pre', mail ? 'mail-config-xml' : 'task-code', content);
+        if (mail) {
+          const raw = createElement('details', 'mail-configuration mail-xml');
+          const inner = createElement('div', 'mail-configuration-inner');
+          const tools = createElement('div', 'mail-config-tools');
+          tools.append(copy);
+          inner.append(tools, xml);
+          raw.append(createElement('summary', '', 'XML configuration'), inner);
+          config.append(raw);
+        } else config.append(copy, xml);
       }
       card.append(head, config);
       refs.otherTaskDetails.append(card);
@@ -3984,6 +4689,7 @@
         selectTaskTab(target);
       } else {
         card = renderOtherTask(task);
+
         target = card.querySelector('button');
       }
       refs.paneDetails.querySelector('.is-jump')?.classList.remove('is-jump');
@@ -3997,7 +4703,6 @@
       button.type = 'button';
       button.dataset.copyValue = 'true';
       button.setAttribute('aria-label', label);
-      button.title = label;
       copyValues.set(button, String(text ?? ''));
       return button;
     }
@@ -4148,6 +4853,19 @@
       return group;
     }
 
+    function mailConfig(fields, flags, sourceName) {
+      const grid = createElement('div', 'task-config-grid mail-config');
+      const status = flags.disabled ? 'Disabled' : flags.disabledByAncestor ? 'Disabled by parent' : 'Enabled';
+      grid.append(taskConfigItem('Status', status), taskConfigItem('SMTP server', fields.get('SMTP')),
+        taskConfigItem('Message source', sourceName));
+      if (fields.get('Attachments')?.trim()) {
+        const attachments = taskConfigItem('Attachments', fields.get('Attachments'));
+        attachments.classList.add('mail-attachments');
+        grid.append(attachments);
+      }
+      return grid;
+    }
+
     function taskConfigItem(label, value) {
       const cell = createElement('div', 'task-config-item');
       cell.append(createElement('span', 'task-config-label', label), createElement('span', 'task-config-value', value || 'Not available'));
@@ -4262,7 +4980,7 @@
         link.dataset.level = level;
         link.setAttribute('aria-expanded', 'false');
         link.setAttribute('aria-controls', 'findings-' + index);
-        link.title = 'View findings for ' + item.name;
+        link.setAttribute('aria-label', link.textContent + ' · ' + item.name);
         head.append(link);
       }
       const flowNode = state.flow.nodeByTask.get(item);
@@ -4433,7 +5151,6 @@
       const action = collapsed ? 'Expand' : 'Collapse';
       const label = button.dataset.panelLabel || 'section';
       button.setAttribute('aria-label', `${action} ${label}`);
-      button.title = `${action} ${label}`;
       button.closest('.panel').classList.toggle('is-collapsed', collapsed);
     }
 
@@ -4473,6 +5190,8 @@
 
     function jumpToFinding(issue) {
       const { task, evidence } = issue;
+      const list = task.node.querySelector('.task-findings');
+      if (list.hidden || list.dataset.level !== issue.level) showTaskFindings(task, issue.level, true);
       if (!refs.problems.hidden || !evidence || task.node.querySelector('[data-task-panel="code"]').hidden) {
         setProblemsOpen(false);
         openTaskSource(task, !evidence);
@@ -4516,28 +5235,83 @@
       return count + ' ' + level + (count === 1 ? '' : 's');
     }
 
+    function findingTotals(problems) {
+      const totals = createElement('span', 'finding-totals');
+      for (const level of ['error', 'warning']) {
+        const count = problems.filter(issue => issue.level === level).length;
+        if (!count) continue;
+        if (totals.childElementCount) totals.append(' | ');
+        const label = level === 'error' ? 'Error' : 'Warning';
+        totals.append(createElement('span', 'problem-' + level, problemLabel(label, count)));
+      }
+      return totals;
+    }
+
     function renderProblems(task = null) {
       const problems = task ? state.problemsByTask.get(task) : state.problems;
-      const counts = ['error', 'warning'].map(level => {
-        const count = problems.filter(issue => issue.level === level).length;
-        return count ? problemLabel(level, count) : '';
-      }).filter(Boolean);
-      document.getElementById('problemCount').textContent = 'Problems · ' + (counts.join(' · ') || 'No issues found');
-      document.getElementById('problemCount').classList.toggle('problem-error', problems.some(issue => issue.level === 'error'));
+      const heading = document.getElementById('problemCount');
+      heading.replaceChildren(problems.length ? findingTotals(problems) : 'No issues found');
       const rows = [];
-      if (!problems.length) rows.push(createElement('div', 'problem-row', 'No issues found in the available script bindings, SQL mappings or control flow references.'));
-      if (task) rows.push(actionButton('Show all problems', () => renderProblems(), 'btn'));
+      if (task) rows.push(actionButton('Show all findings', () => renderProblems(), 'btn'));
+      const groups = new Map();
       for (const issue of problems) {
-        const { level, message, evidence, task: owner } = issue;
-        const label = level === 'error' ? 'Error' : 'Warning';
-        const row = owner ? actionButton('', () => jumpToFinding(issue), 'problem-row') : createElement('div', 'problem-row');
+        if (!groups.has(issue.task)) groups.set(issue.task, []);
+        groups.get(issue.task).push(issue);
+      }
+      for (const [owner, issues] of groups) {
+        const group = createElement('details', 'finding-group');
+        group.open = Boolean(task) || groups.size === 1;
+        const summary = createElement('summary');
         const node = state.flow.nodeByTask.get(owner);
-        const title = owner ? owner.scope + (node?.enabled === false ? ' · Disabled' : '') : 'Control flow';
-        row.append(createElement('strong', 'problem-' + level, label + ' · ' + title), createElement('span', '', message));
-        if (evidence) row.append(createElement('span', '', evidence.file + ':' + evidence.line));
-        rows.push(row);
+        const title = createElement('span', 'finding-heading', owner?.name || 'Control flow');
+        if (owner) {
+          const scope = owner.scope.slice(0, -owner.name.length).replace(/\s*\/\s*$/, '');
+          title.append(createElement('small', '', scope + (node?.enabled === false ? ' · Disabled' : '')));
+        }
+        summary.append(title, findingTotals(issues));
+        group.append(summary);
+        for (const issue of issues) {
+          const { level, message, evidence } = issue;
+          const row = owner ? actionButton('', () => jumpToFinding(issue), 'problem-row') : createElement('div', 'problem-row');
+          const label = level === 'error' ? 'Error' : 'Warning';
+          const location = evidence ? evidence.file + ':' + evidence.line : owner ? 'Config' : '';
+          row.append(createElement('strong', 'problem-' + level, label + (location ? ' · ' + location : '')),
+            createElement('span', '', message));
+          group.append(row);
+        }
+        rows.push(group);
       }
       document.getElementById('problemRows').replaceChildren(...rows);
+    }
+
+    function renderConnections() {
+      const panel = document.getElementById('connectionManagers');
+      const list = document.getElementById('connectionList');
+      const managers = state.connections;
+      panel.hidden = !managers.length;
+      panel.open = false;
+      document.getElementById('managerCount').textContent = String(managers.length);
+      list.replaceChildren();
+      for (const manager of managers) {
+        const card = createElement('article', 'connection-card');
+        const header = createElement('header');
+        const smtp = /^smtp/i.test(manager.type);
+        const icon = svgElement('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+        const path = smtp ? 'M1 3h14v10H1zM1 3l7 6 7-6'
+          : 'M2.5 4a5.5 2.5 0 1 0 11 0a5.5 2.5 0 1 0-11 0v8a5.5 2.5 0 0 0 11 0V4M2.5 8a5.5 2.5 0 0 0 11 0';
+        icon.append(svgElement('path', { d: path, stroke: 'currentColor', 'stroke-width': '1.25', fill: 'none' }));
+        header.append(icon, createElement('strong', '', manager.manager),
+          createElement('span', 'connection-type', manager.type || 'Connection'));
+        const fields = createElement('dl');
+        for (const [key, label] of [['server', 'Server'], ['database', 'Database'], ['provider', 'Provider'],
+          ['ssl', 'SSL'], ['endpoint', 'Endpoint'], ['expression', 'References']]) {
+          if (manager[key]) fields.append(createElement('dt', '', label), createElement('dd', '', manager[key]));
+        }
+        card.append(header);
+        if (fields.childElementCount) card.append(fields);
+        else card.append(createElement('p', '', 'No endpoint details in this package.'));
+        list.append(card);
+      }
     }
 
     function renderInitial() {
@@ -4551,7 +5325,7 @@
       setProblemsOpen(false);
       const count = state.problems.length;
       const level = ['error', 'warning'].find(key => state.problems.some(issue => issue.level === key));
-      setButtonIcon(refs.problemsBtn, 'problems', 'Problems · ' + count);
+      setButtonIcon(refs.problemsBtn, 'problems', findingTotals(state.problems).textContent || 'No issues found');
       refs.problemsBtn.className = 'btn icon-btn' + (level ? ' problem-' + level : '');
       if (count) refs.problemsBtn.dataset.count = count > 99 ? '99+' : String(count);
       else delete refs.problemsBtn.dataset.count;
@@ -4571,6 +5345,7 @@
       closeDesignSuggestions();
       refs.designSearch.value = '';
       setView('design');
+      renderConnections();
       renderDesignScope(state.flow.main);
       updateSaveButton();
       updateEditControls();
@@ -4609,7 +5384,7 @@
           const label = flowNode
             ? actionButton(task.name, () => focusFlowNode(flowNode), 'meta-link')
             : createElement('span', '', task.name);
-          label.title = description;
+          label.setAttribute('aria-description', description);
           const group = createElement('span', 'usage-entry');
           group.append(label, ...tags);
           usage.append(group);
@@ -4708,7 +5483,7 @@
       const visibleVars = updateCollectionVisibility(state.vars, refs.countVars, refs.bodyVars, task ? 'No variables found for this task selection.' : 'No variables match this filter.');
       const visibleScripts = updateScriptVisibility();
       if (task) {
-        for (const match of task.matches.filter(item => !item.taskType)) renderOtherTask(match, false);
+        for (const match of task.matches.filter(item => !item.taskType && item.kind !== 'Send Mail Task')) renderOtherTask(match, false);
         if (!task.selector || !task.matches.length) {
           refs.summary.textContent = task.selector ? 'No task matches this search.' : 'Enter a task name or choose a suggestion.';
           return;
@@ -4719,7 +5494,7 @@
           const flowNode = state.flow.nodeByTask.get(match);
           if (flowNode) {
             const link = actionButton(match.name, () => focusFlowNode(flowNode), 'meta-link');
-            link.title = `Show ${match.name} in Design`;
+            link.setAttribute('aria-label', `Show ${match.name} in Design`);
             refs.summary.replaceChildren(link, counts);
           } else {
             refs.summary.textContent = match.name + counts;
@@ -4936,7 +5711,6 @@
           caption.append(createElement('span', 'location-parent', path.join('/') + '/'));
         }
         choose.append(icon, caption);
-        choose.title = label;
         choose.setAttribute('aria-label', 'Open ' + label + (index === 0 ? ' · Load file default' : ''));
         choose.disabled = !native;
         const remove = actionButton('', () => {
@@ -4946,14 +5720,13 @@
         remove.append(svgElement('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' }));
         remove.firstChild.append(svgElement('path', { d: 'M4 4l8 8M12 4l-8 8', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round' }));
         remove.setAttribute('aria-label', 'Remove ' + label);
-        remove.title = 'Remove ' + label + ' from locations';
         row.append(choose, remove);
         return row;
       });
       refs.customLocations.replaceChildren(...rows);
       refs.customLocationSection.hidden = !customLocations.length;
-      refs.loadFileBtn.title = native && customLocations.length && !useStandardFilePicker
-        ? 'Load file from ' + customLocations[0].name : 'Load file';
+      refs.loadFileBtn.setAttribute('aria-label', native && customLocations.length && !useStandardFilePicker
+        ? 'Load file from ' + customLocations[0].name : 'Load file');
       refs.addLocation.disabled = !locationsReady || typeof window.showDirectoryPicker !== 'function';
       refs.resetLocations.disabled = !locationsReady;
     }
@@ -5198,13 +5971,48 @@
       const canReview = Boolean(state.rawXml && state.dirty && !busy);
       refs.designEdit.disabled = busy || !designEditing && !currentScope?.nodes.some(movableNode);
       refs.designReset.disabled = busy || !state.layoutChanges?.size;
-      const action = state.fileHandle ? 'Save DTSX' : 'Download DTSX';
       refs.undoAll.disabled = !canReview;
-      refs.saveDtsxBtn.disabled = !canReview;
-      refs.saveChanges.disabled = !canReview || state.invalidEdit;
-      refs.saveChanges.textContent = action;
-      const label = 'Review changes and ' + action;
-      if (refs.saveDtsxBtn.title !== label) setButtonIcon(refs.saveDtsxBtn, state.fileHandle ? 'save' : 'download', label);
+      const direct = typeof state.fileHandle?.createWritable === 'function';
+      const action = direct ? 'Save DTSX' : 'Download DTSX';
+      const label = action + (skipSaveReview ? ' · Shift-click to review changes' : '');
+      for (const button of [refs.designReview, refs.saveDtsxBtn]) {
+        button.disabled = !canReview;
+        if (button.getAttribute('aria-label') !== label || !button.querySelector('svg')) {
+          setButtonIcon(button, direct ? 'save' : 'download', label);
+        }
+      }
+      updateDesignAction();
+      refs.saveChanges.disabled = !canReview || state.invalidEdit || Boolean(refs.changes.dataset.blocked);
+      refs.changes.setAttribute('aria-busy', String(busy));
+      document.getElementById('cancelReview').disabled = busy;
+      document.getElementById('closeReview').disabled = busy;
+      refs.saveAs.disabled = busy;
+      refs.skipSaveReview.disabled = busy;
+      refs.saveFilename.disabled = busy || !refs.saveAs.checked;
+    }
+
+    function copyFilename() {
+      const source = (state.filename || 'package.dtsx').replace(/\.(dtsx|xml|txt)$/i, '')
+        .replace(/[^a-z0-9._-]+/gi, '_').slice(0, 80) || 'package';
+      return source.replace(/\.edited$/i, '') + '.edited.dtsx';
+    }
+
+    function saveFilename() {
+      const name = refs.saveFilename.value.trim();
+      if (!name || /[\\/:*?"<>|\x00-\x1f]/.test(name) || /\.$/.test(name) ||
+          /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) {
+        throw new InspectorError('Enter a valid filename without a folder path.');
+      }
+      return /\.dtsx$/i.test(name) ? name : name + '.dtsx';
+    }
+
+    function updateSaveDestination() {
+      const direct = !refs.saveAs.checked && typeof state.fileHandle?.createWritable === 'function';
+      refs.saveFilename.disabled = !refs.saveAs.checked;
+      refs.saveChanges.textContent = direct ? 'Save DTSX' : 'Download DTSX';
+      refs.saveDestination.textContent = direct ? 'Update ' + state.filename + ' in place. Your browser may ask for write access.'
+        : 'Download a separate copy. The original file stays unchanged.';
+      if (!refs.changes.dataset.blocked && !state.invalidEdit) document.getElementById('reviewError').textContent = '';
     }
 
     function updateEditControls() {
@@ -5502,13 +6310,41 @@
       return updated;
     }
 
-    function downloadUpdatedDtsx(updated) {
+    async function saveCopy(updated, name, original, isCurrent) {
+      let target;
+      try {
+        target = await window.showSaveFilePicker({
+          suggestedName: name,
+          types: [{ description: 'SSIS package', accept: { 'application/xml': ['.dtsx'] } }]
+        });
+      } catch (error) {
+        if (error.name === 'SecurityError' || error.name === 'NotAllowedError') return null;
+        throw error;
+      }
+      if (!isCurrent()) return null;
+      if (original && (target === original || await target.isSameEntry?.(original))) {
+        throw new InspectorError('Choose a different file for this copy.');
+      }
+      if (!isCurrent()) return null;
+      const writer = await target.createWritable();
+      try {
+        await writer.write(updated);
+        if (!isCurrent()) throw new DOMException('Package changed', 'AbortError');
+        await writer.close();
+      } catch (error) {
+        try { await writer.abort(); } catch {}
+        throw error;
+      }
+      return target;
+    }
+
+    function downloadUpdatedDtsx(updated, name) {
       const blob = new Blob([updated], { type: 'application/xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const source = (state.filename || 'package.dtsx').replace(/\.(dtsx|xml|txt)$/i, '').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 80) || 'package';
+      const filename = name || copyFilename();
       link.href = url;
-      link.download = `${source}.edited.dtsx`;
+      link.download = filename;
       document.body.append(link);
       link.click();
       link.remove();
@@ -5538,6 +6374,14 @@
     }
 
     async function saveUpdatedDtsx() {
+      const reviewing = refs.changes.open;
+      const saveAs = reviewing && refs.saveAs.checked;
+      const remember = reviewing && refs.skipSaveReview.checked;
+      const rememberReviewPreference = () => {
+        if (!reviewing) return;
+        skipSaveReview = remember;
+        try { localStorage.setItem(SAVE_REVIEW_KEY, String(remember)); } catch {}
+      };
       if (!state.dirty || state.invalidEdit || activeSaves.has(state)) return;
       const packageState = state;
       const { rawXml, fileHandle, fileContents, filename } = packageState;
@@ -5547,16 +6391,17 @@
       activeSaves.add(packageState);
       updateSaveButton();
       try {
+        const name = saveAs ? saveFilename() : copyFilename();
         const updated = buildUpdatedDtsx();
         let downloadReason = '';
-        if (fileHandle && typeof fileHandle.createWritable === 'function') {
+        if (!saveAs && fileHandle && typeof fileHandle.createWritable === 'function') {
           let writable;
           try {
             const diskFile = await fileHandle.getFile();
             const diskXml = diskFile.size <= MAX_FILE_BYTES ? (await readFileText(diskFile)).raw : null;
             if (!isCurrent()) return;
             if (diskXml !== fileContents) {
-              downloadReason = 'The original DTSX changed on disk. Your edits were downloaded as a separate copy.';
+              downloadReason = 'The original DTSX changed on disk.';
             } else {
               writable = await fileHandle.createWritable();
               if (!isCurrent()) return;
@@ -5564,12 +6409,13 @@
               const latest = await fileHandle.getFile();
               if (!isCurrent()) return;
               if (latest.lastModified !== diskFile.lastModified || latest.size !== diskFile.size) {
-                downloadReason = 'The original DTSX changed on disk. Your edits were downloaded as a separate copy.';
+                downloadReason = 'The original DTSX changed on disk.';
               } else {
                 await writable.close();
                 writable = null;
                 if (!isCurrent()) return;
                 state.fileContents = updated;
+                rememberReviewPreference();
                 commitPackageChanges(updated, savedValues);
                 const sensitiveNote = changedSensitive ? ' Review the package protection settings because a sensitive value changed.' : '';
                 setStatus(`Saved changes to ${filename}. Visual Studio may ask you to reload the externally changed file.${sensitiveNote}`, changedSensitive ? 'warn' : 'ok');
@@ -5577,8 +6423,9 @@
                 return;
               }
             }
-          } catch {
-            downloadReason = 'Direct file saving was unavailable. Your edits were downloaded as a separate copy.';
+          } catch (error) {
+            if (error.name === 'AbortError') throw error;
+            downloadReason = 'Direct file saving was unavailable.';
           } finally {
             if (writable) {
               try { await writable.abort(); } catch {}
@@ -5586,13 +6433,37 @@
           }
         }
         if (!isCurrent()) return;
-        downloadUpdatedDtsx(updated);
+        const target = !downloadReason && typeof window.showSaveFilePicker === 'function'
+          ? await saveCopy(updated, name, fileHandle, isCurrent) : null;
+        if (!isCurrent()) return;
+        if (!target) {
+          // A link click cannot tell us whether the user completed or canceled the download.
+          downloadUpdatedDtsx(updated, name);
+          rememberReviewPreference();
+          refs.changes.close();
+          const message = (downloadReason ? downloadReason + ' ' : '') + 'Download requested. Changes remain pending.';
+          setStatus(message, 'warn');
+          showToast(message);
+          return;
+        }
+        state.fileHandle = target;
+        state.fileContents = updated;
+        state.filename = target.name || name;
+        state.metadata.filename = state.filename;
+        renderFacts(state.metadata);
+        refs.sourceLine.textContent = state.filename + ' · Editable';
+        rememberReviewPreference();
         commitPackageChanges(updated, savedValues);
         const sensitiveNote = changedSensitive ? ' Review sensitive values in SSDT before running the package.' : '';
-        const message = downloadReason || 'Updated DTSX downloaded. Replace or reopen the project file in Visual Studio after reviewing it.';
-        setStatus(message + sensitiveNote, downloadReason || changedSensitive ? 'warn' : 'ok');
+        setStatus('Saved ' + state.filename + '.' + sensitiveNote, changedSensitive ? 'warn' : 'ok');
+        showToast('Saved ' + state.filename);
       } catch (error) {
         if (isCurrent()) {
+          if (error.name === 'AbortError') {
+            if (refs.changes.open) document.getElementById('reviewError').textContent = 'Save canceled. Changes are still pending.';
+            else showToast('Save canceled. Changes are still pending.');
+            return;
+          }
           const message = error instanceof InspectorError ? error.message : 'The edited DTSX could not be created.';
           setStatus(message, 'error');
           showToast(message);
@@ -5749,6 +6620,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
         problems: state.problems.map(({ task, ...issue }) => ({
           ...issue, task: task?.name, flowId: state.flow.nodeByTask.get(task)?.id, enabled: state.flow.nodeByTask.get(task)?.enabled
         })),
+        connections: state.connections,
         controlFlow: exportControlFlow(state.flow)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -5854,7 +6726,6 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       refs.hideInputText.textContent = hidden ? 'Show input' : 'Hide input';
       refs.hideInputBtn.setAttribute('aria-expanded', String(!hidden));
       refs.hideInputBtn.setAttribute('aria-label', hidden ? 'Show package input' : 'Hide package input');
-      refs.hideInputBtn.title = hidden ? 'Show package input' : 'Hide package input';
     }
 
     const closeDetailsSuggestions = taskCombobox(refs.filterInput, refs.filterSuggest, taskQuery,
@@ -5984,7 +6855,10 @@ Finish this review even if answers are pending. Wait for my answers or an explic
     });
     setButtonIcon(refs.designExpand, 'fullscreen', 'Expand diagram');
     setButtonIcon(refs.alignBranches, 'align', 'Align selected tasks or branches');
-    refs.alignBranches.append('Align');
+    setButtonIcon(refs.arrangeDesign, 'arrange', 'Arrange all tasks in this diagram');
+    refs.arrangeDesign.append('Arrange');
+
+    refs.arrangeDesign.addEventListener('click', arrangeDesign);
     setButtonIcon(refs.designReset, 'undo', 'Reset design');
     refs.designReset.append('Reset');
     refs.designEdit.addEventListener('click', toggleDesignEditing);
@@ -6037,7 +6911,11 @@ Finish this review even if answers are pending. Wait for my answers or an explic
 
     function reviewTable(title, items) {
       const section = createElement('section');
-      section.append(createElement('h3', '', title));
+      const heading = createElement('h3', '', title);
+      const count = createElement('span', 'count', String(items.length));
+      count.setAttribute('aria-label', items.length + (items.length === 1 ? ' change' : ' changes'));
+      heading.append(count);
+      section.append(heading);
       const wrap = createElement('div', 'change-table-wrap');
       const table = createElement('table', 'package-table change-table');
       table.setAttribute('aria-label', title);
@@ -6069,10 +6947,18 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       return section;
     }
 
-    function openReview() {
+    function openReview(event) {
       if (!state.dirty || !state.rawXml || activeSaves.has(state) || refs.changes.open) return;
-      if (designEditing) toggleDesignEditing();
-      if (refs.designDialog.open) setDiagramExpanded(false, false);
+      if (skipSaveReview && !event?.shiftKey && !state.invalidEdit) {
+        saveUpdatedDtsx();
+        return;
+      }
+      refs.saveAs.checked = false;
+      refs.saveFilename.value = copyFilename();
+      refs.skipSaveReview.checked = skipSaveReview;
+      delete refs.changes.dataset.blocked;
+      updateSaveDestination();
+      updateSaveButton();
       const params = state.params.filter(item => item.value !== item.originalValue);
       const vars = state.vars.filter(item => item.value !== item.originalValue);
       const sections = [];
@@ -6081,16 +6967,13 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       const hasDesign = state.layoutChanges.size > 0;
       const designOnly = hasDesign && !sections.length;
       refs.changes.classList.toggle('confirm-design', designOnly);
-      document.getElementById('reviewHeading').textContent = hasDesign ? 'Ready to save your changes?' : 'Review changes';
-      const count = document.getElementById('changeCount');
-      count.hidden = designOnly;
-      count.textContent = String(params.length + vars.length + state.layoutChanges.size);
-      document.getElementById('closeReview').hidden = designOnly;
+      refs.designChangeNote.hidden = !hasDesign;
       document.getElementById('reviewError').textContent = state.invalidEdit ? 'Fix invalid values before saving.' : '';
-      if (hasDesign && !state.invalidEdit) {
+      if (!state.invalidEdit) {
         try {
           buildUpdatedDtsx();
         } catch (error) {
+          refs.changes.dataset.blocked = 'true';
           refs.saveChanges.disabled = true;
           document.getElementById('reviewError').textContent = error.message;
         }
@@ -6098,8 +6981,8 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       refs.changeRows.replaceChildren(...sections);
       refs.changeRows.hidden = designOnly;
       refs.changeRows.scrollTop = 0;
-      setMoreActionsOpen(false);
       refs.changes.showModal();
+      refs.changes.scrollTop = 0;
     }
 
     function changeValue(item, value) {
@@ -6118,12 +7001,24 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       updateChanges();
     }
 
+    refs.saveAs.addEventListener('change', () => {
+      updateSaveDestination();
+      if (refs.saveAs.checked) refs.saveFilename.select();
+    });
+    refs.saveFilename.addEventListener('input', updateSaveDestination);
     refs.saveChanges.addEventListener('click', saveUpdatedDtsx);
+    refs.changes.addEventListener('cancel', event => {
+      if (activeSaves.has(state)) event.preventDefault();
+    });
+    refs.changes.addEventListener('close', () => {
+      delete refs.changes.dataset.blocked;
+      updateSaveButton();
+    });
     refs.undoAll.addEventListener('click', undoAllChanges);
     document.getElementById('closeReview').addEventListener('click', () => refs.changes.close());
     document.getElementById('cancelReview').addEventListener('click', () => {
       refs.changes.close();
-      if (state.layoutChanges?.size && activeTab === 'design' && !designEditing) toggleDesignEditing();
+      if (activeTab === 'design' && !designEditing && currentScope?.nodes.some(movableNode)) toggleDesignEditing();
     });
     refs.results.addEventListener('input', event => {
       const input = event.target.closest('[data-parameter-index], [data-variable-index]');
@@ -6203,12 +7098,34 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       if (!refs.locationMenu.hidden && !refs.locationToggle.contains(event.target) && !event.composedPath().includes(refs.locationMenu)) {
         setLocationMenu(false);
       }
-      if (!refs.problems.hidden && !refs.problems.contains(event.target) && !refs.problemsBtn.contains(event.target)) {
+      if (!refs.problems.hidden && !refs.problems.contains(event.target) && !refs.problemsBtn.contains(event.target) && !event.target.closest('.design-side')) {
         setProblemsOpen(false);
       }
-      if (!refs.moreActions.hidden && !refs.moreActions.contains(event.target) && !refs.moreActionsBtn.contains(event.target)) {
-        setMoreActionsOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === ' ' && activeTab === 'design' && designEditing && !refs.changes.open &&
+          !event.target.closest('input, textarea, select, [contenteditable], button:not(#designEdit)') &&
+          !event.altKey && !event.ctrlKey && !event.metaKey && !layoutDrag && !diagramPan) {
+        event.preventDefault();
+        setSpaceSelection(true);
+        return;
       }
+      if (event.key === 'Escape' && marquee) {
+        event.preventDefault();
+        endDiagramPan();
+        setSpaceSelection(false);
+        return;
+      }
+    }, true);
+    document.addEventListener('keyup', event => {
+      if (event.key === ' ' && selectingWithSpace) {
+        event.preventDefault();
+        setSpaceSelection(false);
+      }
+    }, true);
+    window.addEventListener('blur', () => {
+      if (marquee) endDiagramPan();
+      setSpaceSelection(false);
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !event.defaultPrevented) {
@@ -6242,7 +7159,7 @@ Finish this review even if answers are pending. Wait for my answers or an explic
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLocaleLowerCase() === 's' && state.dirty) {
         event.preventDefault();
-        if (!refs.changes.open) openReview();
+        if (!refs.changes.open) openReview(event);
       }
     });
 
